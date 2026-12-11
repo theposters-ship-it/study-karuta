@@ -228,6 +228,10 @@
 <meta name="theme-color" content="#16A34A">
 <script src="data.js"></script>
 <script src="backend.js"></script>
+<script>
+  /* ネットがなくても開けるようにする（https か localhost のときだけ） */
+  if('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ console.warn('sw', e); }); });
+</script>
 <script src="https://unpkg.com/@zxing/library@0.20.0"></script>
 </head>
 

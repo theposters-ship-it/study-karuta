@@ -1,0 +1,58 @@
+/* 学習カルタ: ネットがなくても開けるようにする（Service Worker）
+ * - 最初に開いたときに、アプリのファイルとカメラの部品(ZXing)を端末に保存する
+ * - ネットがあるときは、最新を取りにいく（遅いときは保存してあるものを使う）
+ * - 内容を変えたら CACHE の番号を上げる */
+'use strict';
+const CACHE = 'karuta-app-v1';
+const ZXING = 'https://unpkg.com/@zxing/library@0.20.0';
+const FILES = ['./', 'index.html', 'data.js', 'backend.js', 'manifest.webmanifest', 'icon.svg'];
+const WAIT_MS = 4000;
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' }))));
+    try { await c.add(new Request(ZXING, { mode: 'no-cors' })); } catch (err) { /* 部品は開いたときにも保存する */ }
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE && k.startsWith('karuta-app-')).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const same = url.origin === self.location.origin;
+  const zx = url.href.startsWith('https://unpkg.com/@zxing/library@0.20.0');
+  if (!same && !zx) return;                       // ほかの外部サイトには触れない
+  e.respondWith(zx ? cacheFirst(req) : networkFirst(req));
+});
+
+async function cacheFirst(req) {
+  const c = await caches.open(CACHE);
+  const hit = await c.match(req, { ignoreVary: true });
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+  return res;
+}
+
+async function networkFirst(req) {
+  const c = await caches.open(CACHE);
+  const fromCache = () => c.match(req, { ignoreSearch: true, ignoreVary: true });
+  const net = fetch(req).then(res => { if (res && res.ok) c.put(req, res.clone()); return res; });
+  try {
+    return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), WAIT_MS))]);
+  } catch (err) {
+    const hit = await fromCache();
+    if (hit) return hit;
+    return net;                                   // 保存がなければ、通信の結果を待つ
+  }
+}
