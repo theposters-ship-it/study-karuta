@@ -48,15 +48,17 @@
   }
 
   /* 区画の中の QR を、塗りつぶしながら読めるだけ読む */
-  function readRegion(Z, reader, hints, gray, w, h, found) {
+  function readRegion(Z, reader, hints, gray, w, h, found, stop) {
     for (let n = 0; n < 40; n++) {
+      if (stop && stop()) return;
       const res = decodeOne(Z, reader, hints, gray, w, h);
       if (!res) return;
-      found.add(res.getText());
+      const txt = res.getText();
+      found.add(txt);
       const pts = res.getResultPoints() || [];
       if (!pts.length) return;
       const b = bbox(pts), s = Math.max(b.x1 - b.x0, b.y1 - b.y0, 6);
-      const m = s * 0.45;                         // 検出点（ファインダの中心）より外側へ、QR 全体ぶん広げる
+      const m = s * 0.3;                          // 検出点（ファインダの中心）の外側へ。QR の端までで止め、隣の QR を消さない
       const X0 = Math.max(0, Math.floor(b.x0 - m)), Y0 = Math.max(0, Math.floor(b.y0 - m));
       const X1 = Math.min(w, Math.ceil(b.x1 + m)), Y1 = Math.min(h, Math.ceil(b.y1 + m));
       for (let y = Y0; y < Y1; y++) gray.fill(255, y * w + X0, y * w + X1);
@@ -103,17 +105,18 @@
     });
     // 1回目: そのまま。2回目: なめらかにしてから（ノイズやざらつきがある写真用）
     const passes = [raw, null];
-    let n = 0; const total = jobs.length * passes.length;
+    let n = 0, lastYield = Date.now(); const total = jobs.length * passes.length;
     for (let p = 0; p < passes.length; p++) {
       const base = passes[p] || smooth(raw, W, H);
       for (const j of jobs) {
         if (opts.shouldStop && opts.shouldStop()) return Array.from(found);
         const g = crop(base, W, j.x, j.y, j.tw, j.th);
-        if (!flat(g)) readRegion(Z, reader, hints, g, j.tw, j.th, found);
+        if (!flat(g)) readRegion(Z, reader, hints, g, j.tw, j.th, found, opts.shouldStop);
         n++;
-        if (n % 25 === 0) {
+        if (Date.now() - lastYield > 40) {           // 40ms ごとに画面へ戻し、「やめる」を受け付ける
           if (opts.onProgress) opts.onProgress(n, total);
-          await new Promise(r => setTimeout(r, 0));    // 画面を固めない
+          await new Promise(r => setTimeout(r, 0));
+          lastYield = Date.now();
         }
       }
     }

@@ -42,6 +42,11 @@
         if(cur.indexOf(id) < 0) cur.push(id);
         return impl.setQuick(cur);
       },
+      addQuickMany: function(ids){                    // 保存されている最新の内容に、まとめて足す
+        var cur = impl.getQuick();
+        (ids || []).forEach(function(id){ id = String(id || '').trim(); if(id && cur.indexOf(id) < 0) cur.push(id); });
+        return impl.setQuick(cur);
+      },
       clearQuick: function(){ impl.setQuick([]); log('quick_clear', '', '', '', ''); return true; },
       applyMenuToQuick: function(menuId){
         var m = data.menus.filter(function(x){ return x.menuId === menuId; })[0];

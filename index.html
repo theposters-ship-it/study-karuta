@@ -268,7 +268,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v7（まとめて撮影）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v8（まとめて撮影・安全に）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -1244,90 +1244,123 @@ function onScan(raw){
 
 /* ====== まとめて撮影して登録 ====== */
 (function(){
-  const panel=$('#bulkPanel'); let busy=false, stopFlag=false;
+  const panel=$('#bulkPanel'); let busy=false, stopFlag=false, last=null, shownKey='';
   function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
   function button(label, fn, cls){ const b=el('button','btn '+(cls||''),label); b.onclick=fn; return b; }
   function say(text, cls){ panel.textContent=''; panel.appendChild(el('div','bulk-msg '+(cls||''),text)); }
+  const MAX_PIXELS=80e6;
 
   async function toImageData(file){
-    let bmp=null;
-    try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }
-    catch(e){
-      bmp=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('画像を開けませんでした')); im.src=URL.createObjectURL(file); });
+    let bmp=null, url=null;
+    try{
+      try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }
+      catch(e){
+        url=URL.createObjectURL(file);
+        bmp=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('画像を開けませんでした')); im.src=url; });
+      }
+      const w0=bmp.width||bmp.naturalWidth, h0=bmp.height||bmp.naturalHeight;
+      if(w0*h0>MAX_PIXELS) throw new Error('写真が大きすぎます。カメラの設定を下げて撮ってください。');
+      const k=Math.min(1, 2400/Math.max(w0,h0));
+      const c=document.createElement('canvas'); c.width=Math.round(w0*k); c.height=Math.round(h0*k);
+      c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      return c.getContext('2d').getImageData(0,0,c.width,c.height);
+    }finally{
+      if(bmp && bmp.close) try{ bmp.close(); }catch(e){}
+      if(url) URL.revokeObjectURL(url);
     }
-    const w0=bmp.width||bmp.naturalWidth, h0=bmp.height||bmp.naturalHeight, k=Math.min(1, 2400/Math.max(w0,h0));
-    const c=document.createElement('canvas'); c.width=Math.round(w0*k); c.height=Math.round(h0*k);
-    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-    return c.getContext('2d').getImageData(0,0,c.width,c.height);
   }
+
+  /* 読めたQRの文字を、いまの状態（プレイヤー・登録済み）で分類する */
+  function classify(texts, sid){
+    const ids=[], other=[]; texts.forEach(t=>{ const o=payloadToObj(t); if(o.kind==='card') ids.push(o.val); else other.push(t); });
+    const have=id=> sid ? (HANDS[sid]||[]).includes(id) : QUICK_SET.has(id);
+    const known=ids.filter(id=>ITEMS.some(x=>x.id===id)).sort((a,b)=>String(a).localeCompare(String(b),'ja',{numeric:true}));
+    return { known, unknown:ids.filter(id=>!known.includes(id)), fresh:known.filter(id=>!have(id)), already:known.filter(have), other };
+  }
+  const nameOf=id=>{ const it=ITEMS.find(x=>x.id===id); return String((it&&(it.title||it.answer))||id); };
 
   async function startBulk(file){
     if(!file || busy) return;
-    busy=true; stopFlag=false;
+    busy=true; stopFlag=false; last=null;
     panel.textContent='';
     const msg=el('div','bulk-msg','写真を読み取り中… 0%'); panel.appendChild(msg);
-    panel.appendChild(button('やめる', ()=>{ stopFlag=true; }));
+    panel.appendChild(button('やめる', ()=>{ stopFlag=true; msg.textContent='やめています…'; }));
     let texts=[];
     try{
       const img=await toImageData(file);
       texts=await MultiScan.findCodes(ZXing, img, {
-        onProgress:(d,t)=>{ msg.textContent='写真を読み取り中… '+Math.round(d/t*100)+'%'; },
+        onProgress:(d,t)=>{ if(!stopFlag) msg.textContent='写真を読み取り中… '+Math.round(d/t*100)+'%'; },
         shouldStop:()=>stopFlag
       });
     }catch(e){ busy=false; say('読み取りに失敗しました: '+(e.message||e),'bad'); playBeep(false); return; }
     busy=false;
     if(stopFlag){ say('読み取りをやめました。'); return; }
-    showBulkResult(texts);
+    last={ texts, sid:currentSID, subject:currentSubject };
+    showBulkResult();
   }
 
-  function showBulkResult(texts){
-    const ids=[], other=[]; texts.forEach(t=>{ const o=payloadToObj(t); if(o.kind==='card') ids.push(o.val); else other.push(t); });
-    const sid=currentSID;
-    const have=id=> sid ? (HANDS[sid]||[]).includes(id) : QUICK_SET.has(id);
-    const known=ids.filter(id=>ITEMS.some(x=>x.id===id)).sort((a,b)=>String(a).localeCompare(String(b),'ja',{numeric:true}));
-    const unknown=ids.filter(id=>!known.includes(id));
-    const fresh=known.filter(id=>!have(id)), already=known.filter(have);
-    const nameOf=id=>{ const it=ITEMS.find(x=>x.id===id); return String((it&&(it.title||it.answer))||id); };
+  function showBulkResult(note){
+    if(!last) return;
+    const sid=last.sid, c=classify(last.texts, sid);
+    shownKey=sid+'|'+c.fresh.join(',');
     panel.textContent='';
-    if(!texts.length){
+    if(note) panel.appendChild(el('div','bulk-msg bad',note));
+    if(!last.texts.length){
       panel.appendChild(el('div','bulk-msg bad','QRが見つかりませんでした。'));
       panel.appendChild(el('div','bulk-tip','カード全体が写るように、真上から、明るい所で、ピントを合わせて撮ってください。'));
       playBeep(false); return;
     }
-    panel.appendChild(el('div','bulk-title','見つかったカード　'+known.length+' 枚'));
+    panel.appendChild(el('div','bulk-title','見つかったカード　'+c.known.length+' 枚'));
     panel.appendChild(el('div','bulk-tip',(sid? sid+' の手札に' : 'Quick に')+'登録します。写したカードの枚数と合っているか、確かめてください。'));
     const group=(label, list, cls)=>{
       if(!list.length) return;
       const g=el('div','bulk-group '+cls); g.appendChild(el('b','',label+'：'+list.length+'枚'));
       const chips=el('div','bulk-chips'); list.forEach(id=>chips.appendChild(el('span','bulk-chip',nameOf(id)+'（'+id+'）'))); g.appendChild(chips); panel.appendChild(g);
     };
-    group('新しく登録', fresh, 'ok'); group('すでに登録済み', already, 'dup');
-    if(unknown.length){ const g=el('div','bulk-group bad'); g.appendChild(el('b','','アプリにないカード：'+unknown.length+'枚（'+unknown.join('、')+'）')); panel.appendChild(g); }
-    if(other.length) panel.appendChild(el('div','bulk-tip','カード以外のQRが '+other.length+' 個ありました（登録しません）。'));
+    group('新しく登録', c.fresh, 'ok'); group('すでに登録済み', c.already, 'dup');
+    if(c.unknown.length){ const g=el('div','bulk-group bad'); g.appendChild(el('b','','アプリにないカード：'+c.unknown.length+'枚（'+c.unknown.join('、')+'）')); panel.appendChild(g); }
+    if(c.other.length) panel.appendChild(el('div','bulk-tip','カード以外のQRが '+c.other.length+' 個ありました（登録しません）。'));
     const row=el('div','row'); row.style.marginTop='8px';
-    const reg=button('✅ '+fresh.length+'枚を登録する', ()=>registerBulk(fresh, already.length, nameOf), 'primary');
-    if(!fresh.length){ reg.disabled=true; reg.textContent='登録する新しいカードはありません'; }
-    row.appendChild(reg); row.appendChild(button('やめる', ()=>{ panel.textContent=''; })); panel.appendChild(row);
+    const reg=button('✅ '+c.fresh.length+'枚を登録する', registerBulk, 'primary');
+    if(!c.fresh.length){ reg.disabled=true; reg.textContent='登録する新しいカードはありません'; }
+    row.appendChild(reg); row.appendChild(button('やめる', ()=>{ last=null; panel.textContent=''; })); panel.appendChild(row);
     panel.appendChild(el('div','bulk-tip','足りないときは、読めなかったカードだけ、もう一度撮ってください（足されます）。'));
-    if(!fresh.length){ if(already.length) playDup(); else playBeep(false); }
+    if(!note){ if(!c.fresh.length){ if(c.already.length) playDup(); else playBeep(false); } }
   }
 
-  async function registerBulk(fresh, alreadyCount, nameOf){
-    if(busy) return; busy=true;
-    const sid=currentSID;
+  async function registerBulk(){
+    if(busy || !last) return;
+    // 確認を出したあとで、プレイヤーや教科、登録状況が変わっていたら、確認をやり直す
+    if(currentSID!==last.sid || currentSubject!==last.subject){
+      last.sid=currentSID; last.subject=currentSubject;
+      showBulkResult('プレイヤーや教科が変わったので、確認し直しました。もう一度確かめてください。'); return;
+    }
+    const sid=last.sid, c=classify(last.texts, sid);
+    if(sid+'|'+c.fresh.join(',')!==shownKey){ showBulkResult('登録の状況が変わったので、確認し直しました。もう一度確かめてください。'); return; }
+    busy=true;
+    const fresh=c.fresh; let saved=0;
     panel.textContent=''; panel.appendChild(el('div','bulk-msg','登録中…'));
     try{
       if(!sid){
-        const ids=await gs('setQuick', Array.from(new Set([...QUICK_SET, ...fresh])));
+        const ids=await gs('addQuickMany', fresh);            // 保存されている最新の内容に足す
         QUICK_SET=new Set((ids||[]).map(String)); updateQuickCount(); preferQuickScope();
+        saved=fresh.length;
       }else{
-        for(const id of fresh){ const ok=await gs('addHand', sid, id); if(ok===false) throw new Error('手札の保存に失敗しました'); HANDS[sid]=HANDS[sid]||[]; if(!HANDS[sid].includes(id)) HANDS[sid].push(id); }
+        for(const id of fresh){
+          const ok=await gs('addHand', sid, id);
+          if(ok===false) throw new Error('手札の保存に失敗しました');
+          HANDS[sid]=HANDS[sid]||[]; if(!HANDS[sid].includes(id)) HANDS[sid].push(id); saved++;
+        }
       }
-      REG.added+=fresh.length; renderReg(); flashReg('ok');
-      $('#kioskStatus').textContent='まとめて登録: '+fresh.length+'枚'+(sid?'（'+sid+'）':'');
-      say('✅ '+fresh.length+'枚を登録しました'+(alreadyCount?'（登録済み '+alreadyCount+'枚）':'')+'。','ok');
-      playBeep(true);
-    }catch(e){ say('登録に失敗しました: '+(e.message||e),'bad'); playBeep(false); }
+      REG.added+=saved; renderReg(); flashReg('ok');
+      $('#kioskStatus').textContent='まとめて登録: '+saved+'枚'+(sid?'（'+sid+'）':'');
+      say('✅ '+saved+'枚を登録しました'+(c.already.length?'（登録済み '+c.already.length+'枚）':'')+'。','ok');
+      last=null; playBeep(true);
+    }catch(e){
+      REG.added+=saved; if(saved){ updateQuickCount(); renderReg(); }
+      say('登録に失敗しました: '+(e.message||e)+(saved?'（'+saved+'枚は保存できています。残り '+(fresh.length-saved)+' 枚は、もう一度「登録する」を押すか、撮り直してください）':''),'bad');
+      playBeep(false);
+    }
     busy=false;
   }
 

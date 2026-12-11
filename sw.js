@@ -3,7 +3,7 @@
  * - ネットがあるときは、最新を取りにいく（遅いときは保存してあるものを使う）
  * - 内容を変えたら CACHE の番号を上げる */
 'use strict';
-const CACHE = 'karuta-app-v7';
+const CACHE = 'karuta-app-v8';
 const ZXING = 'https://unpkg.com/@zxing/library@0.20.0';
 const FILES = ['./', 'index.html', 'data.js', 'backend.js', 'manifest.webmanifest', 'icon.svg', 'multiscan.js'];
 const WAIT_MS = 4000;
