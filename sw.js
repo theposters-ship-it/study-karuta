@@ -3,9 +3,9 @@
  * - ネットがあるときは、最新を取りにいく（遅いときは保存してあるものを使う）
  * - 内容を変えたら CACHE の番号を上げる */
 'use strict';
-const CACHE = 'karuta-app-v1';
+const CACHE = 'karuta-app-v7';
 const ZXING = 'https://unpkg.com/@zxing/library@0.20.0';
-const FILES = ['./', 'index.html', 'data.js', 'backend.js', 'manifest.webmanifest', 'icon.svg'];
+const FILES = ['./', 'index.html', 'data.js', 'backend.js', 'manifest.webmanifest', 'icon.svg', 'multiscan.js'];
 const WAIT_MS = 4000;
 
 self.addEventListener('install', e => {
@@ -47,7 +47,7 @@ async function cacheFirst(req) {
 async function networkFirst(req) {
   const c = await caches.open(CACHE);
   const fromCache = () => c.match(req, { ignoreSearch: true, ignoreVary: true });
-  const net = fetch(req).then(res => { if (res && res.ok) c.put(req, res.clone()); return res; });
+  const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res && res.ok) c.put(req, res.clone()); return res; });
   try {
     return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), WAIT_MS))]);
   } catch (err) {

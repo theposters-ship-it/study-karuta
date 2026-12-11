@@ -42,6 +42,17 @@
     :root{ --header-safe: 130px; }
   }
 
+  .bulk-box{ margin-top:12px; padding:10px 12px; border:2px dashed var(--theme); border-radius:14px; }
+  #bulkPanel{ margin-top:8px; }
+  .bulk-title{ font-size:20px; font-weight:900; color:var(--theme); }
+  .bulk-msg{ font-weight:800; margin:6px 0; } .bulk-msg.ok{ color:#15803d; } .bulk-msg.bad{ color:#b91c1c; }
+  .bulk-tip{ font-size:13px; color:#475569; margin:4px 0; }
+  .bulk-group{ margin:8px 0; padding:6px 8px; border-radius:10px; background:#f0fdf4; border:1px solid #86efac; }
+  .bulk-group.dup{ background:#fff7ed; border-color:#fdba74; } .bulk-group.bad{ background:#fef2f2; border-color:#fca5a5; }
+  .bulk-chips{ display:flex; flex-wrap:wrap; gap:4px 6px; margin-top:4px; }
+  .bulk-chip{ font-size:13px; padding:1px 8px; border-radius:999px; background:#fff; border:1px solid #cbd5e1; }
+  .btn.primary{ background:var(--theme); color:#fff; border-color:var(--theme); }
+  .btn:disabled{ opacity:.5; cursor:default; }
   .reg-banner{ margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--soft); border:2px solid var(--theme); }
   .reg-banner .reg-main{ font-size:22px; font-weight:900; color:var(--theme); }
   .reg-banner .reg-main b{ font-size:34px; }
@@ -238,6 +249,7 @@
 <meta name="theme-color" content="#16A34A">
 <script src="data.js"></script>
 <script src="backend.js"></script>
+<script src="multiscan.js"></script>
 <script>
   /* ネットがなくても開けるようにする（https か localhost のときだけ） */
   if('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ console.warn('sw', e); }); });
@@ -256,7 +268,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v6（音をはっきり）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v7（まとめて撮影）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -338,6 +350,16 @@
         <button id="showHand" class="btn">このプレイヤー手札</button>
       </div>
 
+      <div class="bulk-box">
+        <div class="row">
+          <button id="bulkBtn" class="btn">📸 まとめて撮影して登録</button>
+          <button id="bulkPick" class="btn">🖼 アルバムから選ぶ</button>
+        </div>
+        <div class="muted" style="margin-top:4px;font-size:13px;">たくさんのカードを並べて、全体を1枚の写真に撮ります。写ったQRを一度に登録します。</div>
+        <input type="file" id="bulkFileCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="bulkFileAlbum" accept="image/*" hidden>
+        <div id="bulkPanel" aria-live="polite"></div>
+      </div>
       <div id="regBanner" class="reg-banner" aria-live="polite"></div>
       <div id="kioskStatus" class="muted" style="margin-top:10px;">—</div>
     </div>
@@ -1219,6 +1241,100 @@ function onScan(raw){
   $('#kioskStatus').textContent='不明なコード:'+raw;
   playBeep(false);
 }
+
+/* ====== まとめて撮影して登録 ====== */
+(function(){
+  const panel=$('#bulkPanel'); let busy=false, stopFlag=false;
+  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+  function button(label, fn, cls){ const b=el('button','btn '+(cls||''),label); b.onclick=fn; return b; }
+  function say(text, cls){ panel.textContent=''; panel.appendChild(el('div','bulk-msg '+(cls||''),text)); }
+
+  async function toImageData(file){
+    let bmp=null;
+    try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }
+    catch(e){
+      bmp=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('画像を開けませんでした')); im.src=URL.createObjectURL(file); });
+    }
+    const w0=bmp.width||bmp.naturalWidth, h0=bmp.height||bmp.naturalHeight, k=Math.min(1, 2400/Math.max(w0,h0));
+    const c=document.createElement('canvas'); c.width=Math.round(w0*k); c.height=Math.round(h0*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return c.getContext('2d').getImageData(0,0,c.width,c.height);
+  }
+
+  async function startBulk(file){
+    if(!file || busy) return;
+    busy=true; stopFlag=false;
+    panel.textContent='';
+    const msg=el('div','bulk-msg','写真を読み取り中… 0%'); panel.appendChild(msg);
+    panel.appendChild(button('やめる', ()=>{ stopFlag=true; }));
+    let texts=[];
+    try{
+      const img=await toImageData(file);
+      texts=await MultiScan.findCodes(ZXing, img, {
+        onProgress:(d,t)=>{ msg.textContent='写真を読み取り中… '+Math.round(d/t*100)+'%'; },
+        shouldStop:()=>stopFlag
+      });
+    }catch(e){ busy=false; say('読み取りに失敗しました: '+(e.message||e),'bad'); playBeep(false); return; }
+    busy=false;
+    if(stopFlag){ say('読み取りをやめました。'); return; }
+    showBulkResult(texts);
+  }
+
+  function showBulkResult(texts){
+    const ids=[], other=[]; texts.forEach(t=>{ const o=payloadToObj(t); if(o.kind==='card') ids.push(o.val); else other.push(t); });
+    const sid=currentSID;
+    const have=id=> sid ? (HANDS[sid]||[]).includes(id) : QUICK_SET.has(id);
+    const known=ids.filter(id=>ITEMS.some(x=>x.id===id)).sort((a,b)=>String(a).localeCompare(String(b),'ja',{numeric:true}));
+    const unknown=ids.filter(id=>!known.includes(id));
+    const fresh=known.filter(id=>!have(id)), already=known.filter(have);
+    const nameOf=id=>{ const it=ITEMS.find(x=>x.id===id); return String((it&&(it.title||it.answer))||id); };
+    panel.textContent='';
+    if(!texts.length){
+      panel.appendChild(el('div','bulk-msg bad','QRが見つかりませんでした。'));
+      panel.appendChild(el('div','bulk-tip','カード全体が写るように、真上から、明るい所で、ピントを合わせて撮ってください。'));
+      playBeep(false); return;
+    }
+    panel.appendChild(el('div','bulk-title','見つかったカード　'+known.length+' 枚'));
+    panel.appendChild(el('div','bulk-tip',(sid? sid+' の手札に' : 'Quick に')+'登録します。写したカードの枚数と合っているか、確かめてください。'));
+    const group=(label, list, cls)=>{
+      if(!list.length) return;
+      const g=el('div','bulk-group '+cls); g.appendChild(el('b','',label+'：'+list.length+'枚'));
+      const chips=el('div','bulk-chips'); list.forEach(id=>chips.appendChild(el('span','bulk-chip',nameOf(id)+'（'+id+'）'))); g.appendChild(chips); panel.appendChild(g);
+    };
+    group('新しく登録', fresh, 'ok'); group('すでに登録済み', already, 'dup');
+    if(unknown.length){ const g=el('div','bulk-group bad'); g.appendChild(el('b','','アプリにないカード：'+unknown.length+'枚（'+unknown.join('、')+'）')); panel.appendChild(g); }
+    if(other.length) panel.appendChild(el('div','bulk-tip','カード以外のQRが '+other.length+' 個ありました（登録しません）。'));
+    const row=el('div','row'); row.style.marginTop='8px';
+    const reg=button('✅ '+fresh.length+'枚を登録する', ()=>registerBulk(fresh, already.length, nameOf), 'primary');
+    if(!fresh.length){ reg.disabled=true; reg.textContent='登録する新しいカードはありません'; }
+    row.appendChild(reg); row.appendChild(button('やめる', ()=>{ panel.textContent=''; })); panel.appendChild(row);
+    panel.appendChild(el('div','bulk-tip','足りないときは、読めなかったカードだけ、もう一度撮ってください（足されます）。'));
+    if(!fresh.length){ if(already.length) playDup(); else playBeep(false); }
+  }
+
+  async function registerBulk(fresh, alreadyCount, nameOf){
+    if(busy) return; busy=true;
+    const sid=currentSID;
+    panel.textContent=''; panel.appendChild(el('div','bulk-msg','登録中…'));
+    try{
+      if(!sid){
+        const ids=await gs('setQuick', Array.from(new Set([...QUICK_SET, ...fresh])));
+        QUICK_SET=new Set((ids||[]).map(String)); updateQuickCount(); preferQuickScope();
+      }else{
+        for(const id of fresh){ const ok=await gs('addHand', sid, id); if(ok===false) throw new Error('手札の保存に失敗しました'); HANDS[sid]=HANDS[sid]||[]; if(!HANDS[sid].includes(id)) HANDS[sid].push(id); }
+      }
+      REG.added+=fresh.length; renderReg(); flashReg('ok');
+      $('#kioskStatus').textContent='まとめて登録: '+fresh.length+'枚'+(sid?'（'+sid+'）':'');
+      say('✅ '+fresh.length+'枚を登録しました'+(alreadyCount?'（登録済み '+alreadyCount+'枚）':'')+'。','ok');
+      playBeep(true);
+    }catch(e){ say('登録に失敗しました: '+(e.message||e),'bad'); playBeep(false); }
+    busy=false;
+  }
+
+  $('#bulkBtn').onclick=()=>$('#bulkFileCam').click();
+  $('#bulkPick').onclick=()=>$('#bulkFileAlbum').click();
+  ['bulkFileCam','bulkFileAlbum'].forEach(id=>{ $('#'+id).onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; startBulk(f); }; });
+})();
 
 /* ====== TTS ====== */
 $('#rate').oninput=e=>$('#rateVal').textContent=e.target.value;
