@@ -46,6 +46,10 @@
   .reg-banner .reg-main{ font-size:22px; font-weight:900; color:var(--theme); }
   .reg-banner .reg-main b{ font-size:34px; }
   .reg-banner .reg-sub{ margin-top:2px; font-size:14px; color:#475569; }
+  @keyframes flashOk{ 0%{ background:#86efac; box-shadow:0 0 0 6px #22c55e66; } 100%{ background:var(--soft); box-shadow:0 0 0 0 transparent; } }
+  @keyframes flashDup{ 0%{ background:#fdba74; box-shadow:0 0 0 6px #f59e0b88; } 100%{ background:#fff7ed; box-shadow:0 0 0 0 transparent; } }
+  .reg-banner.flash-ok{ animation:flashOk .7s ease-out; }
+  .reg-banner.flash-dup{ animation:flashDup .7s ease-out; }
   .reg-banner.dup{ background:#fff7ed; border-color:#f59e0b; }
   .reg-banner.dup .reg-last{ color:#b45309; font-weight:800; }
   /* ボタンの間をあける（折り返したときの上下も） */
@@ -252,6 +256,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v6（音をはっきり）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -984,33 +989,28 @@ function setSoundOff(v){
 }
 document.getElementById('soundBtn').onclick=()=>setSoundOff(!SOUND_OFF);
 renderSoundBtn();
-/* 登録済みのカードをもう一度読んだとき: 高い→低いの2音（登録成功の「ピッ」とも、失敗の低い「ブッ」とも違う） */
-function playDup(){
+/* 音: 登録できた＝明るい3音が上がる「ピロリン」／登録済み＝低い音を2回「ブッブッ」／失敗＝長い低音 */
+function tones(list){
   if(SOUND_OFF) return;
   try{
     __beepCtx = __beepCtx || new (window.AudioContext||window.webkitAudioContext)();
     const ctx=__beepCtx; if(ctx.state==='suspended') ctx.resume();
-    [[660,0],[440,0.14]].forEach(([f,d])=>{
-      const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
-      const t0=ctx.currentTime+d; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.3,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.11);
-      o.start(t0); o.stop(t0+0.12);
+    list.forEach(([freq,start,dur,type,vol])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+      const t0=ctx.currentTime+start; g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(vol,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.start(t0); o.stop(t0+dur+0.02);
     });
   }catch(e){}
 }
+function flashReg(kind){
+  const b=document.getElementById('regBanner'); if(!b) return;
+  b.classList.remove('flash-ok','flash-dup'); void b.offsetWidth; b.classList.add(kind==='dup'?'flash-dup':'flash-ok');
+}
+function playDup(){ flashReg('dup'); tones([[300,0,0.12,'square',0.18],[300,0.2,0.12,'square',0.18]]); }
 function playBeep(ok=true){
-  if(SOUND_OFF) return;
-  try{
-    __beepCtx = __beepCtx || new (window.AudioContext||window.webkitAudioContext)();
-    const ctx = __beepCtx; if(ctx.state==='suspended') ctx.resume();
-    const freq=ok?880:220, dur=ok?0.12:0.18;
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
-    const t0=ctx.currentTime;
-    g.gain.setValueAtTime(0.0001,t0);
-    g.gain.exponentialRampToValueAtTime(ok?0.25:0.3,t0+0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    o.start(t0); o.stop(t0+dur);
-  }catch(e){}
+  if(ok) { tones([[523,0,0.12,'sine',0.35],[784,0.1,0.12,'sine',0.35],[1047,0.2,0.22,'sine',0.35]]); }
+  else   { tones([[160,0,0.4,'sawtooth',0.25]]); }
 }
 
 /* iPhone対策: 音は、画面を押した瞬間に準備しないと鳴らない。最初のタッチで準備する */
@@ -1181,7 +1181,7 @@ function onScan(raw){
         preferQuickScope();
         REG.added++;
         $('#kioskStatus').textContent=`Quick追加:${id}（${QUICK_SET.size}件）`;
-        renderReg(name, id, false);
+        renderReg(name, id, false); flashReg('ok');
         playBeep(true);                          // 保存できてから鳴らす
       }).withFailureHandler(e=>{
         REG_PENDING.delete(key);
@@ -1206,7 +1206,7 @@ function onScan(raw){
       if(!HANDS[sid].includes(id)) HANDS[sid].push(id);
       REG.added++;
       $('#kioskStatus').textContent=`${sid} ← ${id}`;
-      renderReg(name, id, false);
+      renderReg(name, id, false); flashReg('ok');
       playBeep(true);                            // 保存できてから鳴らす
     }).withFailureHandler(e=>{
       REG_PENDING.delete(key);
