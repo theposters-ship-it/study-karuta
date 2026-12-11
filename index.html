@@ -210,6 +210,7 @@
   .hc-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   .hc-term{ font-size:20px; font-weight:800; line-height:1.25; overflow-wrap:anywhere; }
   .hc-term.verb{ color:#dc2626; } .hc-term.adj{ color:#2563eb; } .hc-term.prep{ color:#16a34a; }
+  .hc-img{ display:block; width:100%; max-height:170px; object-fit:contain; background:#f1f5f9; border-radius:8px; margin:6px 0 2px; }
   .hc-id{ font-size:11px; color:#64748b; white-space:nowrap; }
   .hc-read{ font-size:12px; color:#64748b; margin-top:1px; }
   .hc-q{ margin-top:6px; padding:5px 7px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.5; }
@@ -235,6 +236,7 @@
     html.hint-print #hintSheet .hint-head{ font-size:16pt; color:#000; }
     html.hint-print .hint-cards{ grid-template-columns:repeat(2,1fr); gap:6mm; }
     html.hint-print .hint-card{ border-color:#000; border-width:1.5pt; }
+    html.hint-print .hc-img{ max-height:55mm; background:#fff; }
     html.hint-print .hc-term{ font-size:15pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html.hint-print .hc-q{ font-size:10pt; background:#fff; border:1px solid #999; }
     html.hint-print .hc-item{ font-size:10pt; background:#fff; border-color:#666; }
@@ -268,7 +270,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v8（まとめて撮影・安全に）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v9（歴史の画像）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -664,7 +666,7 @@ function hintRows(subject, ids, items){
         pos: label[code] || '',
         posCode: code,
         level: s(it.level),
-        image: subject === 'history' && s(it.img) ? 'あり' : ''
+        image: subject === 'history' ? s(it.img) : ''
       };
     });
 }
@@ -752,7 +754,7 @@ function renderHint(){
     box.appendChild(p);
   }else{
     const cols=hintColumns(currentSubject, rows);
-    const detail=cols.filter(c=>!['id','term','reading','question'].includes(c[1]));
+    const detail=cols.filter(c=>!['id','term','reading','question','image'].includes(c[1]));
     const grid=document.createElement('div'); grid.className='hint-cards';
     rows.forEach(r=>{
       const card=document.createElement('div'); card.className='hint-card';
@@ -760,6 +762,7 @@ function renderHint(){
       const term=document.createElement('div'); term.className='hc-term '+r.posCode; term.textContent=r.term;
       const id=document.createElement('div'); id.className='hc-id'; id.textContent=r.id;
       top.append(term, id); card.appendChild(top);
+      if(r.image && /^(images\/|https?:\/\/)/.test(r.image)){ const im=document.createElement('img'); im.className='hc-img'; im.src=r.image; im.alt=r.term; im.loading='lazy'; im.onerror=()=>im.remove(); card.appendChild(im); }
       if(r.reading){ const rd=document.createElement('div'); rd.className='hc-read'; rd.textContent=r.reading; card.appendChild(rd); }
       if(r.question){ const q=document.createElement('div'); q.className='hc-q'; q.textContent=r.question; card.appendChild(q); }
       const dl=document.createElement('div'); dl.className='hc-info';
