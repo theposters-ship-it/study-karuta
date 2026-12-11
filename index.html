@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学習カルタ</title>
+<style>
+  :root{ --muted:#666; --line:#ddd; --card:#f9f9f9; --bar:#dbeafe; --barfg:#3b82f6; }
+  body { font-family: system-ui, Meiryo, sans-serif; margin: 16px; }
+  .btn { padding: 8px 14px; border: 1px solid #666; border-radius: 10px; background: #fff; cursor: pointer; font-weight: 800; }
+  .btn:hover { background: #eef; }
+  .tab.active { background: #eef; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; background:#fff; }
+  .muted { color: var(--muted); }
+  video { width: 320px; height: 240px; background: #000; border-radius: 8px; }
+  .pill { background: #eef; padding: 2px 8px; border-radius: 999px; border: 1px solid #ccd; font-size: 12px; }
+
+  /* トップバー：共通はタイトル右（被りゼロ） */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .brand h1{ margin:0; font-size:20px; }
+  .common-inline{ font-weight:900; white-space:nowrap; }
+  .common-inline b{ font-size:18px; }
+
+  /* ゲーム画面：問題だけ大きく */
+  #prompt { font-size: clamp(34px, 7.5vw, 72px); font-weight: 950; margin: 8px 0; padding: 18px;
+            border: 1px solid #ddd; background: var(--card); border-radius: 16px; text-align:center; min-height:2.8em; }
+  #answerBox { margin-top: 6px; font-size: clamp(18px, 3.2vw, 30px); text-align:center; }
+  #img { display:none; max-width:min(100%, 900px); max-height:60vh; border-radius:12px; margin:12px auto; opacity:0; transition: opacity .18s ease; }
+
+  .hud { position: fixed; right: 16px; bottom: 16px; display:flex; gap:8px; z-index: 50; flex-wrap:wrap; }
+  .fab { border-radius: 999px; padding: 12px 14px; border: 1px solid #bbb; background:#fff; box-shadow: 0 4px 16px rgba(0,0,0,.1); font-weight:900; }
+
+  /* ===== ヘッダー被り対策（ここから）===== */
+  /* 端末/拡大でタイトルが2行になっても被らないように、本文を下げる */
+  :root{
+    --header-safe: 30px;  /* ここが効きます（まず120で確実） */
+  }
+
+  /* スマホはさらに余裕 */
+  @media (max-width: 600px){
+    :root{ --header-safe: 130px; }
+  }
+
+  /* タイトル＋タブのぶんだけ本文を下げる */
+  body{ padding-top: var(--header-safe); }
+
+  /* 左上固定ボタン（☰メニュー）は安全領域に固定 */
+  .menu-chip{
+    position: fixed;
+    left: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    z-index: 200;
+  }
+
+  /* 右上（共通ポイント）は右上に固定（こちらも安全領域） */
+  .score-chip{
+    position: fixed;
+    right: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    z-index: 200;
+  }
+  /* ===== ヘッダー被り対策（ここまで）===== */
+
+
+  .focus #tab-menu, .focus #tab-kiosk, .focus #tab-admin, .focus .hide-when-focus { display:none !important; }
+  .stage { max-width: 1000px; margin: 0 auto; padding: 8vh 16px 18vh; }
+
+  .autobar { display:none; margin: 8px auto 2px; max-width: 720px; background: var(--bar); border:1px solid #c7ddff; border-radius: 999px; height: 14px; position: relative; overflow: hidden; }
+  .autobar > .fg { height: 100%; width: 0%; background: var(--barfg); }
+  .autolabel { display:none; text-align:center; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+  #endControls{ display:none; margin-top:24px; text-align:center; }
+  #endControls .btn{ padding:12px 16px; border-radius:12px; }
+
+  /* メニュー一覧 */
+  .menuCard{ border:1px solid #ddd; border-radius:12px; padding:10px; margin:10px 0; background:#fff; }
+  .menuRow{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .menuTitle{ font-weight:950; }
+  .badge{ border:1px solid #ccd; background:#f6f7ff; border-radius:999px; padding:2px 8px; font-size:12px; }
+  input[type="text"], input[type="number"], select{
+    padding:8px 10px; border:1px solid #ccc; border-radius:10px; font-weight:700;
+  }
+
+  /* 追加ゲームUI */
+  .panel { border:1px solid #ddd; border-radius:14px; padding:12px; background:#fff; margin-top:12px; }
+  .grid { display:grid; gap:10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .cardBtn{
+    border:1px solid #bbb; border-radius:14px; padding:14px; background:#fff; cursor:pointer;
+    font-weight:900; text-align:center; min-height:60px;
+  }
+  .cardBtn.selected{ background:#e0f2fe; border-color:#0284c7; }
+  .smallmuted{ font-size:12px; color:var(--muted); font-weight:700; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+  /* ===== ここから検証版の追加 ===== */
+  *{ box-sizing:border-box; }
+  #home{ max-width:720px; margin:0 auto; padding:4vh 0; text-align:center; }
+  #home h1{ font-size:clamp(26px,6vw,44px); margin:0 0 6px; }
+  .home-buttons{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:28px; }
+  .home-btn{ min-height:140px; border-radius:24px; border:2px solid #6366f1; background:#fff; font-size:clamp(24px,6vw,40px); font-weight:900; cursor:pointer; }
+  .home-btn small{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
+  .home-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  @media (max-width:480px){ .home-buttons{ grid-template-columns:1fr; } .home-btn{ min-height:110px; } }
+  .load-error{ margin-top:20px; border:2px solid #dc2626; background:#fef2f2; color:#7f1d1d; border-radius:16px; padding:14px; text-align:left; word-break:break-all; }
+  video{ max-width:100%; }
+  /* 操作ボタンはゲーム中だけ。問題や選択肢に重ならないよう下に余白を確保 */
+  .hud{ display:none; left:8px; right:8px; bottom:8px; justify-content:flex-end; pointer-events:none; }
+  .hud .fab{ pointer-events:auto; min-height:44px; }
+  .playing .hud{ display:flex; }
+  .playing .stage{ padding-bottom:max(18vh,150px); }
+  #prompt{ overflow-wrap:anywhere; }
+  .big-start{ font-size:24px; padding:18px 28px; border-radius:18px; border:2px solid #6366f1; background:#e0e7ff; }
+  details.more{ margin-top:14px; border-top:1px solid #ddd; padding-top:10px; }
+  details.more summary{ cursor:pointer; font-weight:800; padding:6px 0; }
+  .playing-yomi .hud{ justify-content:center; }
+  .playing-yomi .hud .fab{ flex:1; max-width:200px; min-height:60px; font-size:18px; }
+  .playing-yomi #prompt{ font-size:clamp(24px,5vw,48px); }
+  .hide-answer #qidWrap{ visibility:hidden; }
+  .menu-chip{ display:none; }
+  .playing .menu-chip{ display:block; }
+  .playing-yomi .hud .fab{ white-space:nowrap; padding:8px 4px; }
+  @media (max-width:420px){ .playing-yomi .hud{ gap:4px; } .playing-yomi .hud .fab{ font-size:14px; } }
+
+  /* ===== 中学生向けの見た目 ===== */
+  :root{ --theme:#6d28d9; --soft:#ede9fe; }
+  html[data-subject="english"]{ --theme:#1d4ed8; --soft:#dbeafe; }
+  html[data-subject="history"]{ --theme:#9a3412; --soft:#ffedd5; }
+  body{ font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN",Meiryo,system-ui,sans-serif; color:#1f2937; margin:12px; padding-top:4px;
+        min-height:100vh; background:linear-gradient(180deg,#eef6ff,#fff7ed) fixed; }
+  .playing body, html.playing body{ padding-top:40px; }
+  .btn{ border:2px solid var(--soft); border-radius:999px; box-shadow:0 3px 0 rgba(0,0,0,.08); min-height:42px; }
+  .btn:hover{ background:var(--soft); }
+  .tab.active{ background:var(--theme); border-color:var(--theme); color:#fff; }
+  .box{ border:3px solid var(--soft); border-radius:24px; }
+  h2{ color:var(--theme); }
+  .brand h1{ color:var(--theme); }
+  .pill{ background:var(--soft); border-color:transparent; font-weight:800; }
+
+  .home-mark{ font-size:64px; line-height:1; }
+  #home h1{ color:#6d28d9; letter-spacing:.06em; }
+  .home-lead{ font-weight:900; font-size:18px; }
+  .home-btn{ border:0; color:#fff; box-shadow:0 8px 0 rgba(0,0,0,.18); }
+  .home-btn.english{ background:linear-gradient(160deg,#3b82f6,#1d4ed8); }
+  .home-btn.history{ background:linear-gradient(160deg,#ea580c,#9a3412); }
+  .home-btn small{ color:#fff; }
+  .home-btn:active:not(:disabled){ transform:translateY(4px); box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  .home-emoji{ display:block; font-size:44px; }
+
+  #prepBox h3{ margin:14px 0 6px; color:var(--theme); }
+  #prepSummary{ font-weight:900; margin-bottom:8px; }
+  .prep-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; }
+  .tile{ position:relative; min-height:72px; padding:6px; background:#fffdf7; color:#1f2937; border:3px solid var(--theme); border-radius:12px; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
+  .tile small{ display:block; font-size:11px; color:#6b7280; }
+  .tile b{ font-size:16px; }
+  .tile.verb{ border-color:#dc2626; } .tile.adj{ border-color:#2563eb; } .tile.prep{ border-color:#16a34a; }
+  .tile.got{ background:#dcfce7; }
+  .tile.got::after{ content:"✔"; position:absolute; right:6px; top:2px; color:#15803d; font-weight:900; }
+  .start-row{ position:sticky; bottom:8px; z-index:20; }
+  .big-start{ width:100%; background:var(--theme); border-color:var(--theme); color:#fff; box-shadow:0 6px 0 rgba(0,0,0,.2); }
+  .big-start:hover{ background:var(--theme); filter:brightness(1.1); }
+
+  .playing-yomi #prompt{ border:8px solid var(--theme); border-radius:28px; background:#fffdf7; padding:28px 18px; box-shadow:0 10px 0 rgba(0,0,0,.12); }
+  .playing-yomi #prompt::before{ content:"🔊 よみふだ"; display:block; margin-bottom:10px; font-size:16px; color:var(--theme); }
+  .playing-yomi #answerBox{ color:var(--theme); font-weight:900; font-size:clamp(24px,5vw,44px); }
+  .start-row #setInfo{ display:none; }
+  .big-start{ border-radius:16px; font-size:18px; padding:12px; }
+  #nextFab{ background:var(--theme); border-color:var(--theme); color:#fff; }
+  #revealFab{ background:#fde68a; border-color:#f59e0b; color:#1f2937; }
+
+  /* ヒントシート（画面とA4印刷） */
+  #hintSheet .hint-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:10px 0 6px; font-size:18px; color:var(--theme); }
+  #hintSheet .hint-head span{ font-size:13px; color:#6b7280; }
+  #hintSheet .hint-empty{ padding:16px; border:2px dashed #cbd5e1; border-radius:12px; color:#475569; }
+  #hintSheet .hint-note{ margin-top:8px; font-size:12px; color:#6b7280; }
+  .hint-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+  .hint-card{ border:2px solid var(--theme); border-radius:12px; padding:8px 10px; background:#fff; break-inside:avoid; page-break-inside:avoid; }
+  .hc-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .hc-term{ font-size:20px; font-weight:800; line-height:1.25; overflow-wrap:anywhere; }
+  .hc-term.verb{ color:#dc2626; } .hc-term.adj{ color:#2563eb; } .hc-term.prep{ color:#16a34a; }
+  .hc-id{ font-size:11px; color:#64748b; white-space:nowrap; }
+  .hc-read{ font-size:12px; color:#64748b; margin-top:1px; }
+  .hc-q{ margin-top:6px; padding:5px 7px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.5; }
+  .hc-info{ margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 6px; }
+  .hc-item{ font-size:13px; border:1px solid #cbd5e1; border-radius:999px; padding:1px 8px; background:#f8fafc; }
+  .hc-item b{ font-size:11px; color:#64748b; margin-right:5px; }
+  .hint-table{ width:100%; border-collapse:collapse; font-size:15px; }
+  .hint-table th, .hint-table td{ border:1px solid #475569; padding:6px 8px; text-align:left; vertical-align:middle; overflow-wrap:anywhere; }
+  .hint-table th{ background:#e2e8f0; color:#0f172a; }
+  .hint-table th:first-child, .hint-table td.id{ width:1%; white-space:nowrap; }
+  .hint-table td.id{ font-size:12px; color:#475569; }
+  .hint-table td.term{ font-weight:800; font-size:1.15em; }
+  .hint-table td.term.verb{ color:#dc2626; } .hint-table td.term.adj{ color:#2563eb; } .hint-table td.term.prep{ color:#16a34a; }
+  .hint-table.wide{ font-size:13px; }
+  .hint-table td.q{ min-width:12em; }
+  .hint-table thead{ display:table-header-group; }
+  .hint-table tr{ break-inside:avoid; page-break-inside:avoid; }
+  @page{ size:A4 portrait; margin:12mm; }
+  @media print{
+    html.hint-print, html.hint-print body{ background:#fff !important; }
+    html.hint-print #home, html.hint-print .hide-when-focus, html.hint-print .no-print, html.hint-print #loadError, html.hint-print .box:not(#tab-hint), html.hint-print .hud, html.hint-print .menu-chip{ display:none !important; }
+    html.hint-print #tab-hint{ display:block !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; background:#fff !important; }
+    html.hint-print #hintSheet .hint-head{ font-size:16pt; color:#000; }
+    html.hint-print .hint-cards{ grid-template-columns:repeat(2,1fr); gap:6mm; }
+    html.hint-print .hint-card{ border-color:#000; border-width:1.5pt; }
+    html.hint-print .hc-term{ font-size:15pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    html.hint-print .hc-q{ font-size:10pt; background:#fff; border:1px solid #999; }
+    html.hint-print .hc-item{ font-size:10pt; background:#fff; border-color:#666; }
+    html.hint-print .hint-table{ font-size:11pt; }
+    html.hint-print .hint-table.wide{ font-size:10pt; }
+    html.hint-print .hint-table th{ background:#e5e7eb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    html.hint-print .hint-table td.term{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    html.hint-print .hint-table td, html.hint-print .hint-table th{ border-color:#000; padding:5pt 6pt; }
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16A34A">
+<script src="data.js"></script>
+<script src="backend.js"></script>
+<script src="https://unpkg.com/@zxing/library@0.20.0"></script>
+</head>
+
+<body>
+<!-- ===== ホーム（教科の選択） ===== -->
+<div id="home">
+  <div class="home-mark" aria-hidden="true">🎴</div>
+  <h1>学習カルタ</h1>
+  <div class="home-lead">どの教科であそぶ？</div>
+  <div class="home-buttons">
+    <button class="home-btn english" id="goEnglish" disabled><span class="home-emoji" aria-hidden="true">🔤</span>英語<small id="homeEnCount">読み込み中…</small></button>
+    <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
+  </div>
+  <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
+  <div class="load-error" id="loadError" style="display:none;" role="alert">
+    <b id="loadErrorTitle">教材を読み込めませんでした。</b>
+    <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
+    <button class="btn" id="retryLoad" style="margin-top:10px;">↻ もう一度読み込む</button>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+<div class="hide-when-focus">
+  <div class="topbar">
+    <div class="brand">
+      <h1>学習カルタ（メニュー対応）</h1>
+      <span class="pill" id="subjectChip">英語</span>
+      <button class="btn" id="homeBtn">🏠 ホーム</button>
+      <span class="muted">Items:<span id="statusCount">0</span>件</span>
+      <span class="muted">Quick:<span id="quickCount">0</span>件</span>
+      <span class="muted">セット:<span id="selectedMenu" class="pill">未選択</span></span>
+    </div>
+    <div class="common-inline">共通：<b id="commonPt">0</b></div>
+  </div>
+
+  <div style="margin-top:8px;">
+    <button class="btn tab active" data-tab="menu">0️⃣ メニュー</button>
+    <button class="btn tab" data-tab="kiosk">① 自由スキャン</button>
+    <button class="btn tab" data-tab="game">② ゲーム</button>
+    <button class="btn tab" data-tab="admin">③ 管理</button>
+    <button class="btn tab" data-tab="hint">④ ヒントシート</button>
+    <span id="status" class="muted" style="margin-left:8px;">初期化中...</span>
+  </div>
+</div>
+
+<!-- 0️⃣メニュー -->
+<div id="tab-menu" class="box">
+  <h2>0️⃣ メニュー（セット）</h2>
+  <div class="row">
+    <button id="reloadMenus" class="btn">🔄 メニュー再読込</button>
+    <button id="quickClearBtn" class="btn">🧹 Quickをクリア</button>
+    <span class="muted">※ set:MENU_ID のQRでも適用できます</span>
+  </div>
+
+  <div style="margin-top:10px;">
+    検索 <input id="menuSearch" type="text" placeholder="例：Unit1 / 歴史 / Lv1 など">
+  </div>
+
+  <div id="menuList" style="margin-top:10px;" class="muted">読み込み中...</div>
+</div>
+
+<!-- ①カード受付 -->
+<div id="tab-kiosk" class="box" style="display:none;">
+  <h2>① 自由スキャン</h2>
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div>
+      <div class="row">
+        <button id="camStart" class="btn">📷 カメラ開始</button>
+        <button id="camStop" class="btn">🛑 停止</button>
+        <span id="camStatus" class="muted">カメラ停止中</span>
+      </div>
+      <video id="video" autoplay muted playsinline></video>
+      <div style="margin-top:6px;">
+        手入力 <input id="manual" placeholder="set:UNIT1 / p:SID001 / kg:W001">
+        <button id="manualBtn" class="btn">読み取り</button>
+      </div>
+    </div>
+
+    <div style="flex:1; min-width:260px;">
+      <div>（A）クイック＝<b>kg:ID</b>だけ連続スキャン（QuickStoreに保存）</div>
+      <div>（B）個人集計＝<b>p:SID→kg:ID</b>（HandsStoreに保存）</div>
+      <div>（C）セット＝<b>set:MENU_ID</b>（Menu→QuickStoreに上書き）</div>
+
+      <div style="margin-top:8px;">
+        現在のプレイヤー：<span id="currentPlayer" class="pill">未選択</span>
+        <button id="switchPlayer" class="btn" style="margin-left:8px;">プレイヤー解除</button>
+      </div>
+
+      <div style="margin-top:8px;">
+        <button id="showQuick" class="btn">Quickを表示</button>
+        <button id="clearQuick" class="btn">Quickをクリア</button>
+        <button id="showHand" class="btn">このプレイヤー手札</button>
+      </div>
+
+      <div id="kioskStatus" class="muted" style="margin-top:10px;">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ②ゲーム -->
+<div id="tab-game" class="box" style="display:none;">
+  <div class="hide-when-focus">
+    <h2>② ゲーム</h2>
+
+    <div class="row">
+      出題対象：
+      <label><input type="radio" name="scope" value="quick" checked> Quick（今日のセット）</label>
+      <label><input type="radio" name="scope" value="union"> 参加者の手札</label>
+      <label><input type="radio" name="scope" value="all"> 全データ</label>
+    </div>
+    <div id="prepBox">
+      <h3>📦 つかうカードを あつめよう</h3>
+      <div id="prepSummary"></div>
+      <div id="prepList" class="prep-grid"></div>
+    </div>
+
+    <div class="row start-row" style="margin-top:10px;">
+      <button id="startGame" class="btn big-start">▶ 開始</button>
+      <span id="setInfo" class="muted">未開始</span>
+    </div>
+    <details class="more">
+    <summary>くわしい設定（読み方・レベル・ほかの遊び方）</summary>
+    <!-- ★ゲーム種類追加 -->
+    <div class="row" style="margin:6px 0;">
+      ゲーム種類：
+      <label><input type="radio" name="gameKind" value="karuta" checked> カルタ（読み上げ）</label>
+      <label><input type="radio" name="gameKind" value="sort"> ① 年号並び替え（year）</label>
+      <label><input type="radio" name="gameKind" value="match"> ② 同じ区分を選ぶ（era/group/region）</label>
+      <span class="smallmuted">※MenuのgameModeがある場合は自動反映</span>
+    </div>
+
+
+      <div class="row" style="margin-top:6px;">
+        レベル（複数選択可）：
+        <label><input type="checkbox" name="levels" value="1" checked> Lv1</label>
+        <label><input type="checkbox" name="levels" value="2" checked> Lv2</label>
+        <label><input type="checkbox" name="levels" value="3" checked> Lv3</label>
+        <label><input type="checkbox" name="levels" value="4" checked> Lv4</label>
+        <button id="levelsAll" class="btn">全選択</button>
+        <button id="levelsNone" class="btn">全解除</button>
+        <span class="smallmuted">レベル未設定のカードは常に出題します</span>
+      </div>
+
+    <div id="karutaOptions" style="display:none; margin-top:10px;">
+      <div class="row">
+        出題モード：
+        <label><input type="radio" name="mode" value="yomi" checked> <span id="yomiLabel">日本語→英語（読み札）</span></label>
+        <label class="en-only"><input type="radio" name="mode" value="en2ja"> 英語→日本語</label>
+        <label class="en-only"><input type="radio" name="mode" value="ja2en"> 日本語→英語（従来の表示）</label>
+        <label><input type="radio" name="mode" value="img2txt"> 画像→答え</label>
+        速度 <input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1.0"><span id="rateVal">1.0</span>x
+      </div>
+
+      <div class="row" style="margin-top:6px;">
+        重複防止：
+        <label><input type="checkbox" id="avoidRecent"> 直前の出題と重複しない</label>
+        履歴上限 <input id="recentSize" type="number" min="10" max="200" step="10" value="50" style="width:72px;"> 件
+      </div>
+
+      <div class="row" style="margin-top:6px;">
+        ⏱ 自動送り：
+        <label><input type="checkbox" id="autoOn"> ON</label>
+        間隔 <input id="autoSec" type="number" min="2" max="30" step="1" value="5" style="width:64px;"> 秒
+        <button id="autoPause" class="btn">⏸ 一時停止</button>
+        <button id="autoResume" class="btn">▶ 再開</button>
+      </div>
+    </div>
+
+    <!-- ★並び替えオプション -->
+    <div id="sortOptions" style="display:none; margin-top:10px;">
+      <div class="row">
+        1ラウンドの枚数：
+        <input id="sortN" type="number" min="3" max="12" step="1" value="6" style="width:80px;">
+        <span class="smallmuted">yearが空のカードは並び替えに不向きです</span>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <label><input type="checkbox" id="sortAsc" checked> 小→大（古→新）で並べる</label>
+      </div>
+    </div>
+
+    <!-- ★同じ区分オプション -->
+    <div id="matchOptions" style="display:none; margin-top:10px;">
+      <div class="row">
+        区分：
+        <select id="matchKey">
+          <option value="era">era（時代）</option>
+          <option value="group">group（分野）</option>
+          <option value="region">region（地域）</option>
+        </select>
+        選択肢枚数：
+        <input id="matchN" type="number" min="6" max="16" step="1" value="10" style="width:90px;">
+      </div>
+      <div class="smallmuted" style="margin-top:6px;">
+        例：era=「江戸」のカードだけを選ぶ／region=「ヨーロッパ」だけを選ぶ
+      </div>
+    </div>
+
+    </details>
+  </div>
+
+  <!-- フォーカス表示（ゲーム本体） -->
+  <div class="stage">
+    <div id="autoLabel" class="autolabel">自動送りまで <span id="autoLeft">5.0</span> 秒</div>
+    <div id="autoBar" class="autobar"><div class="fg" id="autoFg"></div></div>
+
+    <div id="prompt">—</div>
+    <img id="img" alt="">
+    <div id="answerBox" class="muted"></div>
+
+    <div style="margin-top:8px;" class="row">
+      <div>残り：<b id="left">0</b></div>
+      <div id="qidWrap">現在ID：<span id="qid" class="pill">—</span></div>
+      <div id="roundInfo" class="pill">—</div>
+    </div>
+
+    <!-- ★並び替え UI -->
+    <div id="sortPanel" class="panel" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <div style="font-weight:950;">① 年号並び替え</div>
+        <div class="smallmuted">カードをタップして「並べた順」に追加します</div>
+      </div>
+
+      <div class="panel" style="background:#fafafa;">
+        <div class="smallmuted">候補（シャッフル）</div>
+        <div id="sortPool" class="grid" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel" style="background:#fff;">
+        <div class="smallmuted">あなたの並び（左→右）</div>
+        <div id="sortPick" class="grid" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="sortUndo" class="btn">↩ 1つ戻す</button>
+        <button id="sortReset" class="btn">🔄 やり直し</button>
+        <button id="sortCheck" class="btn">✅ 判定</button>
+        <button id="sortNextRound" class="btn" style="display:none;">➡ 次ラウンド</button>
+      </div>
+      <div id="sortResult" class="muted" style="margin-top:10px;">—</div>
+    </div>
+
+    <!-- ★同じ区分 UI -->
+    <div id="matchPanel" class="panel" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <div style="font-weight:950;">② 同じ区分を選ぶ</div>
+        <div class="smallmuted">同じ区分のカードをすべて選んで判定</div>
+      </div>
+
+      <div class="panel" style="background:#fafafa;">
+        <div class="smallmuted">お題</div>
+        <div id="matchPrompt" style="font-weight:950; font-size:18px; margin-top:6px;">—</div>
+      </div>
+
+      <div class="panel">
+        <div class="smallmuted">選択肢（複数選択）</div>
+        <div id="matchGrid" class="grid" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="matchClear" class="btn">🧹 選択解除</button>
+        <button id="matchCheck" class="btn">✅ 判定</button>
+        <button id="matchNextRound" class="btn" style="display:none;">➡ 次ラウンド</button>
+      </div>
+
+      <div id="matchResult" class="muted" style="margin-top:10px;">—</div>
+    </div>
+
+    <div id="endControls">
+      <button class="btn" id="retryGame">🔁 やり直し</button>
+      <button class="btn" id="backMenu" style="margin-left:12px;">⬅ 戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ③管理 -->
+<!-- ④ヒントシート（QRで登録したカードだけの一覧。画面とA4印刷） -->
+<div id="tab-hint" class="box" style="display:none;">
+  <div class="row no-print">
+    <h2 style="margin:0;">④ ヒントシート</h2>
+    <button id="hintPrint" class="btn" disabled>🖨 A4で印刷</button>
+    <span class="muted">QRで登録したカード（Quick）だけを表にします</span>
+  </div>
+  <div class="muted no-print" id="hintMsg" style="margin-top:4px;">印刷の画面が開かないときは、キーボードの Ctrl + P を押してください。</div>
+  <div id="hintSheet"></div>
+</div>
+
+<div id="tab-admin" class="box" style="display:none;">
+  <h2>③ 管理</h2>
+  <button id="showPlayers" class="btn">プレイヤー一覧</button>
+  <button id="exportLogs" class="btn">Logsを開く</button>
+  <div id="adminInfo" class="muted" style="margin-top:10px;">—</div>
+</div>
+
+<div class="menu-chip" id="focusToggle">☰ メニュー</div>
+<div class="hud">
+  <!-- カルタ用 -->
+  <button class="fab" id="nextFab">➡ 次へ</button>
+  <button class="fab" id="revealFab">📝 答え</button>
+  <button class="fab" id="reReadFab">🔊 再読</button>
+  <!-- 共通 -->
+  <button class="fab" id="exitFab">⬅ 戻る</button>
+</div>
+</div><!-- /#app -->
+
+<script>
+const $=s=>document.querySelector(s);
+
+let ITEMS=[], MENUS=[], HANDS={}, QUICK_SET=new Set(), deckArr=[], currentQ=null;
+let selectedMenuId=null;
+let selectedMenuGameMode=null;
+
+/* CORE-START（画面に依存しない処理。test/test.js が取り出して検証する） */
+function subjectOf(it){
+  const known = v => {
+    const s = String(v || '').trim().toLowerCase();
+    if (s === 'history' || s === '歴史') return 'history';
+    if (s === 'english' || s === '英語' || s === 'vocab' || s === 'word' || s === 'en') return 'english';
+    return '';
+  };
+  const bySubject = known(it && it.subject);
+  if (bySubject) return bySubject;
+  const byType = known(it && it.type);
+  if (byType) return byType;
+  // 教科も種類も空なら英語。知らない値が入っていれば「その他」
+  return String((it && it.subject) || '').trim() || String((it && it.type) || '').trim() ? 'other' : 'english';
+}
+function splitBySubject(items){
+  const out = { english: [], history: [], other: [] };
+  (items || []).forEach(it => out[subjectOf(it)].push(it));
+  return out;
+}
+/* レベル未設定のカードは、レベル選択で除外しない */
+/* 読み札の文。答え（title）は読まない */
+function readingText(subject, it){ return questionText(subject, it).split('／').join('、'); }
+function levelOk(it, levels){
+  if (!levels.length) return true;
+  const raw = String((it && it.level) ?? '').trim();
+  return !raw || levels.includes(Number(raw));
+}
+/* 直前の出題を除く。全部が出題済みで0件になる場合は、除かずに全部を返す */
+function withoutRecent(ids, recent){
+  const rest = ids.filter(id => !recent.has(id));
+  return rest.length ? rest : ids.slice();
+}
+/* 正解の札: 英語は title（英単語）、それ以外は answer。空ならもう一方 */
+function correctText(subject, it){
+  const a = subject === 'english' ? it && (it.title || it.answer) : it && (it.answer || it.title);
+  return String(a || '').trim();
+}
+/* 問題文: 英語は answer 列。歴史は question 列、空なら 時代・年代・関連語 から組み立てる */
+function questionText(subject, it){
+  if (!it) return '';
+  if (subject === 'history'){
+    const q = String(it.question || '').trim();
+    if (q) return q;
+    const head = [it.era, it.year].map(x => String(x || '').trim()).filter(Boolean).join('・');
+    const grp = String(it.group || '').trim();
+    let s = head;
+    if (grp && grp !== correctText(subject, it)) s += (s ? '／' : '') + '関連：' + grp;
+    return s ? s + ' のできごと・人物・用語は？' : '';
+  }
+  return String(it.answer || it.subtitle || '').trim();
+}
+/* 品詞の色分け（シートの値が 動詞・形容詞・前置詞 のとき） */
+function posOf(it){
+  const v = [it && it.img, it && it.type, it && it.group].map(x => String(x || '').trim());
+  if (v.includes('動詞')) return 'verb';
+  if (v.includes('形容詞')) return 'adj';
+  if (v.includes('前置詞')) return 'prep';
+  return '';
+}
+/* ヒントシートの行。ids に入っている札だけ、ID順。カードの項目をすべて持たせる */
+function hintRows(subject, ids, items){
+  const want = new Set((ids || []).map(String));
+  const label = { verb:'動詞', adj:'形容詞', prep:'前置詞' };
+  const seen = new Set();
+  const s = v => String((v === undefined || v === null) ? '' : v).trim();
+  return (items || [])
+    .filter(it => it && subjectOf(it) === subject && want.has(String(it.id)) && !seen.has(String(it.id)) && seen.add(String(it.id)))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id), 'ja', { numeric:true }))
+    .map(it => {
+      const term = correctText(subject, it);
+      const code = subject === 'english' ? posOf(it) : '';
+      const answer = s(it.answer);
+      return {
+        id: s(it.id),
+        term: term,
+        reading: s(it.subtitle),
+        meaning: answer && answer !== term ? answer : '',   // 答えが札の名前と同じなら重ねて出さない
+        question: s(it.question),
+        year: s(it.year),
+        era: s(it.era),
+        region: s(it.region),
+        group: s(it.group),
+        pos: label[code] || '',
+        posCode: code,
+        level: s(it.level),
+        image: subject === 'history' && s(it.img) ? 'あり' : ''
+      };
+    });
+}
+/* ヒントシートの列。値がある列だけ使う（ID と 用語/単語 は必ず出す） */
+function hintColumns(subject, rows){
+  const en = subject === 'english';
+  const all = [
+    ['ID','id'], [en ? '単語' : '用語','term'], ['読み','reading'], [en ? '意味' : '答え','meaning'],
+    ['問題文','question'], ['年号','year'], ['時代','era'], ['地域','region'],
+    [en ? '関連語' : '関連','group'], ['品詞','pos'], ['レベル','level'], ['画像','image']
+  ];
+  return all.filter(c => c[1] === 'id' || c[1] === 'term' || (rows || []).some(r => r[c[1]]));
+}
+/* CORE-END */
+
+let BY={english:[], history:[], other:[]};   // 教科ごとの教材
+let currentSubject=null;                     // null=ホーム
+let loaded=false, loading=false;
+let playing=null;                            // 'karuta'|'sort'|'match'|null
+let lastIds=[];
+const collected=new Set();                  // 「あつめた」と押した札（画面だけで保持）
+let qToken=0;                                // 遅れて届いた画像応答を捨てるための番号
+const SUBJECT_LABEL={english:'英語', history:'歴史'};
+
+function setPlaying(kind){
+  playing=kind;
+  document.documentElement.classList.toggle('playing', !!kind);
+}
+function subjectIdSet(){ return new Set((BY[currentSubject]||[]).map(x=>x.id)); }
+function quickInSubject(){ const ids=subjectIdSet(); return [...QUICK_SET].filter(id=>ids.has(id)); }
+function otherQuickCount(){ return QUICK_SET.size - quickInSubject().length; }
+function quickClearMessage(){
+  const n=otherQuickCount();
+  return 'Quickをクリアしますか？' + (n ? '\n（Quickは全教科で共通です。ほかの教科の'+n+'枚も消えます）' : '');
+}
+function confirmReplaceQuick(){
+  const n=otherQuickCount();
+  return !n || confirm('Quickは全教科で共通です。セットを適用すると、ほかの教科の'+n+'枚は消えます。適用しますか？');
+}
+function renderPrep(ids){
+  const list=ids.map(id=>ITEMS.find(x=>x.id===id)).filter(Boolean)
+    .sort((a,b)=>String(a.id).localeCompare(String(b.id),'ja',{numeric:true}));
+  const done=list.filter(it=>collected.has(it.id)).length;
+  $('#prepSummary').textContent = !list.length ? 'カードがありません。出題対象やメニューを確認してください。'
+    : done===list.length ? '✅ ぜんぶ そろいました！（'+list.length+'枚）'
+    : 'ひつような枚数：'+list.length+'枚　あつめた：'+done+'枚（あつめたら タップ）';
+  const box=$('#prepList');
+  box.innerHTML='';
+  list.forEach(it=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='tile '+posOf(it)+(collected.has(it.id)?' got':'');
+    b.setAttribute('aria-pressed', collected.has(it.id));
+    const id=document.createElement('small'); id.textContent=it.id;
+    const name=document.createElement('b'); name.textContent=correctText(currentSubject, it)||'（名前なし）';
+    b.append(id, name);
+    b.onclick=()=>{ if(collected.has(it.id)) collected.delete(it.id); else collected.add(it.id); };
+    box.appendChild(b);   // 表示の更新は #tab-game の click で行う
+  });
+}
+function updateStartLabel(){
+  const kind=document.querySelector('input[name="gameKind"]:checked')?.value;
+  const ids=filterByLevels(baseIdsByScope());
+  $('#prepBox').style.display = kind==='karuta' ? 'block' : 'none';
+  if(kind==='karuta') renderPrep(ids);
+  $('#startGame').textContent = kind==='karuta' ? '▶ じゅんびOK！カルタを始める（'+ids.length+'枚）' : '▶ 開始';
+}
+function preferQuickScope(){ if(quickInSubject().length) document.querySelector('input[name="scope"][value="quick"]').checked=true; }
+
+/* ====== ヒントシート ====== */
+function renderHint(){
+  const box=$('#hintSheet');
+  box.textContent='';
+  $('#hintPrint').disabled=true;
+  if(!currentSubject) return;
+  const rows=hintRows(currentSubject, quickInSubject(), ITEMS);
+  const head=document.createElement('div'); head.className='hint-head';
+  const title=document.createElement('b'); title.textContent='ヒントシート（'+SUBJECT_LABEL[currentSubject]+'）';
+  const meta=document.createElement('span'); meta.textContent=rows.length+'枚　'+new Date().toLocaleDateString('ja-JP');
+  head.append(title, meta);
+  box.appendChild(head);
+  if(!rows.length){
+    const p=document.createElement('div'); p.className='hint-empty';
+    p.textContent='QRで登録したカードがありません。「① 自由スキャン」でカードを読むか、「0️⃣ メニュー」でセットを適用してください。';
+    box.appendChild(p);
+  }else{
+    const cols=hintColumns(currentSubject, rows);
+    const detail=cols.filter(c=>!['id','term','reading','question'].includes(c[1]));
+    const grid=document.createElement('div'); grid.className='hint-cards';
+    rows.forEach(r=>{
+      const card=document.createElement('div'); card.className='hint-card';
+      const top=document.createElement('div'); top.className='hc-top';
+      const term=document.createElement('div'); term.className='hc-term '+r.posCode; term.textContent=r.term;
+      const id=document.createElement('div'); id.className='hc-id'; id.textContent=r.id;
+      top.append(term, id); card.appendChild(top);
+      if(r.reading){ const rd=document.createElement('div'); rd.className='hc-read'; rd.textContent=r.reading; card.appendChild(rd); }
+      if(r.question){ const q=document.createElement('div'); q.className='hc-q'; q.textContent=r.question; card.appendChild(q); }
+      const dl=document.createElement('div'); dl.className='hc-info';
+      detail.forEach(c=>{
+        if(!r[c[1]]) return;
+        const item=document.createElement('span'); item.className='hc-item';
+        const k=document.createElement('b'); k.textContent=c[0];
+        item.append(k, document.createTextNode(r[c[1]]));
+        dl.appendChild(item);
+      });
+      if(dl.childNodes.length) card.appendChild(dl);
+      grid.appendChild(card);
+    });
+    box.appendChild(grid);
+    $('#hintPrint').disabled=false;
+  }
+  const other=otherQuickCount();
+  if(other){
+    const n=document.createElement('div'); n.className='hint-note no-print';
+    n.textContent='Quickには、ほかの教科のカードが'+other+'枚あります（この表には入りません）。';
+    box.appendChild(n);
+  }
+}
+document.querySelector('.tab[data-tab="hint"]').addEventListener('click', renderHint);
+function hintVisible(){ return !!currentSubject && $('#app').style.display!=='none' && $('#tab-hint').style.display==='block'; }
+/* 印刷の直前: ヒントを表示中なら、いまの教科の表に更新して、印刷用の表示にする。それ以外の画面ではふだんの印刷 */
+window.addEventListener('beforeprint', ()=>{ const on=hintVisible(); if(on) renderHint(); document.documentElement.classList.toggle('hint-print', on); });
+window.addEventListener('afterprint', ()=>document.documentElement.classList.remove('hint-print'));
+/* QRの登録やセットの適用でQuickの件数が更新されたとき、ヒントを見ていれば表も更新する */
+new MutationObserver(()=>{ if(hintVisible()) renderHint(); }).observe($('#quickCount'), { childList:true, characterData:true, subtree:true });
+$('#hintPrint').onclick=()=>{
+  renderHint();
+  if($('#hintPrint').disabled) return;
+  try{ window.print(); }
+  catch(e){ $('#hintMsg').textContent='印刷の画面を開けませんでした。キーボードの Ctrl + P を押してください。'; }
+};
+
+/* ====== タブ ====== */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.box').forEach(x=>x.style.display='none');
+  document.getElementById('tab-'+b.dataset.tab).style.display='block';
+  if(b.dataset.tab!=='game'){ leaveGame(); }
+});
+
+/* ====== 初期ロード ====== */
+/* サーバー呼び出し（失敗と無応答を必ず拾う） */
+function gs(name, ...args){
+  return new Promise((resolve, reject)=>{
+    let done=false;
+    const finish=(fn,v)=>{ if(done) return; done=true; clearTimeout(timer); fn(v); };
+    const timer=setTimeout(()=>finish(reject, new Error('サーバーから応答がありません（'+name+'）')), 20000);
+    try{
+      google.script.run
+        .withSuccessHandler(v=>finish(resolve, v))
+        .withFailureHandler(e=>finish(reject, new Error((e && e.message) || String(e))))
+        [name](...args);
+    }catch(e){ finish(reject, e); }
+  });
+}
+async function loadAll(){
+  if(loading) return;
+  loading=true;
+  $('#loadError').style.display='none';
+  $('#homeStatus').textContent='読み込み中…';
+  $('#status').textContent='データ取得中...';
+  try{
+    const [items, menus] = await Promise.all([gs('fetchItems'), gs('fetchMenus')]);
+    const warn=[];
+    let hands=HANDS, quick=QUICK_SET;
+    try{ hands=(await gs('getHandsAll'))||{}; }catch(e){ warn.push('手札の読み込みに失敗'); }
+    try{ quick=new Set(((await gs('getQuick'))||[]).map(String)); }catch(e){ warn.push('今日のセットの読み込みに失敗'); }
+    // 読めてから差し替える（失敗しても今の教材は残る）
+    ITEMS=items||[]; MENUS=menus||[]; HANDS=hands; QUICK_SET=quick;
+    BY=splitBySubject(ITEMS);
+    loaded=true;
+    $('#homeEnCount').textContent=BY.english.length+'枚';
+    $('#homeHiCount').textContent=BY.history.length+'枚';
+    if(BY.other.length) warn.push('教科が分からないカードが'+BY.other.length+'枚');
+    $('#homeStatus').textContent = warn.length ? '読み込み完了（注意: '+warn.join('、')+'）' : '読み込み完了';
+    $('#status').textContent = warn.length ? '注意: '+warn.join('、') : 'OK';
+    const partial = warn.filter(w=>w.includes('失敗'));
+    if(partial.length){
+      $('#loadErrorTitle').textContent='一部を読み込めませんでした。';
+      $('#loadErrorDetail').textContent=partial.join('、');
+      $('#loadError').style.display='block';
+    }
+    if(currentSubject){ updateQuickCount(); renderMenus(); }
+  }catch(e){
+    $('#loadErrorTitle').textContent='教材を読み込めませんでした。';
+    $('#loadErrorDetail').textContent=e.message;
+    $('#loadError').style.display='block';
+    if(!loaded){ $('#homeEnCount').textContent='—'; $('#homeHiCount').textContent='—'; }
+    $('#homeStatus').textContent='読み込みに失敗しました';
+    $('#status').textContent='読み込み失敗: '+e.message;
+  }finally{
+    loading=false;
+    $('#goEnglish').disabled=!loaded;
+    $('#goHistory').disabled=!loaded;
+  }
+}
+
+/* ====== ホーム ⇄ 教科 ====== */
+function enterSubject(subject){
+  if(!loaded) return;
+  currentSubject=subject;
+  collected.clear();
+  document.documentElement.dataset.subject=subject;
+  $('#yomiLabel').textContent = subject==='english' ? '日本語→英語（読み札）' : '問題文カルタ（読み札）';
+  document.querySelectorAll('.en-only').forEach(e=>e.style.display = subject==='english' ? '' : 'none');
+  selectedMenuId=null; selectedMenuGameMode=null;
+  $('#selectedMenu').textContent='未選択';
+  $('#home').style.display='none';
+  $('#app').style.display='block';
+  $('#subjectChip').textContent=SUBJECT_LABEL[subject];
+  document.querySelector('input[name="gameKind"][value="karuta"]').checked=true;
+  document.querySelector('input[name="mode"][value="yomi"]').checked=true;
+  document.querySelector('input[name="scope"][value="'+(quickInSubject().length?'quick':'all')+'"]').checked=true;
+  $('#menuSearch').value='';
+  updateGameKindUI();
+  updateQuickCount();
+  renderMenus();
+  document.querySelector('.tab[data-tab="game"]').click();
+}
+function goHome(){
+  leaveGame();
+  stopCam();
+  currentSubject=null;
+  delete document.documentElement.dataset.subject;
+  $('#app').style.display='none';
+  $('#home').style.display='block';
+}
+$('#tab-game').addEventListener('change', updateStartLabel);
+$('#tab-game').addEventListener('click', updateStartLabel);
+document.querySelector('.tab[data-tab="game"]').addEventListener('click', updateStartLabel);
+$('#goEnglish').onclick=()=>enterSubject('english');
+$('#goHistory').onclick=()=>enterSubject('history');
+$('#homeBtn').onclick=goHome;
+$('#retryLoad').onclick=()=>loadAll();
+
+function updateQuickCount(){
+  $('#quickCount').textContent = String(quickInSubject().length);
+  $('#statusCount').textContent = String((BY[currentSubject]||[]).length);
+  updateStartLabel();
+}
+
+/* ====== メニュー描画 ====== */
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function copyText(t){
+  navigator.clipboard?.writeText(String(t||''));
+  alert('コピーしました');
+}
+function renderMenus(){
+  const q = ($('#menuSearch').value||'').trim().toLowerCase();
+  const ids = subjectIdSet();
+  const countOf = m => (m.cardIds||[]).filter(id=>ids.has(id)).length;
+  const list = (MENUS||[]).filter(m=>{
+    if(!countOf(m)) return false;
+    const s = `${m.menuId} ${m.title} ${m.note||''} ${(m.levels||[]).join(',')} ${(m.gameMode||'')}`.toLowerCase();
+    return !q || s.includes(q);
+  });
+
+  if(list.length===0){
+    $('#menuList').innerHTML = '<div class="muted">該当メニューがありません</div>';
+    return;
+  }
+
+  const gmLabel = (gm)=>{
+    if(!gm) return 'karuta';
+    const g=String(gm).toLowerCase();
+    if(g.includes('sort')) return 'sort';
+    if(g.includes('match')) return 'match';
+    return 'karuta';
+  };
+
+  $('#menuList').innerHTML = list.map(m=>`
+    <div class="menuCard">
+      <div class="menuRow">
+        <div class="menuTitle">${escapeHtml(m.title||m.menuId)}</div>
+        <span class="badge">ID: ${escapeHtml(m.menuId)}</span>
+        <span class="badge">枚数: ${countOf(m)}</span>
+        <span class="badge">gameMode: ${escapeHtml(gmLabel(m.gameMode))}</span>
+        ${m.note?`<span class="badge">${escapeHtml(m.note)}</span>`:''}
+      </div>
+      <div style="margin-top:8px;" class="menuRow">
+        <button class="btn" onclick="applyMenu('${escapeHtml(m.menuId)}')">✅ Quickに適用</button>
+        <button class="btn" onclick="copyText('set:${escapeHtml(m.menuId)}')">📋 set:ID をコピー</button>
+        <button class="btn" onclick="copyText('${escapeHtml((m.cardIds||[]).join(","))}')">📋 cardIds をコピー</button>
+      </div>
+    </div>
+  `).join('');
+}
+$('#menuSearch').addEventListener('input', renderMenus);
+$('#reloadMenus').onclick=()=>loadAll();
+
+function applyMenu(menuId){
+  if(!confirmReplaceQuick()) return;
+  google.script.run.withSuccessHandler(_res=>{
+    google.script.run.withSuccessHandler(ids=>{
+      QUICK_SET = new Set((ids||[]).map(String));
+      updateQuickCount();
+
+      selectedMenuId = menuId;
+      const m = (MENUS||[]).find(x=>x.menuId===menuId);
+      selectedMenuGameMode = (m?.gameMode||'karuta');
+      $('#selectedMenu').textContent = menuId;
+
+      // MenuのgameModeをゲーム種類に反映
+      setGameKindByMenu(selectedMenuGameMode);
+      preferQuickScope();
+
+      alert(`メニュー適用：${menuId}\nQuick=${QUICK_SET.size}件`);
+    }).getQuick();
+  }).withFailureHandler(e=>{
+    alert(e.message||e);
+  }).applyMenuToQuick(menuId);
+}
+function setGameKindByMenu(gameMode){
+  const g=String(gameMode||'').toLowerCase();
+  let kind = 'karuta';
+  if(g.includes('karuta')) kind='karuta';
+  if(g.includes('sort')) kind='sort';
+  if(g.includes('match')) kind='match';
+  document.querySelectorAll('input[name="gameKind"]').forEach(r=>r.checked=(r.value===kind));
+  updateGameKindUI();
+}
+
+$('#quickClearBtn').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
+
+/* ====== ビープ ====== */
+let __beepCtx=null;
+function playBeep(ok=true){
+  try{
+    __beepCtx = __beepCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const ctx = __beepCtx; if(ctx.state==='suspended') ctx.resume();
+    const freq=ok?880:220, dur=ok?0.12:0.18;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+    const t0=ctx.currentTime;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(ok?0.25:0.3,t0+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur);
+  }catch(e){}
+}
+
+/* ====== QR読み取り（ZXing） ====== */
+let stream=null, reader=null, currentSID=null;
+const video=$('#video'), statusEl=$('#camStatus'), LAST_SCAN={text:'',ts:0};
+
+async function startCam(){
+  try{
+    stopCam();
+    statusEl.textContent='起動中...';
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const cams=devices.filter(d=>d.kind==='videoinput');
+    const constraints=cams.length>1?{video:{deviceId:{exact:cams[cams.length-1].deviceId}}}:{video:{facingMode:'environment'}};
+    stream=await navigator.mediaDevices.getUserMedia(constraints);
+    video.srcObject=stream; video.setAttribute('playsinline',true); await video.play();
+    reader=new ZXing.BrowserQRCodeReader();
+    statusEl.textContent='カメラ稼働中（QRをかざしてください）';
+    decodeLoop();
+  }catch(e){ statusEl.textContent='開始失敗: '+e.message; }
+}
+function stopCam(){
+  if(reader){reader.reset(); reader=null;}
+  if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null;}
+  statusEl.textContent='カメラ停止中';
+}
+async function decodeLoop(){
+  if(!reader) return;
+  try{
+    const res=await reader.decodeOnceFromVideoDevice(undefined, video);
+    if(res && res.text){
+      const now=Date.now();
+      if(!(LAST_SCAN.text===res.text && (now-LAST_SCAN.ts)<200)){
+        LAST_SCAN.text=res.text; LAST_SCAN.ts=now;
+        onScan(res.text);
+      }
+      decodeLoop();
+    }
+  }catch(e){ setTimeout(decodeLoop,300); }
+}
+$('#camStart').onclick=startCam;
+$('#camStop').onclick=stopCam;
+
+$('#manualBtn').onclick=()=>{ const v=$('#manual').value.trim(); if(v) onScan(v); $('#manual').value=''; };
+$('#switchPlayer').onclick=()=>{currentSID=null;$('#currentPlayer').textContent='未選択';};
+
+$('#showQuick').onclick=()=>alert('Quick:\n'+[...QUICK_SET].join(', '));
+$('#clearQuick').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
+$('#showHand').onclick=()=>{ if(!currentSID) return alert('先に p:SID をスキャン'); alert(currentSID+': '+(HANDS[currentSID]||[]).join(',')); };
+
+function clearQuickServer(){
+  google.script.run.withSuccessHandler(()=>{
+    QUICK_SET.clear();
+    updateQuickCount();
+    $('#kioskStatus').textContent='Quickをクリアしました';
+    playBeep(true);
+  }).clearQuick();
+}
+
+function payloadToObj(s){
+  s=String(s||'').trim();
+  if(s.startsWith('set:')) return {kind:'set', val:s.slice(4)};
+  if(s.startsWith('p:')) return {kind:'player', val:s.slice(2)};
+  if(s.startsWith('kg:')) return {kind:'card',   val:s.slice(3)};
+  return {kind:'unknown', val:s};
+}
+
+function onScan(raw){
+  const o=payloadToObj(raw);
+
+  // set:MENU_ID（メニューをQuickに適用）
+  if(o.kind==='set'){
+    const menuId = String(o.val||'').trim();
+    if(!menuId){ playBeep(false); return; }
+    if(!confirmReplaceQuick()) return;
+
+    google.script.run.withSuccessHandler(_res=>{
+      google.script.run.withSuccessHandler(ids=>{
+        QUICK_SET = new Set((ids||[]).map(String));
+        updateQuickCount();
+        $('#kioskStatus').textContent=`セット適用: ${menuId}（${QUICK_SET.size}件）`;
+
+        selectedMenuId = menuId;
+        const m = (MENUS||[]).find(x=>x.menuId===menuId);
+        selectedMenuGameMode = (m?.gameMode||'karuta');
+        $('#selectedMenu').textContent = menuId;
+        setGameKindByMenu(selectedMenuGameMode);
+        preferQuickScope();
+
+        playBeep(true);
+      }).getQuick();
+    }).withFailureHandler(e=>{
+      $('#kioskStatus').textContent='セット適用エラー: '+(e.message||e);
+      playBeep(false);
+    }).applyMenuToQuick(menuId);
+    return;
+  }
+
+  // p:SID（個人手札）
+  if(o.kind==='player'){
+    currentSID=o.val;
+    $('#currentPlayer').textContent=o.val;
+    $('#kioskStatus').textContent='プレイヤー:'+o.val;
+    playBeep(true);
+    return;
+  }
+
+  // kg:ID（カード）
+  if(o.kind==='card'){
+    const id = o.val;
+    if(!ITEMS.some(x=>x.id===id)){
+      $('#kioskStatus').textContent='未登録:'+id;
+      playBeep(false);
+      return;
+    }
+
+    // A：クイック（QuickStoreに永続追加）
+    if(!currentSID){
+      google.script.run.withSuccessHandler(ids=>{
+        QUICK_SET = new Set((ids||[]).map(String));
+        updateQuickCount();
+        preferQuickScope();
+        $('#kioskStatus').textContent=`Quick追加:${id}（${QUICK_SET.size}件）`;
+        playBeep(true);
+      }).withFailureHandler(e=>{
+        $('#kioskStatus').textContent='Quick追加エラー: '+(e.message||e);
+        playBeep(false);
+      }).addQuick(id);
+      return;
+    }
+
+    // B：個人（HandsStore）
+    google.script.run.addHand(currentSID, id);
+    HANDS[currentSID]=HANDS[currentSID]||[];
+    if(!HANDS[currentSID].includes(id)) HANDS[currentSID].push(id);
+    $('#kioskStatus').textContent=`${currentSID} ← ${id}`;
+    playBeep(true);
+    return;
+  }
+
+  $('#kioskStatus').textContent='不明なコード:'+raw;
+  playBeep(false);
+}
+
+/* ====== TTS ====== */
+$('#rate').oninput=e=>$('#rateVal').textContent=e.target.value;
+function speak(t,lang='en-US',rate=1,onEnd){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t||''); u.lang=lang; u.rate=rate;
+    if(onEnd){ u.onend=onEnd; u.onerror=onEnd; }
+    speechSynthesis.speak(u);
+  }catch(e){ if(onEnd) onEnd(); }
+}
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* ====== レベル選択 ====== */
+function getSelectedLevels(){
+  return [...document.querySelectorAll('input[name="levels"]:checked')].map(c=>Number(c.value));
+}
+$('#levelsAll').onclick=()=>{ document.querySelectorAll('input[name="levels"]').forEach(c=>c.checked=true); };
+$('#levelsNone').onclick=()=>{ document.querySelectorAll('input[name="levels"]').forEach(c=>c.checked=false); };
+
+/* ====== 重複防止（セッション履歴） ====== */
+let RECENT=[], RECENT_SET=new Set();
+function pushRecent(id){
+  if(!id) return;
+  if(!RECENT_SET.has(id)){ RECENT.push(id); RECENT_SET.add(id); }
+  const max = Math.max(10, parseInt($('#recentSize').value||'50',10));
+  while(RECENT.length > max){
+    const old = RECENT.shift();
+    RECENT_SET.delete(old);
+  }
+}
+
+/* ====== 画像キャッシュ＆先読み ====== */
+const IMG_CACHE = new Map();
+function isDriveUrl(s){
+  return /drive\.google\.com/.test(s)||/[?&]id=/.test(s)||/\/file\/d\//.test(s)||/^[A-Za-z0-9_-]{20,}$/.test(s);
+}
+function getCachedSrc(imgField, cb){
+  if(!imgField){ cb(null); return; }
+  if(IMG_CACHE.has(imgField)){ cb(IMG_CACHE.get(imgField)); return; }
+  if(isDriveUrl(imgField)){
+    google.script.run.withSuccessHandler(({data,contentType})=>{
+      const src=`data:${contentType};base64,${data}`;
+      IMG_CACHE.set(imgField, src);
+      cb(src);
+    }).withFailureHandler(_=>cb(null)).getImageData(imgField);
+  }else{
+    IMG_CACHE.set(imgField, imgField);
+    cb(imgField);
+  }
+}
+function loadImageDelayed(el, imgField, onReady){
+  el.onload=null; el.onerror=null;
+  el.style.display='none'; el.style.opacity='0'; el.removeAttribute('src');
+  const my = qToken;
+  const reveal = ()=>{ el.style.display='block'; requestAnimationFrame(()=>{ el.style.opacity='1'; }); };
+  getCachedSrc(imgField, (src)=>{
+    if(my!==qToken) return;
+    if(!src){ onReady(); return; }
+    el.onload  = ()=>{ if(my===qToken) onReady(reveal); };
+    el.onerror = ()=>{ if(my===qToken) onReady(); };
+    el.src = src;
+  });
+}
+function preloadNext(){
+  if(deckArr.length===0) return;
+  const nextId = deckArr[deckArr.length-1];
+  const it = ITEMS.find(x=>x.id===nextId);
+  if(it && it.img) getCachedSrc(it.img, ()=>{});
+}
+
+/* ====== デッキ構築（共通） ====== */
+function uniq(arr){ return [...new Set(arr)]; }
+function fisherYatesShuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    let j;
+    if(window.crypto && crypto.getRandomValues){
+      const u16 = new Uint16Array(1); crypto.getRandomValues(u16);
+      j = Math.floor((u16[0]/65536)*(i+1));
+    }else{
+      j = Math.floor(Math.random()*(i+1));
+    }
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function getUnionIds(){
+  const set=new Set();
+  for(const sid of Object.keys(HANDS)){ (HANDS[sid]||[]).forEach(id=>set.add(id)); }
+  return [...set];
+}
+function baseIdsByScope(){
+  const scope=document.querySelector('input[name="scope"]:checked').value;
+  let ids=[];
+  if(scope==='quick') ids=[...QUICK_SET];
+  else if(scope==='all') ids=ITEMS.map(x=>x.id);
+  else ids=getUnionIds();
+  const own = subjectIdSet();
+  return uniq(ids).filter(id => own.has(id));
+}
+function filterByLevels(ids){
+  const levels=getSelectedLevels();
+  return ids.filter(id=>levelOk(ITEMS.find(x=>x.id===id), levels));
+}
+function buildDeckForKaruta(){
+  let ids = filterByLevels(baseIdsByScope());
+  if($('#avoidRecent').checked){
+    ids = withoutRecent(ids, RECENT_SET);
+  }
+  return fisherYatesShuffle(ids);
+}
+
+/* ====== フォーカス切替 ====== */
+const focusToggle=$('#focusToggle');
+focusToggle.onclick=()=>{
+  const root=document.documentElement;
+  if(root.classList.contains('focus')){ root.classList.remove('focus'); focusToggle.textContent='☰ メニュー'; }
+  else { root.classList.add('focus'); focusToggle.textContent='□ 解除'; }
+};
+
+/* ====== ⏱ 自動送り（カルタ用） ====== */
+let autoTimer=null, autoDeadline=0, autoPaused=false;
+function stopAuto(){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+  $('#autoBar').style.display='none';
+  $('#autoLabel').style.display='none';
+}
+function scheduleAuto(){
+  stopAuto();
+  if(playing!=='karuta') return;   // ゲーム外・他のゲーム中は自動送りしない
+  if(!$('#autoOn').checked) return;
+  const sec = Math.max(1, parseInt($('#autoSec').value||'5',10));
+  autoPaused=false;
+  autoDeadline = Date.now() + sec*1000;
+  $('#autoBar').style.display='block';
+  $('#autoLabel').style.display='block';
+  tickAuto(sec);
+  autoTimer = setInterval(()=>tickAuto(sec), 100);
+}
+function tickAuto(totalSec){
+  if(autoPaused) return;
+  const leftMs = Math.max(0, autoDeadline - Date.now());
+  const left = leftMs/1000;
+  const ratio = Math.max(0, Math.min(1, 1 - left/totalSec));
+  $('#autoFg').style.width = (ratio*100).toFixed(1)+'%';
+  $('#autoLeft').textContent = left.toFixed(1);
+  if(leftMs<=0){ stopAuto(); nextQ(); }
+}
+$('#autoPause').onclick=()=>{ autoPaused=true; };
+$('#autoResume').onclick=()=>{ if($('#autoOn').checked){ autoDeadline = Date.now() + Math.max(1, parseInt($('#autoSec').value||'5',10))*1000; autoPaused=false; scheduleAuto(); } };
+$('#autoOn').onchange=()=>{ if($('#autoOn').checked) scheduleAuto(); else stopAuto(); };
+$('#autoSec').onchange=()=>{ if($('#autoOn').checked) scheduleAuto(); };
+
+/* ====== ゲーム種類UI切替 ====== */
+function updateGameKindUI(){
+  const kind = document.querySelector('input[name="gameKind"]:checked')?.value || 'karuta';
+  $('#karutaOptions').style.display = (kind==='karuta') ? 'block' : 'none';
+  $('#sortOptions').style.display   = (kind==='sort') ? 'block' : 'none';
+  $('#matchOptions').style.display  = (kind==='match') ? 'block' : 'none';
+
+  // HUD（カルタボタンはカルタのみ）
+  const karutaHud = (kind==='karuta');
+  $('#nextFab').style.display = karutaHud ? 'inline-block' : 'none';
+  $('#revealFab').style.display = karutaHud ? 'inline-block' : 'none';
+  $('#reReadFab').style.display = karutaHud ? 'inline-block' : 'none';
+}
+document.querySelectorAll('input[name="gameKind"]').forEach(r=>r.addEventListener('change', ()=>{ resetGameUI(); updateGameKindUI(); }));
+
+/* ====== 共通：ゲームパネル非表示 ====== */
+function hideAllGamePanels(){
+  $('#sortPanel').style.display='none';
+  $('#matchPanel').style.display='none';
+  $('#img').style.display='none';
+  $('#answerBox').textContent='';
+  $('#roundInfo').textContent='—';
+}
+
+/* ====== カルタ：出題UI ====== */
+function showQ(it){
+  qToken++;
+  currentQ=it;
+  $('#qid').textContent=it.id;
+  $('#endControls').style.display='none';
+  $('#roundInfo').textContent='カルタ';
+  stopAuto();
+
+  const m=document.querySelector('input[name="mode"]:checked').value;
+  const rate=parseFloat($('#rate').value||'1.0');
+
+  if(m==='yomi'){
+    $('#img').style.display='none';
+    const text = readingText(currentSubject, it) || '（読み上げる文がありません）';
+    $('#prompt').textContent = text;
+    $('#answerBox').textContent='';
+    $('#left').textContent=deckArr.length;
+    document.documentElement.classList.add('hide-answer');
+    pushRecent(it.id);
+    const my = qToken;
+    // 自動送りは、読み終わってから数え始める
+    speak(text,'ja-JP',rate, ()=>{ if(my===qToken) scheduleAuto(); });
+    return;
+  }
+
+  if(m==='en2ja' || m==='ja2en'){
+    $('#img').style.display='none';
+
+    if(m==='en2ja'){
+      $('#prompt').textContent = (it.title||'—');      // 出題：title
+      speak(it.title,'en-US',rate);
+    }else{
+      $('#prompt').textContent = (it.answer||'—');     // 出題：answer
+      speak(it.answer,'ja-JP',rate);
+    }
+
+    $('#answerBox').textContent=''; // 未表示
+    scheduleAuto();
+    $('#left').textContent=deckArr.length;
+    pushRecent(it.id);
+    preloadNext();
+    return;
+  }
+
+  // 画像→答え
+  $('#answerBox').textContent='';
+  $('#prompt').textContent='';
+  const my = ++qToken;
+  loadImageDelayed($('#img'), it.img, (reveal)=>{
+    if(my!==qToken) return;
+    $('#prompt').textContent = it.title || '—';
+    if(typeof reveal==='function') reveal();
+    scheduleAuto();
+    $('#left').textContent=deckArr.length;
+    pushRecent(it.id);
+    preloadNext();
+  });
+}
+
+function nextQ(){
+  if(deckArr.length===0){
+    $('#prompt').textContent='🎉 おしまい！よくがんばりました';
+    qToken++; stopSpeak(); currentQ=null;
+    document.documentElement.classList.remove('hide-answer');
+    $('#answerBox').textContent='';
+    $('#qid').textContent='—';
+    $('#img').style.display='none';
+    stopAuto();
+    $('#endControls').style.display='block';
+    return;
+  }
+  const id=deckArr.pop();
+  const it=ITEMS.find(x=>x.id===id);
+  showQ(it);
+}
+
+$('#revealFab').onclick=()=>{
+  if(!currentQ) return;
+  const m=document.querySelector('input[name="mode"]:checked').value;
+  let ans='';
+  if(m==='yomi'){
+    document.documentElement.classList.remove('hide-answer');
+    ans = correctText(currentSubject, currentQ) + (currentSubject==='english' && currentQ.subtitle ? '（'+currentQ.subtitle+'）' : '');
+  }
+  else if(m==='en2ja') ans = currentQ.answer || '';
+  else if(m==='ja2en') ans = currentQ.title || '';
+  else ans = currentQ.answer || '';
+  $('#answerBox').textContent = ans || '(未設定)';
+};
+$('#reReadFab').onclick=()=>{
+  if(!currentQ) return;
+  const m=document.querySelector('input[name="mode"]:checked').value;
+  const r=parseFloat($('#rate').value||'1.0');
+  if(m==='yomi'){ stopAuto(); const my=qToken; speak(readingText(currentSubject,currentQ),'ja-JP',r, ()=>{ if(my===qToken) scheduleAuto(); }); }
+  else if(m==='en2ja') speak(currentQ.title,'en-US',r);
+  else if(m==='ja2en') speak(currentQ.answer,'ja-JP',r);
+};
+$('#nextFab').onclick=()=>{
+  if(playing==='karuta') nextQ();
+};
+
+/* ====== ①並び替え（year） ====== */
+let sortState = null; // {pool: [item], pick: [item], correctOrder:[item], asc:boolean}
+function parseYear(y){
+  // "645" "645年" "紀元前300" 等を雑に数値化。取れなければ NaN。
+  const s=String(y||'').trim();
+  if(!s) return NaN;
+  // BC対応っぽく（"紀元前" "BC"）をマイナス
+  const isBC = /紀元前|BC|B\.C/i.test(s);
+  const m = s.match(/-?\d+/);
+  if(!m) return NaN;
+  const n = Number(m[0]);
+  if(!Number.isFinite(n)) return NaN;
+  return isBC ? -Math.abs(n) : n;
+}
+function startSortGame(){
+  hideAllGamePanels();
+  $('#sortPanel').style.display='block';
+  $('#roundInfo').textContent='並び替え';
+
+  const n = Math.max(3, Math.min(12, Number($('#sortN').value||6)));
+  const asc = $('#sortAsc').checked;
+
+  // 対象カード（levelフィルタは使う：社会でも使いやすい）
+  let ids = filterByLevels(baseIdsByScope());
+  // yearが取れるカードを優先
+  const withYear = ids.map(id=>ITEMS.find(x=>x.id===id)).filter(it=>it && Number.isFinite(parseYear(it.year)));
+  if(withYear.length < n){
+    $('#sortResult').textContent = 'yearが入っているカードが足りません（Itemsのyear列を確認してください）';
+    sortState=null;
+    return;
+  }
+
+  fisherYatesShuffle(withYear);
+  const pool = withYear.slice(0, n);
+  const correctOrder = [...pool].sort((a,b)=>{
+    const ya=parseYear(a.year), yb=parseYear(b.year);
+    return asc ? (ya-yb) : (yb-ya);
+  });
+
+  // 表示用：poolはシャッフル
+  const poolShuffled = fisherYatesShuffle([...pool]);
+
+  sortState = { pool: poolShuffled, pick: [], correctOrder, asc };
+
+  $('#prompt').textContent = asc ? '年号を古い順に並べよう' : '年号を新しい順に並べよう';
+  $('#answerBox').textContent = 'カードをタップして並べてください';
+  $('#img').style.display='none';
+  $('#qid').textContent='—';
+  $('#left').textContent='—';
+
+  $('#sortNextRound').style.display='none';
+  renderSortUI();
+  $('#sortResult').textContent='—';
+}
+
+function renderSortUI(){
+  const poolEl = $('#sortPool');
+  const pickEl = $('#sortPick');
+  poolEl.innerHTML='';
+  pickEl.innerHTML='';
+
+  if(!sortState) return;
+
+  sortState.pool.forEach((it, idx)=>{
+    const btn = document.createElement('button');
+    btn.className='cardBtn';
+    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it.year||'year未設定')}</div>`;
+    btn.onclick=()=>{
+      // すでに選んだら無視
+      if(sortState.pick.includes(it)) return;
+      sortState.pick.push(it);
+      renderSortUI();
+      playBeep(true);
+    };
+    poolEl.appendChild(btn);
+  });
+
+  sortState.pick.forEach((it, idx)=>{
+    const btn = document.createElement('button');
+    btn.className='cardBtn selected';
+    btn.innerHTML = `<div>${idx+1}. ${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it.year||'')}</div>`;
+    btn.onclick=()=>{}; // pick側は操作しない
+    pickEl.appendChild(btn);
+  });
+
+  $('#sortUndo').disabled = sortState.pick.length===0;
+  $('#sortCheck').disabled = sortState.pick.length !== sortState.correctOrder.length;
+}
+
+$('#sortUndo').onclick=()=>{
+  if(!sortState || sortState.pick.length===0) return;
+  sortState.pick.pop();
+  renderSortUI();
+};
+$('#sortReset').onclick=()=>{
+  if(!sortState) return;
+  sortState.pick=[];
+  renderSortUI();
+  $('#sortResult').textContent='—';
+  $('#sortNextRound').style.display='none';
+};
+$('#sortCheck').onclick=()=>{
+  if(!sortState) return;
+  const ok = sortState.pick.every((it, i)=>it.id===sortState.correctOrder[i].id);
+  if(ok){
+    addCommonPoint(1);
+    $('#sortResult').innerHTML = `✅ 正解！ +1<br><span class="smallmuted">正しい順：${sortState.correctOrder.map(x=>`${escapeHtml(x.title)}(${escapeHtml(x.year)})`).join(' → ')}</span>`;
+    playBeep(true);
+  }else{
+    $('#sortResult').innerHTML = `❌ ちがう…<br><span class="smallmuted">正しい順：${sortState.correctOrder.map(x=>`${escapeHtml(x.title)}(${escapeHtml(x.year)})`).join(' → ')}</span>`;
+    playBeep(false);
+  }
+  $('#sortNextRound').style.display='inline-block';
+};
+$('#sortNextRound').onclick=()=>{
+  startSortGame();
+};
+
+/* ====== ②同じ区分を選ぶ（era/group/region） ====== */
+let matchState=null; // {key, targetValue, options:[item], correctSet:Set(id), selected:Set(id)}
+function startMatchGame(){
+  hideAllGamePanels();
+  $('#matchPanel').style.display='block';
+  $('#roundInfo').textContent='同じ区分';
+
+  const key = $('#matchKey').value; // era/group/region
+  const n = Math.max(6, Math.min(16, Number($('#matchN').value||10)));
+
+  // 対象カード（levelフィルタも使う）
+  let ids = filterByLevels(baseIdsByScope());
+  const items = ids.map(id=>ITEMS.find(x=>x.id===id)).filter(Boolean);
+
+  // キーが入ってるカードだけ
+  const okItems = items.filter(it=>String(it[key]||'').trim());
+  if(okItems.length < n){
+    $('#matchResult').textContent = `${key} が入っているカードが足りません（Itemsの ${key} 列を確認）`;
+    matchState=null;
+    return;
+  }
+
+  // まず target を決める（同じ値が複数あるものを優先）
+  const buckets = new Map(); // value -> items
+  okItems.forEach(it=>{
+    const v=String(it[key]||'').trim();
+    if(!buckets.has(v)) buckets.set(v, []);
+    buckets.get(v).push(it);
+  });
+  const candidates = [...buckets.entries()].filter(([v,arr])=>arr.length>=2);
+  if(candidates.length===0){
+    $('#matchResult').textContent = `同じ${key}のカードが2枚以上ある区分がありません`;
+    matchState=null;
+    return;
+  }
+  fisherYatesShuffle(candidates);
+  const [targetValue, sameArr] = candidates[0];
+
+  // 正解をいくつ入れるか（最低2、最大 half）
+  const maxCorrect = Math.max(2, Math.min(sameArr.length, Math.floor(n/2)));
+  fisherYatesShuffle(sameArr);
+  const correct = sameArr.slice(0, maxCorrect);
+
+  // 不正解（他の区分）
+  const others = okItems.filter(it=>String(it[key]||'').trim()!==targetValue);
+  fisherYatesShuffle(others);
+  const wrong = others.slice(0, n - correct.length);
+
+  const options = fisherYatesShuffle([...correct, ...wrong]);
+  const correctSet = new Set(correct.map(it=>it.id));
+  matchState = { key, targetValue, options, correctSet, selected:new Set() };
+
+  $('#prompt').textContent = `「${key}」が同じカードを選べ！`;
+  $('#answerBox').textContent = '';
+  $('#img').style.display='none';
+  $('#qid').textContent='—';
+  $('#left').textContent='—';
+
+  $('#matchPrompt').innerHTML = `お題：<span class="pill">${escapeHtml(key)}</span> = <span class="pill">${escapeHtml(targetValue)}</span>`;
+  $('#matchNextRound').style.display='none';
+  $('#matchResult').textContent='—';
+  renderMatchUI();
+}
+
+function renderMatchUI(){
+  const grid = $('#matchGrid');
+  grid.innerHTML='';
+  if(!matchState) return;
+
+  matchState.options.forEach(it=>{
+    const id = it.id;
+    const btn = document.createElement('button');
+    btn.className = 'cardBtn' + (matchState.selected.has(id) ? ' selected' : '');
+    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it[matchState.key]||'')}</div>`;
+    btn.onclick=()=>{
+      if(matchState.selected.has(id)) matchState.selected.delete(id);
+      else matchState.selected.add(id);
+      renderMatchUI();
+      playBeep(true);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+$('#matchClear').onclick=()=>{
+  if(!matchState) return;
+  matchState.selected.clear();
+  renderMatchUI();
+  $('#matchResult').textContent='—';
+  $('#matchNextRound').style.display='none';
+};
+$('#matchCheck').onclick=()=>{
+  if(!matchState) return;
+  const sel = matchState.selected;
+  const correctSet = matchState.correctSet;
+
+  const allCorrectChosen = [...correctSet].every(id=>sel.has(id));
+  const noWrongChosen = [...sel].every(id=>correctSet.has(id));
+
+  if(allCorrectChosen && noWrongChosen){
+    addCommonPoint(1);
+    $('#matchResult').innerHTML = `✅ 正解！ +1<br><span class="smallmuted">正解は ${correctSet.size}枚（${escapeHtml(matchState.targetValue)}）</span>`;
+    playBeep(true);
+  }else{
+    const corrTitles = matchState.options.filter(it=>correctSet.has(it.id)).map(it=>it.title||it.id);
+    $('#matchResult').innerHTML = `❌ ちがう…<br><span class="smallmuted">正解：${corrTitles.map(escapeHtml).join(' / ')}</span>`;
+    playBeep(false);
+  }
+  $('#matchNextRound').style.display='inline-block';
+};
+$('#matchNextRound').onclick=()=>{
+  startMatchGame();
+};
+
+/* ====== 共通：ポイント ====== */
+function addCommonPoint(n){
+  const cur = Number($('#commonPt').textContent||'0');
+  $('#commonPt').textContent = String(cur + (Number(n)||0));
+}
+
+/* ====== 開始ボタン ====== */
+function setFocus(on){
+  document.documentElement.classList.toggle('focus', on);
+  focusToggle.textContent = on ? '□ 解除' : '☰ メニュー';
+}
+// retry=true は「やり直し」: 直前と同じカードをもう一度（重複防止の影響を受けない）
+function startGame(retry){
+  const kind = document.querySelector('input[name="gameKind"]:checked')?.value || 'karuta';
+  const again = retry && lastIds.length ? lastIds.slice() : null;
+  resetGameUI();
+
+  if(kind==='karuta'){
+    const ids = again || buildDeckForKaruta();
+    if(ids.length===0){
+      setFocus(false);
+      alert('出題対象が0件です。条件を見直してください。');
+      return;
+    }
+    lastIds = ids.slice();
+    setFocus(true);
+    setPlaying(kind);
+    document.documentElement.classList.toggle('playing-yomi', document.querySelector('input[name="mode"]:checked').value==='yomi');
+    $('#nextFab').disabled = false;
+    deckArr = fisherYatesShuffle(ids.slice());
+    $('#setInfo').textContent = `カルタ：${deckArr.length}問`;
+    window.scrollTo(0,0);
+    preloadNext();
+    nextQ();
+    return;
+  }
+
+  setFocus(true);
+  setPlaying(kind);
+  if(kind==='sort'){
+    $('#setInfo').textContent = `並び替え：${$('#sortN').value}枚/ラウンド`;
+    startSortGame();
+  }else{
+    $('#setInfo').textContent = `同じ区分：${$('#matchN').value}枚`;
+    startMatchGame();
+  }
+}
+$('#startGame').onclick=()=>startGame(false);
+
+/* ====== 戻る（途中でもOK） ====== */
+function resetGameUI(){
+  qToken++;
+  stopSpeak();
+  document.documentElement.classList.remove('hide-answer','playing-yomi');
+  stopAuto();
+  setPlaying(null);
+  $('#setInfo').textContent='未開始';
+  deckArr = [];
+  currentQ = null;
+  sortState = null;
+  matchState = null;
+  $('#prompt').textContent='—';
+  $('#answerBox').textContent='';
+  $('#img').style.display='none';
+  $('#left').textContent='0';
+  $('#qid').textContent='—';
+  $('#roundInfo').textContent='—';
+  hideAllGamePanels();
+  $('#endControls').style.display='none';
+}
+function leaveGame(){
+  resetGameUI();
+  setFocus(false);
+}
+function backToMenu(){
+  leaveGame();
+  document.querySelector('.tab[data-tab="game"]').click();
+}
+$('#exitFab').onclick=()=>{
+  if($('#endControls').style.display!=='block' && !confirm('ゲームを中断して戻りますか？')) return;
+  backToMenu();
+};
+$('#retryGame').onclick=()=>startGame(true);
+$('#backMenu').onclick=backToMenu;
+
+/* ====== 管理 ====== */
+$('#showPlayers').onclick=()=>{
+  google.script.run.withSuccessHandler(map=>{
+    const sids = Object.keys(map||{});
+    if(sids.length===0){ $('#adminInfo').textContent='プレイヤーはまだいません'; return; }
+    const lines = sids.map(s=>`${s}: ${(map[s]||[]).length}枚`);
+    $('#adminInfo').textContent = lines.join(' / ');
+  }).getHandsAll();
+};
+$('#exportLogs').onclick=()=>{
+  google.script.run.withSuccessHandler(url=>{
+    window.open(url, '_blank');
+  }).getLogsUrl();
+};
+
+/* ====== ゲーム種類の初期UI ====== */
+updateGameKindUI();
+loadAll();
+
+/* iOS 初回タップでTTS/Audio解禁 */
+document.body.addEventListener('click', ()=>{ try{ speechSynthesis.cancel(); }catch(e){} }, {once:true});
+</script>
+</body>
+</html>
