@@ -42,6 +42,17 @@
     :root{ --header-safe: 130px; }
   }
 
+  /* ボタンの間をあける（折り返したときの上下も） */
+  .tabbar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 8px; }
+  .tabbar .btn{ margin:0; }
+  @media (max-width:600px){
+    .tabbar{ gap:16px 12px; margin-top:14px !important; }
+    .brand{ row-gap:14px; column-gap:12px; }
+    .topbar{ row-gap:12px; }
+    .row{ gap:14px 12px; }
+    .btn{ margin-block:2px; }
+  }
+
   /* タイトル＋タブのぶんだけ本文を下げる */
   body{ padding-top: var(--header-safe); }
 
@@ -252,7 +263,7 @@
     <div class="common-inline">共通：<b id="commonPt">0</b></div>
   </div>
 
-  <div style="margin-top:8px;">
+  <div class="tabbar" style="margin-top:8px;">
     <button class="btn tab active" data-tab="menu">0️⃣ メニュー</button>
     <button class="btn tab" data-tab="kiosk">① 自由スキャン</button>
     <button class="btn tab" data-tab="game">② ゲーム</button>
