@@ -42,6 +42,12 @@
     :root{ --header-safe: 130px; }
   }
 
+  .reg-banner{ margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--soft); border:2px solid var(--theme); }
+  .reg-banner .reg-main{ font-size:22px; font-weight:900; color:var(--theme); }
+  .reg-banner .reg-main b{ font-size:34px; }
+  .reg-banner .reg-sub{ margin-top:2px; font-size:14px; color:#475569; }
+  .reg-banner.dup{ background:#fff7ed; border-color:#f59e0b; }
+  .reg-banner.dup .reg-last{ color:#b45309; font-weight:800; }
   /* ボタンの間をあける（折り返したときの上下も） */
   .tabbar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 8px; }
   .tabbar .btn{ margin:0; }
@@ -327,6 +333,7 @@
         <button id="showHand" class="btn">このプレイヤー手札</button>
       </div>
 
+      <div id="regBanner" class="reg-banner" aria-live="polite"></div>
       <div id="kioskStatus" class="muted" style="margin-top:10px;">—</div>
     </div>
   </div>
@@ -869,6 +876,7 @@ $('#retryLoad').onclick=()=>loadAll();
 
 function updateQuickCount(){
   $('#quickCount').textContent = String(quickInSubject().length);
+  try{ renderReg(); }catch(e){}
   $('#statusCount').textContent = String((BY[currentSubject]||[]).length);
   updateStartLabel();
 }
@@ -976,6 +984,19 @@ function setSoundOff(v){
 }
 document.getElementById('soundBtn').onclick=()=>setSoundOff(!SOUND_OFF);
 renderSoundBtn();
+/* 登録済みのカードをもう一度読んだとき: 高い→低いの2音（登録成功の「ピッ」とも、失敗の低い「ブッ」とも違う） */
+function playDup(){
+  if(SOUND_OFF) return;
+  try{
+    __beepCtx = __beepCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=__beepCtx; if(ctx.state==='suspended') ctx.resume();
+    [[660,0],[440,0.14]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      const t0=ctx.currentTime+d; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.3,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.11);
+      o.start(t0); o.stop(t0+0.12);
+    });
+  }catch(e){}
+}
 function playBeep(ok=true){
   if(SOUND_OFF) return;
   try{
@@ -1033,8 +1054,10 @@ async function decodeLoop(){
     const res=await reader.decodeOnceFromVideoDevice(undefined, video);
     if(res && res.text){
       const now=Date.now();
-      if(!(LAST_SCAN.text===res.text && (now-LAST_SCAN.ts)<200)){
-        LAST_SCAN.text=res.text; LAST_SCAN.ts=now;
+      const held = (LAST_SCAN.text===res.text && (now-LAST_SCAN.ts)<1500);   // かざし続けている間は同じ札とみなす
+      LAST_SCAN.ts=now;
+      if(!held){
+        LAST_SCAN.text=res.text;
         onScan(res.text);
       }
       decodeLoop();
@@ -1045,7 +1068,7 @@ $('#camStart').onclick=startCam;
 $('#camStop').onclick=stopCam;
 
 $('#manualBtn').onclick=()=>{ const v=$('#manual').value.trim(); if(v) onScan(v); $('#manual').value=''; };
-$('#switchPlayer').onclick=()=>{currentSID=null;$('#currentPlayer').textContent='未選択';};
+$('#switchPlayer').onclick=()=>{currentSID=null;REG.added=0;$('#currentPlayer').textContent='未選択';renderReg();};
 
 $('#showQuick').onclick=()=>alert('Quick:\n'+[...QUICK_SET].join(', '));
 $('#clearQuick').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
@@ -1055,6 +1078,7 @@ function clearQuickServer(){
   google.script.run.withSuccessHandler(()=>{
     QUICK_SET.clear();
     updateQuickCount();
+    REG.added=0; renderReg();
     $('#kioskStatus').textContent='Quickをクリアしました';
     playBeep(true);
   }).clearQuick();
@@ -1068,6 +1092,26 @@ function payloadToObj(s){
   return {kind:'unknown', val:s};
 }
 
+/* 登録の数の表示。登録中の合計と、今回ふえた数、最後のカード */
+var REG={added:0}, REG_PENDING=new Set();
+function renderReg(lastName, lastId, dup){
+  const box=document.getElementById('regBanner'); if(!box) return;
+  const total = currentSID ? (HANDS[currentSID]||[]).length : quickInSubject().length;
+  box.textContent='';
+  box.classList.toggle('dup', !!dup);
+  const main=document.createElement('div'); main.className='reg-main';
+  const b=document.createElement('b'); b.textContent=String(total);
+  main.append(document.createTextNode((currentSID ? currentSID+' の手札　' : '登録中　')), b, document.createTextNode(' 枚'));
+  box.appendChild(main);
+  const sub=document.createElement('div'); sub.className='reg-sub';
+  sub.textContent='今回 '+REG.added+' 枚ふえました';
+  if(lastName){
+    const last=document.createElement('span'); last.className='reg-last';
+    last.textContent='　／　'+(dup?'登録済み：':'最後：')+lastName+'（'+lastId+'）';
+    sub.appendChild(last);
+  }
+  box.appendChild(sub);
+}
 function onScan(raw){
   const o=payloadToObj(raw);
 
@@ -1102,6 +1146,7 @@ function onScan(raw){
   // p:SID（個人手札）
   if(o.kind==='player'){
     currentSID=o.val;
+    REG.added=0; renderReg();
     $('#currentPlayer').textContent=o.val;
     $('#kioskStatus').textContent='プレイヤー:'+o.val;
     playBeep(true);
@@ -1111,21 +1156,35 @@ function onScan(raw){
   // kg:ID（カード）
   if(o.kind==='card'){
     const id = o.val;
-    if(!ITEMS.some(x=>x.id===id)){
+    const item = ITEMS.find(x=>x.id===id);
+    if(!item){
       $('#kioskStatus').textContent='未登録:'+id;
       playBeep(false);
       return;
     }
+    const name = String(item.title||item.answer||id);
+    const key = (currentSID||'')+'|'+id;
+    if(REG_PENDING.has(key)) return;            // 保存中に同じ札がもう一度来ても、二重に扱わない
 
     // A：クイック（QuickStoreに永続追加）
     if(!currentSID){
+      if(QUICK_SET.has(id)){
+        $('#kioskStatus').textContent=`すでに登録済み: ${name}（${id}）`;
+        renderReg(name, id, true); playDup();
+        return;
+      }
+      REG_PENDING.add(key);
       google.script.run.withSuccessHandler(ids=>{
+        REG_PENDING.delete(key);
         QUICK_SET = new Set((ids||[]).map(String));
         updateQuickCount();
         preferQuickScope();
+        REG.added++;
         $('#kioskStatus').textContent=`Quick追加:${id}（${QUICK_SET.size}件）`;
-        playBeep(true);
+        renderReg(name, id, false);
+        playBeep(true);                          // 保存できてから鳴らす
       }).withFailureHandler(e=>{
+        REG_PENDING.delete(key);
         $('#kioskStatus').textContent='Quick追加エラー: '+(e.message||e);
         playBeep(false);
       }).addQuick(id);
@@ -1133,11 +1192,27 @@ function onScan(raw){
     }
 
     // B：個人（HandsStore）
-    google.script.run.addHand(currentSID, id);
-    HANDS[currentSID]=HANDS[currentSID]||[];
-    if(!HANDS[currentSID].includes(id)) HANDS[currentSID].push(id);
-    $('#kioskStatus').textContent=`${currentSID} ← ${id}`;
-    playBeep(true);
+    const sid = currentSID;
+    if((HANDS[sid]||[]).includes(id)){
+      $('#kioskStatus').textContent=`${sid} はすでに登録済み: ${name}（${id}）`;
+      renderReg(name, id, true); playDup();
+      return;
+    }
+    REG_PENDING.add(key);
+    google.script.run.withSuccessHandler(ok=>{
+      REG_PENDING.delete(key);
+      if(ok===false){ $('#kioskStatus').textContent='手札の保存に失敗しました'; playBeep(false); return; }
+      HANDS[sid]=HANDS[sid]||[];
+      if(!HANDS[sid].includes(id)) HANDS[sid].push(id);
+      REG.added++;
+      $('#kioskStatus').textContent=`${sid} ← ${id}`;
+      renderReg(name, id, false);
+      playBeep(true);                            // 保存できてから鳴らす
+    }).withFailureHandler(e=>{
+      REG_PENDING.delete(key);
+      $('#kioskStatus').textContent='手札の保存エラー: '+(e.message||e);
+      playBeep(false);
+    }).addHand(sid, id);
     return;
   }
 
