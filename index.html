@@ -270,7 +270,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v9（歴史の画像）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v12（読み上げの声）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -420,6 +420,12 @@
         <label class="en-only"><input type="radio" name="mode" value="ja2en"> 日本語→英語（従来の表示）</label>
         <label><input type="radio" name="mode" value="img2txt"> 画像→答え</label>
         速度 <input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1.0"><span id="rateVal">1.0</span>x
+      </div>
+
+      <div class="row" style="margin-top:6px;">
+        声：<select id="voiceSel" style="max-width:260px;"><option value="">自動（いちばん自然な声）</option></select>
+        <label><input type="checkbox" id="voicePause" checked> 「、」「。」で間をあける</label>
+        <button type="button" id="voiceTest">試し聞き</button>
       </div>
 
       <div class="row" style="margin-top:6px;">
@@ -1374,15 +1380,82 @@ function onScan(raw){
 
 /* ====== TTS ====== */
 $('#rate').oninput=e=>$('#rateVal').textContent=e.target.value;
+/* 声の選び方：保存した声 → 自然そうな声（Natural・Neural・Online・Premium・Enhanced など）→ 通常の声 */
+let speakGen = 0;
+function jaVoices(lang){
+  try{ return speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang.slice(0,2).toLowerCase())); }catch(e){ return []; }
+}
+function voiceScore(v){
+  const n=v.name||''; let s=0;
+  if(/natural|neural|online|premium|enhanced|拡張|高品質/i.test(n)) s+=10;
+  if(/google/i.test(n)) s+=6;
+  if(/nanami|keita|kyoko|otoya|o-ren|hattori/i.test(n)) s+=4;
+  if(/compact|novelty|eloquence/i.test(n)) s-=10;
+  if(!v.localService) s+=1;
+  return s;
+}
+function pickVoice(lang){
+  const list=jaVoices(lang); if(!list.length) return null;
+  let saved=''; try{ saved=localStorage.getItem('karuta.voice.'+lang.slice(0,2))||''; }catch(e){}
+  if(saved){ const f=list.find(v=>v.name===saved); if(f) return f; }
+  return list.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
+}
+function pauseOn(){ const c=$('#voicePause'); return !c || c.checked; }
+/* 日本語の文を、「、」「。」の所で区切る（短すぎる切れ端は前にくっつける） */
+function splitJa(t){
+  const parts=String(t||'').match(/[^、。]+[、。]?|[、。]/g)||[];
+  const out=[];
+  parts.forEach(p=>{
+    if(out.length && (p.replace(/[、。]/g,'').length<4 || /^[、。]+$/.test(p))) out[out.length-1]+=p;
+    else out.push(p);
+  });
+  return out.filter(s=>s.trim());
+}
 function speak(t,lang='en-US',rate=1,onEnd){
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t||''); u.lang=lang; u.rate=rate;
-    if(onEnd){ u.onend=onEnd; u.onerror=onEnd; }
-    speechSynthesis.speak(u);
+    const my=++speakGen;
+    const voice=pickVoice(lang);
+    const chunks=(lang.startsWith('ja') && pauseOn()) ? splitJa(t) : [t||''];
+    if(!chunks.length) chunks.push('');
+    const finish=()=>{ if(my===speakGen && onEnd) onEnd(); };
+    const next=(i)=>{
+      if(my!==speakGen) return;
+      const u=new SpeechSynthesisUtterance(chunks[i]); u.lang=lang; u.rate=rate;
+      if(voice) u.voice=voice;
+      u.onend=()=>{
+        if(my!==speakGen) return;
+        if(i+1<chunks.length){
+          const c=chunks[i];
+          const wait = /。$/.test(c) ? 450 : /、$/.test(c) ? 200 : 100;
+          setTimeout(()=>next(i+1), wait);
+        } else finish();
+      };
+      u.onerror=()=>finish();
+      speechSynthesis.speak(u);
+    };
+    next(0);
   }catch(e){ if(onEnd) onEnd(); }
 }
-function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function stopSpeak(){ speakGen++; try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* 声の選択 */
+(function(){
+  const sel=$('#voiceSel'); if(!sel) return;
+  function fill(){
+    const list=jaVoices('ja-JP'); const keep=sel.value;
+    sel.innerHTML='<option value="">自動（いちばん自然な声）</option>'+list.map(v=>'<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name+(v.localService?'':'（ネット）')+'</option>').join('');
+    let saved=''; try{ saved=localStorage.getItem('karuta.voice.ja')||''; }catch(e){}
+    sel.value = list.some(v=>v.name===saved) ? saved : '';
+  }
+  try{ speechSynthesis.onvoiceschanged=fill; }catch(e){}
+  fill();
+  sel.onchange=()=>{ try{ localStorage.setItem('karuta.voice.ja', sel.value); }catch(e){} };
+  const pc=$('#voicePause');
+  try{ if(localStorage.getItem('karuta.voicePause')==='0') pc.checked=false; }catch(e){}
+  pc.onchange=()=>{ try{ localStorage.setItem('karuta.voicePause', pc.checked?'1':'0'); }catch(e){} };
+  $('#voiceTest').onclick=()=>speak('壬申の乱に勝って即位し、天皇の力を強めた天皇は、だれでしょう。','ja-JP',parseFloat($('#rate').value||'1.0'));
+})();
 
 /* ====== レベル選択 ====== */
 function getSelectedLevels(){

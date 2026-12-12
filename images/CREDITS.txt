@@ -3,6 +3,8 @@
 
 R001.jpg  ←  File:Prince Shotoku.jpg  [Public domain]  作者不明（肖像画）
       https://commons.wikimedia.org/wiki/File:Prince_Shotoku.jpg
+R004.jpg  ←  File:Sui Yangdi Tang.jpg  [Public domain]  隋の煬帝（閻立本「帝王図巻」の一部・ボストン美術館）
+      https://commons.wikimedia.org/wiki/File:Sui_Yangdi_Tang.jpg
 R005.jpg  ←  File:Shakyamuni Triad Horyuji.JPG  [Public domain]  法隆寺金堂 釈迦三尊像
       https://commons.wikimedia.org/wiki/File:Shakyamuni_Triad_Horyuji.JPG
 R006.jpg  ←  File:Horyu-ji, kondou and tou.jpg  [CC0]  Saigen Jiro
@@ -19,5 +21,7 @@ R027.jpg  ←  File:最澄像 一乗寺蔵 平安時代.jpg  [Public domain]  �
       https://commons.wikimedia.org/wiki/File:%E6%9C%80%E6%BE%84%E5%83%8F_%E4%B8%80%E4%B9%97%E5%AF%BA%E8%94%B5_%E5%B9%B3%E5%AE%89%E6%99%82%E4%BB%A3.jpg
 R028.jpg  ←  File:Portrait of Kobo Daishi (Kukai), 14th century Art Institute of Chicago.jpg  [Public domain]  作者不明（肖像画）
       https://commons.wikimedia.org/wiki/File:Portrait_of_Kobo_Daishi_(Kukai),_14th_century_Art_Institute_of_Chicago.jpg
+R040.jpg  ←  File:Emperor Tenmu.jpg  [Public domain]  天武天皇像（矢田山金剛寺蔵「天武帝御影」・『集古十種』1880年）
+      https://commons.wikimedia.org/wiki/File:Emperor_Tenmu.jpg
 
 ※ 横幅500px前後に縮小して保存しています。

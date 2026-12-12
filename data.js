@@ -201,7 +201,7 @@ window.KARUTA_DATA={
    "title": "遣隋使の派遣",
    "subtitle": "",
    "type": "HISTORY",
-   "img": "",
+   "img": "images/R004.jpg",
    "answer": "遣隋使の派遣",
    "question": "小野妹子らを中国に送り、進んだ制度や文化を学ぼうとしたできごと。",
    "level": "",
@@ -483,11 +483,11 @@ window.KARUTA_DATA={
   },
   {
    "id": "R023",
-   "title": "奈良の大仏",
+   "title": "東大寺の大仏",
    "subtitle": "",
    "type": "HISTORY",
    "img": "images/R023.jpg",
-   "answer": "奈良の大仏",
+   "answer": "東大寺の大仏",
    "question": "聖武天皇が仏教の力で国を守ろうと、東大寺につくらせた大きな仏像。",
    "level": "",
    "year": "752年",
@@ -570,6 +570,21 @@ window.KARUTA_DATA={
    "era": "平安時代",
    "region": "",
    "group": "仏教"
+  },
+  {
+   "id": "R040",
+   "title": "天武天皇",
+   "subtitle": "",
+   "type": "HISTORY",
+   "img": "images/R040.jpg",
+   "answer": "天武天皇",
+   "question": "壬申の乱に勝って即位し、天皇の力を強めた天皇。",
+   "level": "",
+   "year": "673年",
+   "sortKey": "673",
+   "era": "飛鳥時代",
+   "region": "",
+   "group": "大化の改新"
   }
  ],
  "menus": [
@@ -598,7 +613,7 @@ window.KARUTA_DATA={
    "menuId": "HIS_ASUKA",
    "title": "歴史 飛鳥時代（サンプル）",
    "gameMode": "karuta",
-   "note": "R001〜R014",
+   "note": "R001〜R014、R040",
    "cardIds": [
     "R001",
     "R002",
@@ -613,7 +628,8 @@ window.KARUTA_DATA={
     "R011",
     "R012",
     "R013",
-    "R014"
+    "R014",
+    "R040"
    ],
    "levels": []
   },
