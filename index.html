@@ -228,6 +228,27 @@
   .hint-table td.q{ min-width:12em; }
   .hint-table thead{ display:table-header-group; }
   .hint-table tr{ break-inside:avoid; page-break-inside:avoid; }
+  /* 覚える用プリント: まん中で折ると答えが隠れる（問題の側と答えの側は半分ずつ） */
+  .memo-table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:15px; }
+  .memo-table th, .memo-table td{ border:1px solid #475569; padding:6px 8px; text-align:left; vertical-align:middle; overflow-wrap:anywhere; }
+  .memo-table th{ background:#e2e8f0; color:#0f172a; }
+  .memo-table .mc{ width:13%; white-space:nowrap; text-align:center; font-size:12px; }
+  .memo-table .mq{ width:37%; }
+  .memo-table .ma{ width:50%; border-left:2px dashed #000; padding-left:14px; }
+  .memo-term{ font-weight:800; font-size:1.2em; }
+  .memo-sub{ font-size:.8em; color:#475569; }
+  .memo-table thead{ display:table-header-group; }
+  .memo-table tr{ break-inside:avoid; page-break-inside:avoid; }
+  /* 一人で覚えるモード */
+  .study-stage{ margin-top:12px; text-align:center; }
+  .study-q{ border:6px solid var(--theme); border-radius:24px; background:#fffdf7; color:#1f2937; padding:24px 16px; font-size:clamp(20px,4.5vw,34px); font-weight:800; line-height:1.6; overflow-wrap:anywhere; }
+  .study-a{ margin-top:12px; font-size:clamp(26px,6vw,48px); font-weight:900; color:var(--theme); overflow-wrap:anywhere; }
+  .study-sub{ margin-top:4px; font-size:15px; color:#475569; }
+  .study-stage img{ display:block; max-width:100%; max-height:220px; margin:14px auto 0; border-radius:12px; }
+  .study-buttons{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .study-buttons .btn{ min-width:140px; min-height:56px; font-size:18px; }
+  .study-buttons .ok{ background:#bbf7d0; border-color:#16a34a; color:#14532d; }
+  .study-buttons .ng{ background:#fde68a; border-color:#d97706; color:#1f2937; }
   @page{ size:A4 portrait; margin:12mm; }
   @media print{
     html.hint-print, html.hint-print body{ background:#fff !important; }
@@ -245,6 +266,10 @@
     html.hint-print .hint-table th{ background:#e5e7eb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html.hint-print .hint-table td.term{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html.hint-print .hint-table td, html.hint-print .hint-table th{ border-color:#000; padding:5pt 6pt; }
+    html.hint-print .memo-table{ font-size:11pt; }
+    html.hint-print .memo-table th{ background:#e5e7eb !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    html.hint-print .memo-table td, html.hint-print .memo-table th{ border-color:#000; padding:7pt 6pt; }
+    html.hint-print .memo-table .ma{ padding-left:12pt; }
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -270,7 +295,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v14（読み方の辞書）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v15（覚えるモード）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -299,6 +324,7 @@
     <button class="btn tab" data-tab="game">② ゲーム</button>
     <button class="btn tab" data-tab="admin">③ 管理</button>
     <button class="btn tab" data-tab="hint">④ ヒントシート</button>
+    <button class="btn tab" data-tab="study">⑤ 一人で覚える</button>
     <span id="status" class="muted" style="margin-left:8px;">初期化中...</span>
   </div>
 </div>
@@ -555,10 +581,44 @@
   <div class="row no-print">
     <h2 style="margin:0;">④ ヒントシート</h2>
     <button id="hintPrint" class="btn" disabled>🖨 A4で印刷</button>
-    <span class="muted">QRで登録したカード（Quick）だけを表にします</span>
+  </div>
+  <div class="row no-print" style="margin-top:8px;">
+    形：
+    <label><input type="radio" name="hintForm" value="view" checked> 見る用（QRで登録したカードだけ）</label>
+    <label><input type="radio" name="hintForm" value="memo"> 覚える用（まん中で折って答えをかくす）</label>
+    <label id="memoScopeWrap" style="display:none;">カード：<select id="memoScope"></select></label>
   </div>
   <div class="muted no-print" id="hintMsg" style="margin-top:4px;">印刷の画面が開かないときは、キーボードの Ctrl + P を押してください。</div>
   <div id="hintSheet"></div>
+</div>
+
+<!-- ⑤一人で覚える（問題 → 自分で答える → 答えを見る → 覚えた/まだ） -->
+<div id="tab-study" class="box" style="display:none;">
+  <h2>⑤ 一人で覚える</h2>
+  <div class="row">
+    <label>カード：<select id="studyScope"></select></label>
+    <label><input type="checkbox" id="studyOnlyNg"> まだ覚えていないカードだけ</label>
+    <label><input type="checkbox" id="studyRead" checked> 問題を読み上げる</label>
+    <button id="studyStart" class="btn primary">▶ はじめる</button>
+  </div>
+  <div id="studyMsg" class="muted" style="margin-top:8px;">問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。</div>
+  <div class="study-stage" id="studyStage" style="display:none;">
+    <div id="studyLeft" class="muted"></div>
+    <div class="study-q" id="studyQ"></div>
+    <div id="studyAnswer" style="display:none;">
+      <div class="study-a" id="studyA"></div>
+      <div class="study-sub" id="studySub"></div>
+    </div>
+    <div class="study-buttons" id="studyAsk">
+      <button class="btn" id="studyAgain">🔊 もう一度読む</button>
+      <button class="btn primary" id="studyShow">📝 答えを見る</button>
+    </div>
+    <div class="study-buttons" id="studyJudge" style="display:none;">
+      <button class="btn ng" id="studyNg">🤔 まだ</button>
+      <button class="btn ok" id="studyOk">⭕ 覚えた</button>
+    </div>
+    <img id="studyImg" alt="" style="display:none;">
+  </div>
 </div>
 
 <div id="tab-admin" class="box" style="display:none;">
@@ -686,6 +746,37 @@ function hintColumns(subject, rows){
   ];
   return all.filter(c => c[1] === 'id' || c[1] === 'term' || (rows || []).some(r => r[c[1]]));
 }
+/* 覚える練習・覚える用プリントのカード。教科の全カードを ID順に。ask は問題文 */
+function studyRows(subject, items){
+  const all = (items || []).filter(it => it && subjectOf(it) === subject);
+  const byId = new Map(all.map(it => [String(it.id), it]));
+  return hintRows(subject, all.map(it => it.id), all)
+    .map(r => Object.assign({}, r, { ask: readingText(subject, byId.get(r.id)) }))
+    .filter(r => r.term && r.ask);
+}
+/* 出題範囲の選び方: QRで登録した分、ぜんぶ、時代ごと、まとまりごと（2枚以上） */
+function studyScopes(rows, quickIds){
+  const quick = new Set((quickIds || []).map(String));
+  const list = [];
+  const add = (value, label, ids) => { if (ids.length) list.push({ value:value, label:label + '（' + ids.length + '枚）', ids:ids }); };
+  add('quick', 'QRで登録したカード', rows.filter(r => quick.has(r.id)).map(r => r.id));
+  add('all', 'ぜんぶ', rows.map(r => r.id));
+  [['era', '時代'], ['group', 'まとまり']].forEach(k => {
+    [...new Set(rows.map(r => r[k[0]]).filter(Boolean))].forEach(v => {
+      const ids = rows.filter(r => r[k[0]] === v).map(r => r.id);
+      if (ids.length > 1) add(k[0] + ':' + v, k[1] + '：' + v, ids);
+    });
+  });
+  return list;
+}
+/* 1枚答えたあとの並び。覚えた札は抜く。まだの札は3枚あとにもう一度（残りが少なければ最後） */
+function studyNext(queue, ok){
+  const rest = queue.slice(1);
+  if (!ok && queue.length) rest.splice(Math.min(3, rest.length), 0, queue[0]);
+  return rest;
+}
+/* 「まだ覚えていない」= 最後に「覚えた」と答えていない札 */
+function studyUnknown(ids, record){ return ids.filter(id => !(record && record[id] === 'ok')); }
 /* CORE-END */
 
 let BY={english:[], history:[], other:[]};   // 教科ごとの教材
@@ -748,6 +839,9 @@ function renderHint(){
   box.textContent='';
   $('#hintPrint').disabled=true;
   if(!currentSubject) return;
+  const memo=document.querySelector('input[name="hintForm"]:checked').value==='memo';
+  $('#memoScopeWrap').style.display = memo ? '' : 'none';
+  if(memo){ renderMemo(box); return; }
   const rows=hintRows(currentSubject, quickInSubject(), ITEMS);
   const head=document.createElement('div'); head.className='hint-head';
   const title=document.createElement('b'); title.textContent='ヒントシート（'+SUBJECT_LABEL[currentSubject]+'）';
@@ -792,7 +886,113 @@ function renderHint(){
     box.appendChild(n);
   }
 }
+/* 出題範囲の一覧を作り直す。選んでいた範囲が残っていれば、そのまま */
+function fillScopes(sel){
+  const scopes=studyScopes(studyRows(currentSubject, ITEMS), quickInSubject());
+  const keep=sel.value;
+  sel.textContent='';
+  scopes.forEach(s=>sel.add(new Option(s.label, s.value)));
+  if(scopes.some(s=>s.value===keep)) sel.value=keep;
+  return scopes.find(s=>s.value===sel.value) || null;
+}
+/* 覚える用プリント */
+function renderMemo(box){
+  const scope=fillScopes($('#memoScope'));
+  const want=new Set(scope ? scope.ids : []);
+  const rows=studyRows(currentSubject, ITEMS).filter(r=>want.has(r.id));
+  const el=(tag, cls, text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+  const head=el('div','hint-head');
+  head.append(el('b','', '覚える用プリント（'+SUBJECT_LABEL[currentSubject]+'）'), el('span','', rows.length+'枚　まん中の線で折ると答えがかくれます'));
+  box.appendChild(head);
+  if(!rows.length){ box.appendChild(el('div','hint-empty','カードがありません。')); return; }
+  const table=el('table','memo-table');
+  const hr=el('tr');
+  hr.append(el('th','mc','覚えた'), el('th','mq','問題'), el('th','ma','答え'));
+  const thead=el('thead'); thead.appendChild(hr);
+  const body=el('tbody');
+  rows.forEach(r=>{
+    const tr=el('tr');
+    const a=el('td','ma');
+    a.appendChild(el('div','memo-term '+r.posCode, r.term));
+    const sub=[r.year, r.era, r.reading].filter(Boolean).join('　');
+    if(sub) a.appendChild(el('div','memo-sub', sub));
+    tr.append(el('td','mc','□□□'), el('td','mq', r.ask), a);
+    body.appendChild(tr);
+  });
+  table.append(thead, body);
+  box.appendChild(table);
+  $('#hintPrint').disabled=false;
+}
+document.querySelectorAll('input[name="hintForm"]').forEach(r=>r.onchange=renderHint);
+$('#memoScope').onchange=renderHint;
 document.querySelector('.tab[data-tab="hint"]').addEventListener('click', renderHint);
+
+/* ====== 一人で覚える ====== */
+let studyQueue=[], studyMap=new Map(), studyTotal=0, studyMissed=new Set();
+function loadRecord(){ try{ return JSON.parse(localStorage.getItem('karuta.study')||'{}')||{}; }catch(e){ return {}; } }
+function saveRecord(id, ok){
+  try{ const rec=loadRecord(); rec[id]=ok?'ok':'ng'; localStorage.setItem('karuta.study', JSON.stringify(rec)); }
+  catch(e){ $('#studyMsg').textContent='この端末に記録を保存できませんでした。練習は続けられます。'; }
+}
+function prepStudy(){ if(currentSubject) fillScopes($('#studyScope')); }
+function resetStudy(){
+  studyQueue=[];
+  $('#studyStage').style.display='none';
+  $('#studyMsg').textContent='問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。';
+}
+function readStudy(){ const r=studyMap.get(studyQueue[0]); if(r) speak(r.ask,'ja-JP',parseFloat($('#rate').value||'1.0')); }
+function showStudy(){
+  const r=studyMap.get(studyQueue[0]);
+  $('#studyAnswer').style.display='none';
+  $('#studyImg').style.display='none';
+  $('#studyJudge').style.display='none';
+  $('#studyAsk').style.display='';
+  if(!r){
+    stopSpeak();
+    $('#studyStage').style.display='none';
+    $('#studyMsg').textContent='🎉 おわりました。'+studyTotal+'枚のうち、一度で覚えていたのは '+(studyTotal-studyMissed.size)+'枚です。';
+    return;
+  }
+  $('#studyLeft').textContent='のこり '+studyQueue.length+'枚';
+  $('#studyQ').textContent=r.ask;
+  if($('#studyRead').checked && !SOUND_OFF) readStudy();
+}
+$('#studyStart').onclick=()=>{
+  const scope=fillScopes($('#studyScope'));
+  let ids=scope ? scope.ids.slice() : [];
+  if($('#studyOnlyNg').checked) ids=studyUnknown(ids, loadRecord());
+  if(!ids.length){ resetStudy(); $('#studyMsg').textContent='出すカードがありません。「まだ覚えていないカードだけ」を外すか、ほかのカードを選んでください。'; return; }
+  studyMap=new Map(studyRows(currentSubject, ITEMS).map(r=>[r.id, r]));
+  studyQueue=fisherYatesShuffle(ids);
+  studyTotal=studyQueue.length; studyMissed=new Set();
+  $('#studyMsg').textContent='';
+  $('#studyStage').style.display='block';
+  showStudy();
+};
+$('#studyAgain').onclick=()=>{ if(!SOUND_OFF) readStudy(); };
+$('#studyShow').onclick=()=>{
+  const r=studyMap.get(studyQueue[0]); if(!r) return;
+  stopSpeak();
+  $('#studyA').textContent=r.term;
+  $('#studySub').textContent=[r.year, r.era, r.reading].filter(Boolean).join('　');
+  const im=$('#studyImg'), ok=/^(images\/|https?:\/\/)/.test(r.image);
+  im.style.display = ok ? '' : 'none';
+  im.onerror=()=>{ im.style.display='none'; };
+  if(ok) im.src=r.image; else im.removeAttribute('src');
+  $('#studyAnswer').style.display='block';
+  $('#studyAsk').style.display='none';
+  $('#studyJudge').style.display='';
+};
+function judgeStudy(ok){
+  const id=studyQueue[0]; if(!id) return;
+  if(!ok) studyMissed.add(id);
+  saveRecord(id, ok);
+  studyQueue=studyNext(studyQueue, ok);
+  showStudy();
+}
+$('#studyOk').onclick=()=>judgeStudy(true);
+$('#studyNg').onclick=()=>judgeStudy(false);
+document.querySelector('.tab[data-tab="study"]').addEventListener('click', prepStudy);
 function hintVisible(){ return !!currentSubject && $('#app').style.display!=='none' && $('#tab-hint').style.display==='block'; }
 /* 印刷の直前: ヒントを表示中なら、いまの教科の表に更新して、印刷用の表示にする。それ以外の画面ではふだんの印刷 */
 window.addEventListener('beforeprint', ()=>{ const on=hintVisible(); if(on) renderHint(); document.documentElement.classList.toggle('hint-print', on); });
@@ -813,6 +1013,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.box').forEach(x=>x.style.display='none');
   document.getElementById('tab-'+b.dataset.tab).style.display='block';
   if(b.dataset.tab!=='game'){ leaveGame(); }
+  if(b.dataset.tab!=='study'){ stopSpeak(); }
 });
 
 /* ====== 初期ロード ====== */
@@ -877,6 +1078,7 @@ function enterSubject(subject){
   if(!loaded) return;
   currentSubject=subject;
   collected.clear();
+  resetStudy();
   document.documentElement.dataset.subject=subject;
   $('#yomiLabel').textContent = subject==='english' ? '日本語→英語（読み札）' : '問題文カルタ（読み札）';
   document.querySelectorAll('.en-only').forEach(e=>e.style.display = subject==='english' ? '' : 'none');
@@ -896,6 +1098,7 @@ function enterSubject(subject){
 }
 function goHome(){
   leaveGame();
+  stopSpeak();
   stopCam();
   currentSubject=null;
   delete document.documentElement.dataset.subject;
