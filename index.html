@@ -295,7 +295,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v17（読むはやさ）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v19（音の切り替え）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -411,6 +411,19 @@
       <div id="prepList" class="prep-grid"></div>
     </div>
 
+    <!-- カルタの速さと自動送り（いつも見える場所） -->
+    <div id="karutaSpeed" class="row" style="margin-top:10px;">
+      <label>読むはやさ <input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1.0"><span id="rateVal">1.0</span>x</label>
+      <label><input type="checkbox" id="autoOn"> 自動で次に進む</label>
+      <label>待つ時間：<select id="autoSec">
+        <option value="12">12秒</option>
+        <option value="8">8秒</option>
+        <option value="5" selected>5秒</option>
+        <option value="3">3秒</option>
+        <option value="2">2秒</option>
+      </select></label>
+    </div>
+
     <div class="row start-row" style="margin-top:10px;">
       <button id="startGame" class="btn big-start">▶ 開始</button>
       <span id="setInfo" class="muted">未開始</span>
@@ -445,7 +458,6 @@
         <label class="en-only"><input type="radio" name="mode" value="en2ja"> 英語→日本語</label>
         <label class="en-only"><input type="radio" name="mode" value="ja2en"> 日本語→英語（従来の表示）</label>
         <label><input type="radio" name="mode" value="img2txt"> 画像→答え</label>
-        速度 <input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1.0"><span id="rateVal">1.0</span>x
       </div>
 
       <div class="row" style="margin-top:6px;">
@@ -460,13 +472,6 @@
         履歴上限 <input id="recentSize" type="number" min="10" max="200" step="10" value="50" style="width:72px;"> 件
       </div>
 
-      <div class="row" style="margin-top:6px;">
-        ⏱ 自動送り：
-        <label><input type="checkbox" id="autoOn"> ON</label>
-        間隔 <input id="autoSec" type="number" min="2" max="30" step="1" value="5" style="width:64px;"> 秒
-        <button id="autoPause" class="btn">⏸ 一時停止</button>
-        <button id="autoResume" class="btn">▶ 再開</button>
-      </div>
     </div>
 
     <!-- ★並び替えオプション -->
@@ -600,6 +605,7 @@
     <label><input type="checkbox" id="studyOnlyNg"> まだ覚えていないカードだけ</label>
     <label><input type="checkbox" id="studyRead" checked> 問題を読み上げる</label>
     <button id="studyStart" class="btn primary">▶ はじめる</button>
+    <button id="studyMute" class="btn">🔊 音あり</button>
   </div>
   <div class="row" style="margin-top:8px;">
     <label><input type="checkbox" id="studyAuto"> 自動で次に進む</label>
@@ -653,6 +659,8 @@
   <button class="fab" id="nextFab">➡ 次へ</button>
   <button class="fab" id="revealFab">📝 答え</button>
   <button class="fab" id="reReadFab">🔊 再読</button>
+  <button class="fab" id="autoFab" style="display:none;">⏸ 止める</button>
+  <button class="fab" id="muteFab">🔊 音あり</button>
   <!-- 共通 -->
   <button class="fab" id="exitFab">⬅ 戻る</button>
 </div>
@@ -1293,18 +1301,25 @@ let __beepCtx=null;
 /* 効果音の消音（読み上げは消えません）。この端末に覚えておく */
 let SOUND_OFF=false;
 try{ SOUND_OFF = localStorage.getItem('karuta.soundOff')==='1'; }catch(e){}
+/* 上のボタン・ゲーム中の下のボタン・一人で覚えるの3か所は、同じ1つの設定 */
 function renderSoundBtn(){
-  const b=document.getElementById('soundBtn'); if(!b) return;
-  b.textContent = SOUND_OFF ? '🔇 消音中' : '🔊 音あり';
-  b.setAttribute('aria-pressed', SOUND_OFF ? 'true' : 'false');
+  ['soundBtn','muteFab','studyMute'].forEach(id=>{
+    const b=document.getElementById(id); if(!b) return;
+    b.textContent = SOUND_OFF ? '🔇 消音中' : '🔊 音あり';
+    b.setAttribute('aria-pressed', SOUND_OFF ? 'true' : 'false');
+  });
 }
 function setSoundOff(v){
   SOUND_OFF=!!v;
   try{ localStorage.setItem('karuta.soundOff', SOUND_OFF?'1':'0'); }catch(e){}
   renderSoundBtn();
-  if(!SOUND_OFF) playBeep(true);   // 音ありに戻したとき、ピッと鳴らして確かめる
+  if(!SOUND_OFF){ playBeep(true); return; }   // 音ありに戻したとき、ピッと鳴らして確かめる
+  // 読んでいる途中で消したら、その場で止める。自動で進む場合は、そのまま数え始める
+  stopSpeak();
+  if(playing==='karuta' && currentQ) scheduleAuto();
+  if(!studyAnswerShown() && studyAutoRunning()) askStudy();
 }
-document.getElementById('soundBtn').onclick=()=>setSoundOff(!SOUND_OFF);
+['soundBtn','muteFab','studyMute'].forEach(id=>{ document.getElementById(id).onclick=()=>setSoundOff(!SOUND_OFF); });
 renderSoundBtn();
 /* 音: 登録できた＝明るい3音が上がる「ピロリン」／登録済み＝低い音を2回「ブッブッ」／失敗＝長い低音 */
 function tones(list){
@@ -1725,6 +1740,7 @@ function speak(t,lang='en-US',rate=1,onEnd){
   try{
     speechSynthesis.cancel();
     const my=++speakGen;
+    if(SOUND_OFF){ if(onEnd) setTimeout(()=>{ if(my===speakGen) onEnd(); }, 0); return; }   // 消音中は読まない
     const voice=pickVoice(lang);
     if(lang.startsWith('ja')) t=fixYomi(t);
     const chunks=(lang.startsWith('ja') && pauseOn()) ? splitJa(t) : [t||''];
@@ -1876,7 +1892,11 @@ focusToggle.onclick=()=>{
 };
 
 /* ====== ⏱ 自動送り（カルタ用） ====== */
-let autoTimer=null, autoDeadline=0, autoPaused=false;
+let autoTimer=null, autoDeadline=0, autoHold=false;   // autoHold=「止める」を押している間
+function showAutoFab(){
+  $('#autoFab').style.display = ($('#autoOn').checked && $('#nextFab').style.display!=='none') ? 'inline-block' : 'none';
+  $('#autoFab').textContent = autoHold ? '▶ 自動' : '⏸ 止める';
+}
 function stopAuto(){
   if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
   $('#autoBar').style.display='none';
@@ -1885,9 +1905,8 @@ function stopAuto(){
 function scheduleAuto(){
   stopAuto();
   if(playing!=='karuta') return;   // ゲーム外・他のゲーム中は自動送りしない
-  if(!$('#autoOn').checked) return;
+  if(!$('#autoOn').checked || autoHold) return;
   const sec = Math.max(1, parseInt($('#autoSec').value||'5',10));
-  autoPaused=false;
   autoDeadline = Date.now() + sec*1000;
   $('#autoBar').style.display='block';
   $('#autoLabel').style.display='block';
@@ -1895,7 +1914,6 @@ function scheduleAuto(){
   autoTimer = setInterval(()=>tickAuto(sec), 100);
 }
 function tickAuto(totalSec){
-  if(autoPaused) return;
   const leftMs = Math.max(0, autoDeadline - Date.now());
   const left = leftMs/1000;
   const ratio = Math.max(0, Math.min(1, 1 - left/totalSec));
@@ -1903,15 +1921,20 @@ function tickAuto(totalSec){
   $('#autoLeft').textContent = left.toFixed(1);
   if(leftMs<=0){ stopAuto(); nextQ(); }
 }
-$('#autoPause').onclick=()=>{ autoPaused=true; };
-$('#autoResume').onclick=()=>{ if($('#autoOn').checked){ autoDeadline = Date.now() + Math.max(1, parseInt($('#autoSec').value||'5',10))*1000; autoPaused=false; scheduleAuto(); } };
-$('#autoOn').onchange=()=>{ if($('#autoOn').checked) scheduleAuto(); else stopAuto(); };
+$('#autoFab').onclick=()=>{
+  autoHold=!autoHold;
+  showAutoFab();
+  if(autoHold) stopAuto();
+  else if(currentQ && !speechSynthesis.speaking) scheduleAuto();   // 読んでいる途中なら、読み終わってから数える
+};
+$('#autoOn').onchange=()=>{ autoHold=false; showAutoFab(); if($('#autoOn').checked) scheduleAuto(); else stopAuto(); };
 $('#autoSec').onchange=()=>{ if($('#autoOn').checked) scheduleAuto(); };
 
 /* ====== ゲーム種類UI切替 ====== */
 function updateGameKindUI(){
   const kind = document.querySelector('input[name="gameKind"]:checked')?.value || 'karuta';
   $('#karutaOptions').style.display = (kind==='karuta') ? 'block' : 'none';
+  $('#karutaSpeed').style.display = (kind==='karuta') ? '' : 'none';
   $('#sortOptions').style.display   = (kind==='sort') ? 'block' : 'none';
   $('#matchOptions').style.display  = (kind==='match') ? 'block' : 'none';
 
@@ -1920,6 +1943,7 @@ function updateGameKindUI(){
   $('#nextFab').style.display = karutaHud ? 'inline-block' : 'none';
   $('#revealFab').style.display = karutaHud ? 'inline-block' : 'none';
   $('#reReadFab').style.display = karutaHud ? 'inline-block' : 'none';
+  showAutoFab();
 }
 document.querySelectorAll('input[name="gameKind"]').forEach(r=>r.addEventListener('change', ()=>{ resetGameUI(); updateGameKindUI(); }));
 
@@ -2295,6 +2319,7 @@ function startGame(retry){
     setPlaying(kind);
     document.documentElement.classList.toggle('playing-yomi', document.querySelector('input[name="mode"]:checked').value==='yomi');
     $('#nextFab').disabled = false;
+    autoHold=false; showAutoFab();
     deckArr = fisherYatesShuffle(ids.slice());
     $('#setInfo').textContent = `カルタ：${deckArr.length}問`;
     window.scrollTo(0,0);
