@@ -270,7 +270,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v12（読み上げの声）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v13（読み方の辞書）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -1401,6 +1401,29 @@ function pickVoice(lang){
   return list.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
 }
 function pauseOn(){ const c=$('#voicePause'); return !c || c.checked; }
+/* 読み上げ用の読み方辞書。画面の文字は変えず、声に出すときだけ置きかえる。
+   読み間違いが見つかったら、ここに「漢字」→「ひらがな」を足す */
+const YOMI_FIX = [
+  ['和をもって貴しとなす','わをもってとうとしとなす'],
+  ['中大兄皇子','なかのおおえのおうじ'],['中臣鎌足','なかとみのかまたり'],['大海人皇子','おおあまのおうじ'],
+  ['小野妹子','おののいもこ'],['稗田阿礼','ひえだのあれ'],['太安万侶','おおのやすまろ'],['舎人親王','とねりしんのう'],
+  ['坂上田村麻呂','さかのうえのたむらまろ'],['止利仏師','とりぶっし'],
+  ['推古天皇','すいこてんのう'],['聖武天皇','しょうむてんのう'],['桓武天皇','かんむてんのう'],['天智天皇','てんじてんのう'],
+  ['聖徳太子','しょうとくたいし'],['壬申の乱','じんしんのらん'],
+  ['戦い','たたかい'],
+  ['長安','ちょうあん'],['冠位十二階','かんいじゅうにかい'],['冠','かんむり'],
+  ['蘇我氏','そがし'],['百済','くだら'],['新羅','しらぎ'],['蝦夷','えみし'],['防人','さきもり'],
+  ['校倉造','あぜくらづくり'],['菩薩','ぼさつ'],['開墾','かいこん'],['私有地','しゆうち'],['現存','げんぞん'],
+  ['比叡山','ひえいざん'],['延暦寺','えんりゃくじ'],['天台宗','てんだいしゅう'],
+  ['高野山','こうやさん'],['金剛峯寺','こんごうぶじ'],['真言宗','しんごんしゅう'],['唐招提寺','とうしょうだいじ'],
+  ['移した都','移したみやこ'],['ならった都','ならったみやこ'],
+  ['4500首','よんせんごひゃくしゅ'],['701年','ななひゃくいちねん'],['710年','ななひゃくじゅうねん'],['794年','ななひゃくきゅうじゅうよねん']
+].sort((a,b)=>b[0].length-a[0].length);
+function fixYomi(t){
+  let s=String(t||'');
+  YOMI_FIX.forEach(p=>{ s=s.split(p[0]).join(p[1]); });
+  return s;
+}
 /* 日本語の文を、「、」「。」の所で区切る（短すぎる切れ端は前にくっつける） */
 function splitJa(t){
   const parts=String(t||'').match(/[^、。]+[、。]?|[、。]/g)||[];
@@ -1416,6 +1439,7 @@ function speak(t,lang='en-US',rate=1,onEnd){
     speechSynthesis.cancel();
     const my=++speakGen;
     const voice=pickVoice(lang);
+    if(lang.startsWith('ja')) t=fixYomi(t);
     const chunks=(lang.startsWith('ja') && pauseOn()) ? splitJa(t) : [t||''];
     if(!chunks.length) chunks.push('');
     const finish=()=>{ if(my===speakGen && onEnd) onEnd(); };
