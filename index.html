@@ -295,7 +295,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v16（自動で進む）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v17（読むはやさ）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -603,12 +603,19 @@
   </div>
   <div class="row" style="margin-top:8px;">
     <label><input type="checkbox" id="studyAuto"> 自動で次に進む</label>
-    <label>進むはやさ：<select id="studySec">
-      <option value="12">とてもゆっくり（12秒）</option>
-      <option value="8">ゆっくり（8秒）</option>
-      <option value="5" selected>ふつう（5秒）</option>
-      <option value="3">はやい（3秒）</option>
-      <option value="2">とてもはやい（2秒）</option>
+    <label>読むはやさ：<select id="studyRate">
+      <option value="0.7">とてもゆっくり</option>
+      <option value="0.85">ゆっくり</option>
+      <option value="1" selected>ふつう</option>
+      <option value="1.2">はやい</option>
+      <option value="1.4">とてもはやい</option>
+    </select></label>
+    <label>待つ時間：<select id="studySec">
+      <option value="12">12秒</option>
+      <option value="8">8秒</option>
+      <option value="5" selected>5秒</option>
+      <option value="3">3秒</option>
+      <option value="2">2秒</option>
     </select></label>
     <button id="studyPause" class="btn" style="display:none;">⏸ 一時停止</button>
     <span id="studyCount" class="pill" style="display:none;"></span>
@@ -964,7 +971,7 @@ function askStudy(){
   if($('#studyRead').checked && !SOUND_OFF){
     readStudy(go);
     // 読み終わりの合図が来ない端末でも止まらないように、長めの予備を入れる
-    setTimeout(go, 4000 + r.ask.length*350/(parseFloat($('#rate').value)||1));
+    setTimeout(go, 4000 + r.ask.length*350/studyRate());
   }else go();
 }
 function resumeStudy(){ if(studyAnswerShown()) countDown('次の問題まで', passStudy); else askStudy(); }
@@ -987,7 +994,8 @@ function resetStudy(){
   $('#studyStage').style.display='none';
   $('#studyMsg').textContent='問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。';
 }
-function readStudy(onEnd){ const r=studyMap.get(studyQueue[0]); if(r) speak(r.ask,'ja-JP',parseFloat($('#rate').value||'1.0'), onEnd); }
+function studyRate(){ return parseFloat($('#studyRate').value)||1; }
+function readStudy(onEnd){ const r=studyMap.get(studyQueue[0]); if(r) speak(r.ask,'ja-JP',studyRate(), onEnd); }
 function showStudy(){
   clearStudyTimer();
   const r=studyMap.get(studyQueue[0]);
@@ -1043,6 +1051,12 @@ $('#studyAuto').onchange=()=>{
   $('#studyPause').style.display = $('#studyAuto').checked ? '' : 'none';
   clearStudyTimer();
   if(studyAutoRunning()) resumeStudy();
+};
+try{ const v=localStorage.getItem('karuta.studyRate'); if([...$('#studyRate').options].some(o=>o.value===v)) $('#studyRate').value=v; }catch(e){}
+$('#studyRate').onchange=()=>{
+  try{ localStorage.setItem('karuta.studyRate', $('#studyRate').value); }catch(e){}
+  if($('#studyStage').style.display==='none' || !studyQueue.length || studyAnswerShown() || studyPaused || SOUND_OFF || !$('#studyRead').checked) return;
+  askStudy();
 };
 $('#studySec').onchange=()=>{ if(studyAutoRunning()) resumeStudy(); };
 $('#studyPause').onclick=()=>{
