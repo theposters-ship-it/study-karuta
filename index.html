@@ -295,7 +295,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v15（覚えるモード）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v16（自動で進む）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -600,6 +600,18 @@
     <label><input type="checkbox" id="studyOnlyNg"> まだ覚えていないカードだけ</label>
     <label><input type="checkbox" id="studyRead" checked> 問題を読み上げる</label>
     <button id="studyStart" class="btn primary">▶ はじめる</button>
+  </div>
+  <div class="row" style="margin-top:8px;">
+    <label><input type="checkbox" id="studyAuto"> 自動で次に進む</label>
+    <label>進むはやさ：<select id="studySec">
+      <option value="12">とてもゆっくり（12秒）</option>
+      <option value="8">ゆっくり（8秒）</option>
+      <option value="5" selected>ふつう（5秒）</option>
+      <option value="3">はやい（3秒）</option>
+      <option value="2">とてもはやい（2秒）</option>
+    </select></label>
+    <button id="studyPause" class="btn" style="display:none;">⏸ 一時停止</button>
+    <span id="studyCount" class="pill" style="display:none;"></span>
   </div>
   <div id="studyMsg" class="muted" style="margin-top:8px;">問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。</div>
   <div class="study-stage" id="studyStage" style="display:none;">
@@ -928,7 +940,40 @@ $('#memoScope').onchange=renderHint;
 document.querySelector('.tab[data-tab="hint"]').addEventListener('click', renderHint);
 
 /* ====== 一人で覚える ====== */
-let studyQueue=[], studyMap=new Map(), studyTotal=0, studyMissed=new Set();
+let studyQueue=[], studyMap=new Map(), studyTotal=0, studyMissed=new Set(), studyJudged=new Set();
+let studyTimer=null, studyStep=0, studyPaused=false;   // 自動で進むためのタイマー。studyStep は古い予約を捨てる番号
+function clearStudyTimer(){ studyStep++; clearInterval(studyTimer); $('#studyCount').style.display='none'; }
+function studyAutoRunning(){ return $('#studyAuto').checked && !studyPaused && studyQueue.length>0 && $('#studyStage').style.display!=='none'; }
+function studyAnswerShown(){ return $('#studyAnswer').style.display!=='none'; }
+function countDown(label, fn){
+  clearStudyTimer();
+  if(!studyAutoRunning()) return;
+  let left=Number($('#studySec').value)||5;
+  const box=$('#studyCount');
+  const paint=()=>{ box.textContent=label+' '+left+'秒'; box.style.display=''; };
+  paint();
+  studyTimer=setInterval(()=>{ left--; if(left>0){ paint(); return; } clearStudyTimer(); fn(); }, 1000);
+}
+/* 問題を読み終わってから、考える時間を数える */
+function askStudy(){
+  clearStudyTimer();
+  const r=studyMap.get(studyQueue[0]); if(!r) return;
+  const step=studyStep;
+  let done=false;
+  const go=()=>{ if(done || step!==studyStep) return; done=true; countDown('答えまで', revealStudy); };
+  if($('#studyRead').checked && !SOUND_OFF){
+    readStudy(go);
+    // 読み終わりの合図が来ない端末でも止まらないように、長めの予備を入れる
+    setTimeout(go, 4000 + r.ask.length*350/(parseFloat($('#rate').value)||1));
+  }else go();
+}
+function resumeStudy(){ if(studyAnswerShown()) countDown('次の問題まで', passStudy); else askStudy(); }
+/* 何も押さずに次へ。記録はしない */
+function passStudy(){ studyQueue=studyQueue.slice(1); showStudy(); }
+function setStudyPaused(v){
+  studyPaused=v;
+  $('#studyPause').textContent = v ? '▶ 再開' : '⏸ 一時停止';
+}
 function loadRecord(){ try{ return JSON.parse(localStorage.getItem('karuta.study')||'{}')||{}; }catch(e){ return {}; } }
 function saveRecord(id, ok){
   try{ const rec=loadRecord(); rec[id]=ok?'ok':'ng'; localStorage.setItem('karuta.study', JSON.stringify(rec)); }
@@ -936,12 +981,15 @@ function saveRecord(id, ok){
 }
 function prepStudy(){ if(currentSubject) fillScopes($('#studyScope')); }
 function resetStudy(){
+  clearStudyTimer();
+  setStudyPaused(false);
   studyQueue=[];
   $('#studyStage').style.display='none';
   $('#studyMsg').textContent='問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。';
 }
-function readStudy(){ const r=studyMap.get(studyQueue[0]); if(r) speak(r.ask,'ja-JP',parseFloat($('#rate').value||'1.0')); }
+function readStudy(onEnd){ const r=studyMap.get(studyQueue[0]); if(r) speak(r.ask,'ja-JP',parseFloat($('#rate').value||'1.0'), onEnd); }
 function showStudy(){
+  clearStudyTimer();
   const r=studyMap.get(studyQueue[0]);
   $('#studyAnswer').style.display='none';
   $('#studyImg').style.display='none';
@@ -950,12 +998,15 @@ function showStudy(){
   if(!r){
     stopSpeak();
     $('#studyStage').style.display='none';
-    $('#studyMsg').textContent='🎉 おわりました。'+studyTotal+'枚のうち、一度で覚えていたのは '+(studyTotal-studyMissed.size)+'枚です。';
+    const passed=studyTotal-studyJudged.size;
+    $('#studyMsg').textContent = passed
+      ? '🎉 おわりました。'+studyTotal+'枚のうち、「まだ」を押したのは '+studyMissed.size+'枚、何も押さずに進んだのは '+passed+'枚です。'
+      : '🎉 おわりました。'+studyTotal+'枚のうち、一度で覚えていたのは '+(studyTotal-studyMissed.size)+'枚です。';
     return;
   }
   $('#studyLeft').textContent='のこり '+studyQueue.length+'枚';
   $('#studyQ').textContent=r.ask;
-  if($('#studyRead').checked && !SOUND_OFF) readStudy();
+  askStudy();
 }
 $('#studyStart').onclick=()=>{
   const scope=fillScopes($('#studyScope'));
@@ -964,14 +1015,16 @@ $('#studyStart').onclick=()=>{
   if(!ids.length){ resetStudy(); $('#studyMsg').textContent='出すカードがありません。「まだ覚えていないカードだけ」を外すか、ほかのカードを選んでください。'; return; }
   studyMap=new Map(studyRows(currentSubject, ITEMS).map(r=>[r.id, r]));
   studyQueue=fisherYatesShuffle(ids);
-  studyTotal=studyQueue.length; studyMissed=new Set();
+  studyTotal=studyQueue.length; studyMissed=new Set(); studyJudged=new Set();
+  setStudyPaused(false);
   $('#studyMsg').textContent='';
   $('#studyStage').style.display='block';
   showStudy();
 };
 $('#studyAgain').onclick=()=>{ if(!SOUND_OFF) readStudy(); };
-$('#studyShow').onclick=()=>{
+function revealStudy(){
   const r=studyMap.get(studyQueue[0]); if(!r) return;
+  clearStudyTimer();
   stopSpeak();
   $('#studyA').textContent=r.term;
   $('#studySub').textContent=[r.year, r.era, r.reading].filter(Boolean).join('　');
@@ -982,9 +1035,24 @@ $('#studyShow').onclick=()=>{
   $('#studyAnswer').style.display='block';
   $('#studyAsk').style.display='none';
   $('#studyJudge').style.display='';
+  countDown('次の問題まで', passStudy);
+}
+$('#studyShow').onclick=revealStudy;
+$('#studyAuto').onchange=()=>{
+  setStudyPaused(false);
+  $('#studyPause').style.display = $('#studyAuto').checked ? '' : 'none';
+  clearStudyTimer();
+  if(studyAutoRunning()) resumeStudy();
+};
+$('#studySec').onchange=()=>{ if(studyAutoRunning()) resumeStudy(); };
+$('#studyPause').onclick=()=>{
+  setStudyPaused(!studyPaused);
+  if(studyPaused){ clearStudyTimer(); stopSpeak(); }
+  else if(studyAutoRunning()) resumeStudy();
 };
 function judgeStudy(ok){
   const id=studyQueue[0]; if(!id) return;
+  studyJudged.add(id);
   if(!ok) studyMissed.add(id);
   saveRecord(id, ok);
   studyQueue=studyNext(studyQueue, ok);
@@ -1013,7 +1081,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.box').forEach(x=>x.style.display='none');
   document.getElementById('tab-'+b.dataset.tab).style.display='block';
   if(b.dataset.tab!=='game'){ leaveGame(); }
-  if(b.dataset.tab!=='study'){ stopSpeak(); }
+  if(b.dataset.tab!=='study'){ stopSpeak(); clearStudyTimer(); if($('#studyAuto').checked) setStudyPaused(true); }
 });
 
 /* ====== 初期ロード ====== */
@@ -1099,6 +1167,7 @@ function enterSubject(subject){
 function goHome(){
   leaveGame();
   stopSpeak();
+  clearStudyTimer();
   stopCam();
   currentSubject=null;
   delete document.documentElement.dataset.subject;
