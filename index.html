@@ -287,6 +287,8 @@
 #pickList input{width:18px;height:18px;flex:none;}
 #pickList small{color:#666;}
 rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
+/* 長い文は、行の長さをそろえて折り返す（最後の行だけ短くならないように）。使える端末では言葉の切れ目で折る */
+#prompt,.study-q,#studyA,.hc-q,.memo-table .mq{text-wrap:balance;word-break:auto-phrase;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
@@ -312,7 +314,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v27（読み上げをふりがなにそろえた）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v29（不具合の修正）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -997,8 +999,8 @@ function closePicker(){ $('#picker').style.display='none'; }
 async function applyPicker(){
   const mine=subjectIdSet();
   // ほかの教科で選んであるカードは、そのまま残す
-  const ids=[...QUICK_SET].filter(id=>!mine.has(id)).concat(pickBoxes().filter(c=>c.checked).map(c=>c.value));
-  try{ QUICK_SET=new Set(((await gs('setQuick', ids))||[]).map(String)); }
+  const ids=pickBoxes().filter(c=>c.checked).map(c=>c.value);
+  try{ QUICK_SET=new Set(((await gs('replaceQuickSubject', [...mine], ids))||[]).map(String)); }
   catch(e){ alert('保存できませんでした: '+(e.message||e)); return; }
   closePicker();
   resetStudy();
@@ -1056,8 +1058,8 @@ document.querySelector('.tab[data-tab="hint"]').addEventListener('click', render
 
 /* ====== 一人で覚える ====== */
 let studyQueue=[], studyMap=new Map(), studyTotal=0, studyMissed=new Set(), studyJudged=new Set();
-let studyTimer=null, studyStep=0, studyPaused=false;   // 自動で進むためのタイマー。studyStep は古い予約を捨てる番号
-function clearStudyTimer(){ studyStep++; clearInterval(studyTimer); $('#studyCount').style.display='none'; }
+let studyTimer=null, studyFallback=null, studyStep=0, studyPaused=false;   // 自動で進むためのタイマー。studyStep は古い予約を捨てる番号
+function clearStudyTimer(){ studyStep++; clearInterval(studyTimer); clearTimeout(studyFallback); studyFallback=null; $('#studyCount').style.display='none'; }
 function studyAutoRunning(){ return $('#studyAuto').checked && !studyPaused && studyQueue.length>0 && $('#studyStage').style.display!=='none'; }
 function studyAnswerShown(){ return $('#studyAnswer').style.display!=='none'; }
 function countDown(label, fn){
@@ -1070,16 +1072,17 @@ function countDown(label, fn){
   studyTimer=setInterval(()=>{ left--; if(left>0){ paint(); return; } clearStudyTimer(); fn(); }, 1000);
 }
 /* 問題を読み終わってから、考える時間を数える */
-function askStudy(){
+function askStudy(forceRead=false){
   clearStudyTimer();
   const r=studyMap.get(studyQueue[0]); if(!r) return;
   const step=studyStep;
   let done=false;
-  const go=()=>{ if(done || step!==studyStep) return; done=true; countDown('答えまで', revealStudy); };
-  if($('#studyRead').checked && !SOUND_OFF){
-    readStudy(go);
+  const shown=studyAnswerShown();
+  const go=()=>{ if(done || step!==studyStep) return; done=true; countDown(shown ? '次の問題まで' : '答えまで', shown ? passStudy : revealStudy); };
+  if((forceRead || $('#studyRead').checked) && !SOUND_OFF){
     // 読み終わりの合図が来ない端末でも止まらないように、長めの予備を入れる
-    setTimeout(go, 4000 + r.ask.length*350/studyRate());
+    studyFallback=setTimeout(go, 4000 + r.ask.length*350/studyRate());
+    readStudy(go);
   }else go();
 }
 function resumeStudy(){ if(studyAnswerShown()) countDown('次の問題まで', passStudy); else askStudy(); }
@@ -1137,7 +1140,7 @@ $('#studyStart').onclick=()=>{
   $('#studyStage').style.display='block';
   showStudy();
 };
-$('#studyAgain').onclick=()=>{ if(!SOUND_OFF) readStudy(); };
+$('#studyAgain').onclick=()=>{ if(!SOUND_OFF) askStudy(true); };
 function revealStudy(){
   const r=studyMap.get(studyQueue[0]); if(!r) return;
   clearStudyTimer();
@@ -1818,7 +1821,7 @@ function onScan(raw){
 /* ====== TTS ====== */
 $('#rate').oninput=e=>$('#rateVal').textContent=e.target.value;
 /* 声の選び方：保存した声 → 自然そうな声（Natural・Neural・Online・Premium・Enhanced など）→ 通常の声 */
-let speakGen = 0;
+let speakGen = 0, reading=false; // 文の区切りの待ち時間も読み上げ中
 function jaVoices(lang){
   try{ return speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang.slice(0,2).toLowerCase())); }catch(e){ return []; }
 }
@@ -1866,7 +1869,8 @@ function fixYomi(t){
 /* 読み上げる文。歴史は、画面のふりがな（yomi.js）と同じ読みにそろえる。数字の読み方だけ先に決める */
 function spokenJa(t){
   if(currentSubject!=='history') return fixYomi(t);
-  const s=String(t||'').split('10世紀').join('じっせいき').split('11世紀').join('じゅういっせいき');
+  let s=String(t||'').split('11世紀').join('じゅういっせいき');
+  YOMI_FIX.filter(p=>/\d/.test(p[0])).forEach(p=>{ s=s.split(p[0]).join(p[1]); });
   return fixYomi(KARUTA_RUBY.kana(s));
 }
 /* 日本語の文を、「、」「。」の所で区切る（短すぎる切れ端は前にくっつける） */
@@ -1881,14 +1885,16 @@ function splitJa(t){
 }
 function speak(t,lang='en-US',rate=1,onEnd){
   try{
-    speechSynthesis.cancel();
     const my=++speakGen;
+    reading=false;
+    speechSynthesis.cancel();
     if(SOUND_OFF){ if(onEnd) setTimeout(()=>{ if(my===speakGen) onEnd(); }, 0); return; }   // 消音中は読まない
+    reading=true;
     const voice=pickVoice(lang);
     if(lang.startsWith('ja')) t=spokenJa(t);
     const chunks=(lang.startsWith('ja') && pauseOn()) ? splitJa(t) : [t||''];
     if(!chunks.length) chunks.push('');
-    const finish=()=>{ if(my===speakGen && onEnd) onEnd(); };
+    const finish=()=>{ if(my!==speakGen || !reading) return; reading=false; if(onEnd) onEnd(); };
     const next=(i)=>{
       if(my!==speakGen) return;
       const u=new SpeechSynthesisUtterance(chunks[i]); u.lang=lang; u.rate=rate;
@@ -1905,9 +1911,9 @@ function speak(t,lang='en-US',rate=1,onEnd){
       speechSynthesis.speak(u);
     };
     next(0);
-  }catch(e){ if(onEnd) onEnd(); }
+  }catch(e){ reading=false; if(onEnd) onEnd(); }
 }
-function stopSpeak(){ speakGen++; try{ speechSynthesis.cancel(); }catch(e){} }
+function stopSpeak(){ speakGen++; reading=false; try{ speechSynthesis.cancel(); }catch(e){} }
 
 /* 声の選択 */
 (function(){
@@ -2076,7 +2082,7 @@ function closePlaySettings(){
   $('#playSettings').style.display='none';
   $('#startGame').closest('.start-row').before($('#karutaSpeed'));
   showAutoFab();
-  if(playing==='karuta' && currentQ && !speechSynthesis.speaking) scheduleAuto();   // 読んでいる途中なら、読み終わってから数える
+  if(playing==='karuta' && currentQ && !reading) scheduleAuto();   // 読んでいる途中なら、読み終わってから数える
 }
 $('#playSettingsClose').onclick=closePlaySettings;
 $('#playSettings').onclick=e=>{ if(e.target===$('#playSettings')) closePlaySettings(); };
@@ -2084,7 +2090,7 @@ $('#autoFab').onclick=()=>{
   autoHold=!autoHold;
   showAutoFab();
   if(autoHold) stopAuto();
-  else if(currentQ && !speechSynthesis.speaking) scheduleAuto();   // 読んでいる途中なら、読み終わってから数える
+  else if(currentQ && !reading) scheduleAuto();   // 読んでいる途中なら、読み終わってから数える
 };
 $('#autoOn').onchange=()=>{ autoHold=false; showAutoFab(); if($('#autoOn').checked) scheduleAuto(); else stopAuto(); };
 $('#autoSec').onchange=()=>{ if($('#autoOn').checked) scheduleAuto(); };
@@ -2260,7 +2266,7 @@ function startSortGame(){
   // 表示用：poolはシャッフル
   const poolShuffled = fisherYatesShuffle([...pool]);
 
-  sortState = { pool: poolShuffled, pick: [], correctOrder, asc };
+  sortState = { pool: poolShuffled, pick: [], correctOrder, asc, scored:false };
 
   $('#prompt').textContent = asc ? '年号を古い順に並べよう' : '年号を新しい順に並べよう';
   $('#answerBox').textContent = 'カードをタップして並べてください';
@@ -2321,10 +2327,15 @@ $('#sortReset').onclick=()=>{
 };
 $('#sortCheck').onclick=()=>{
   if(!sortState) return;
-  const ok = sortState.pick.every((it, i)=>it.id===sortState.correctOrder[i].id);
+  const {pool, pick, asc}=sortState;
+  const ok = pick.length===pool.length && pool.every(it=>pick.includes(it)) && pick.every((it, i)=>{
+    const year=parseYear(it.year), prev=i ? parseYear(pick[i-1].year) : year;
+    return Number.isFinite(year) && (asc ? prev<=year : prev>=year);
+  });
   if(ok){
-    addCommonPoint(1);
-    $('#sortResult').innerHTML = `✅ 正解！ +1<br><span class="smallmuted">正しい順：${sortState.correctOrder.map(x=>`${escapeHtml(x.title)}(${escapeHtml(x.year)})`).join(' → ')}</span>`;
+    const gained=!sortState.scored;
+    if(gained){ sortState.scored=true; addCommonPoint(1); }
+    $('#sortResult').innerHTML = `✅ 正解！${gained ? " +1" : "（加点済み）"}<br><span class="smallmuted">正しい順：${sortState.correctOrder.map(x=>`${escapeHtml(x.title)}(${escapeHtml(x.year)})`).join(' → ')}</span>`;
     playBeep(true);
   }else{
     $('#sortResult').innerHTML = `❌ ちがう…<br><span class="smallmuted">正しい順：${sortState.correctOrder.map(x=>`${escapeHtml(x.title)}(${escapeHtml(x.year)})`).join(' → ')}</span>`;
@@ -2386,7 +2397,7 @@ function startMatchGame(){
 
   const options = fisherYatesShuffle([...correct, ...wrong]);
   const correctSet = new Set(correct.map(it=>it.id));
-  matchState = { key, targetValue, options, correctSet, selected:new Set() };
+  matchState = { key, targetValue, options, correctSet, selected:new Set(), scored:false };
 
   $('#prompt').textContent = `「${key}」が同じカードを選べ！`;
   $('#answerBox').textContent = '';
@@ -2436,8 +2447,9 @@ $('#matchCheck').onclick=()=>{
   const noWrongChosen = [...sel].every(id=>correctSet.has(id));
 
   if(allCorrectChosen && noWrongChosen){
-    addCommonPoint(1);
-    $('#matchResult').innerHTML = `✅ 正解！ +1<br><span class="smallmuted">正解は ${correctSet.size}枚（${escapeHtml(matchState.targetValue)}）</span>`;
+    const gained=!matchState.scored;
+    if(gained){ matchState.scored=true; addCommonPoint(1); }
+    $('#matchResult').innerHTML = `✅ 正解！${gained ? " +1" : "（加点済み）"}<br><span class="smallmuted">正解は ${correctSet.size}枚（${escapeHtml(matchState.targetValue)}）</span>`;
     playBeep(true);
   }else{
     const corrTitles = matchState.options.filter(it=>correctSet.has(it.id)).map(it=>it.title||it.id);

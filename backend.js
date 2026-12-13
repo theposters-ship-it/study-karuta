@@ -36,6 +36,12 @@
         ids = Array.from(new Set((ids || []).map(String)));
         save('quick', ids); log('quick_set', '', ids.join(','), '', 'count=' + ids.length); return ids;
       },
+      replaceQuickSubject: function(subjectIds, ids){
+        // 保存直前の内容から、この教科の選択だけを置きかえる
+        var mine = new Set((subjectIds || []).map(String));
+        var keep = impl.getQuick().filter(function(id){ return !mine.has(id); });
+        return impl.setQuick(keep.concat((ids || []).map(String).filter(function(id){ return mine.has(id); })));
+      },
       addQuick: function(id){
         id = String(id || '').trim(); var cur = impl.getQuick();
         if(!id) return cur;

@@ -3,7 +3,7 @@
  * - ネットがあるときは、最新を取りにいく（遅いときは保存してあるものを使う）
  * - 内容を変えたら CACHE の番号を上げる */
 'use strict';
-const CACHE = 'karuta-app-v27';
+const CACHE = 'karuta-app-v29';
 const ZXING = 'https://unpkg.com/@zxing/library@0.20.0';
 const FILES = ['./', 'index.html', 'data.js', 'yomi.js', 'backend.js', 'manifest.webmanifest', 'icon.svg', 'multiscan.js', 'images/R001.jpg', 'images/R004.jpg', 'images/R005.jpg', 'images/R006.jpg', 'images/R018.jpg', 'images/R019.jpg', 'images/R023.jpg', 'images/R024.jpg', 'images/R027.jpg', 'images/R028.jpg', 'images/R040.jpg', 'images/R043.jpg', 'images/R044.jpg', 'images/R045.jpg', 'images/R046.jpg', 'images/R047.jpg', 'images/R048.jpg', 'images/R051.jpg', 'images/R053.jpg', 'images/R055.jpg', 'images/R057.jpg', 'images/R059.jpg', 'images/R060.jpg', 'images/R061.jpg', 'images/R062.jpg', 'images/R065.jpg', 'images/R066.jpg', 'images/R069.jpg', 'images/R071.jpg'];
 const WAIT_MS = 4000;
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   const same = url.origin === self.location.origin;
   const zx = url.href.startsWith('https://unpkg.com/@zxing/library@0.20.0');
   if (!same && !zx) return;                       // ほかの外部サイトには触れない
-  e.respondWith(zx ? cacheFirst(req) : networkFirst(req));
+  e.respondWith(zx ? cacheFirst(req) : networkFirst(req, e));
 });
 
 async function cacheFirst(req) {
@@ -40,14 +40,22 @@ async function cacheFirst(req) {
   const hit = await c.match(req, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(req);
-  if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+  if (res && (res.ok || res.type === 'opaque')) {
+    try { await c.put(req, res.clone()); } catch (err) { /* 保存できなくても取得した内容を使う */ }
+  }
   return res;
 }
 
-async function networkFirst(req) {
+async function networkFirst(req, event) {
   const c = await caches.open(CACHE);
   const fromCache = () => c.match(req, { ignoreSearch: true, ignoreVary: true });
-  const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res && res.ok) c.put(req, res.clone()); return res; });
+  const net = fetch(req, { cache: 'no-cache' }).then(async res => {
+    if (res && res.ok) { try { await c.put(req, res.clone()); } catch (err) { /* 保存できなくても取得した内容を使う */ } }
+    else { const hit = await fromCache(); if (hit) return hit; }
+    return res;
+  });
+  // タイムアウトでキャッシュを返した後も、通信と保存の完了を待つ
+  if (event) event.waitUntil(net.catch(() => {}));
   try {
     return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), WAIT_MS))]);
   } catch (err) {
