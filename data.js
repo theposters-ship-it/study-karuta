@@ -1,4 +1,4 @@
-/* 教材データ（アプリに入れ込み）。英語10枚・歴史56枚。menus はサンプルです。 */
+/* 教材データ（アプリに入れ込み）。英語10枚・歴史60枚。menus はサンプルです。 */
 window.KARUTA_DATA={
  "items": [
   {
@@ -587,6 +587,66 @@ window.KARUTA_DATA={
    "group": "大化の改新"
   },
   {
+   "id": "R041",
+   "title": "律令国家",
+   "subtitle": "",
+   "type": "HISTORY",
+   "img": "",
+   "answer": "律令国家",
+   "question": "律令という決まりにもとづいて、政治を行った国のしくみ。",
+   "level": "",
+   "year": "701年",
+   "sortKey": "701",
+   "era": "奈良時代",
+   "region": "",
+   "group": "律令国家"
+  },
+  {
+   "id": "R042",
+   "title": "国分寺・国分尼寺",
+   "subtitle": "",
+   "type": "HISTORY",
+   "img": "",
+   "answer": "国分寺・国分尼寺",
+   "question": "聖武天皇が、国ごとに建てさせた寺。",
+   "level": "",
+   "year": "741年",
+   "sortKey": "741",
+   "era": "奈良時代",
+   "region": "",
+   "group": "聖武天皇"
+  },
+  {
+   "id": "R043",
+   "title": "唐招提寺",
+   "subtitle": "",
+   "type": "HISTORY",
+   "img": "images/R043.jpg",
+   "answer": "唐招提寺",
+   "question": "鑑真が建てた寺。",
+   "level": "",
+   "year": "759年",
+   "sortKey": "759",
+   "era": "奈良時代",
+   "region": "",
+   "group": "仏教"
+  },
+  {
+   "id": "R044",
+   "title": "聖武天皇",
+   "subtitle": "",
+   "type": "HISTORY",
+   "img": "images/R044.jpg",
+   "answer": "聖武天皇",
+   "question": "仏教の力で国を守ろうと、国分寺や大仏をつくらせた天皇。",
+   "level": "",
+   "year": "724年",
+   "sortKey": "724",
+   "era": "奈良時代",
+   "region": "",
+   "group": "聖武天皇"
+  },
+  {
    "id": "R045",
    "title": "桓武天皇",
    "subtitle": "",
@@ -1042,7 +1102,7 @@ window.KARUTA_DATA={
    "menuId": "HIS_NARA",
    "title": "歴史 奈良〜平安（サンプル）",
    "gameMode": "karuta",
-   "note": "奈良・平安時代",
+   "note": "奈良・平安時代、R041〜R044",
    "cardIds": [
     "R015",
     "R016",
@@ -1057,7 +1117,11 @@ window.KARUTA_DATA={
     "R025",
     "R026",
     "R027",
-    "R028"
+    "R028",
+    "R041",
+    "R042",
+    "R043",
+    "R044"
    ],
    "levels": []
   },
