@@ -24,4 +24,21 @@ R028.jpg  ←  File:Portrait of Kobo Daishi (Kukai), 14th century Art Institute 
 R040.jpg  ←  File:Emperor Tenmu.jpg  [Public domain]  天武天皇像（矢田山金剛寺蔵「天武帝御影」・『集古十種』1880年）
       https://commons.wikimedia.org/wiki/File:Emperor_Tenmu.jpg
 
+R045.jpg  桓武天皇 / File:Emperor Kammu large.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Kammu_large.jpg （縮小）
+R046.jpg  坂上田村麻呂 / File:Sakanoue Tamuramaro.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sakanoue_Tamuramaro.jpg （縮小）
+R047.jpg  天台宗 / File:延暦寺 04.jpg / CC0 / https://commons.wikimedia.org/wiki/File:%E5%BB%B6%E6%9A%A6%E5%AF%BA_04.jpg （縮小）
+R048.jpg  真言宗 / File:Kongobuji.JPG / Public domain / https://commons.wikimedia.org/wiki/File:Kongobuji.JPG （縮小）
+R051.jpg  かな文字 / File:継色紙（なつのよは）.png / Public domain / https://commons.wikimedia.org/wiki/File:%E7%B6%99%E8%89%B2%E7%B4%99%EF%BC%88%E3%81%AA%E3%81%A4%E3%81%AE%E3%82%88%E3%81%AF%EF%BC%89.png （右側を切り抜いて拡大）
+R053.jpg  紀貫之 / File:Ki no Tsurayuki-Iwasa Matabei.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ki_no_Tsurayuki-Iwasa_Matabei.jpg （縮小）
+R055.jpg  清少納言 / File:Lady Sei Shonagon LACMA M.71.100.59a-c (2 of 3).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Lady_Sei_Shonagon_LACMA_M.71.100.59a-c_(2_of_3).jpg （縮小）
+R057.jpg  紫式部 / File:Tosa Mitsuoki—Portrait of Murasaki Shikibu.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Tosa_Mitsuoki%E2%80%94Portrait_of_Murasaki_Shikibu.jpg （縮小）
+R059.jpg  藤原道長 / File:Fujiwara Michinaga.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Fujiwara_Michinaga.jpg （縮小）
+R060.jpg  藤原頼通 / File:Fujiwara Yorimichi.JPG / Public domain / https://commons.wikimedia.org/wiki/File:Fujiwara_Yorimichi.JPG （縮小）
+R066.jpg  中尊寺金色堂 / File:Konjikido (Chusonji) 01.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Konjikido_(Chusonji)_01.jpg （縮小）
+R062.jpg  平将門 / File:Hei shinno masakado LCCN2008660911.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Hei_shinno_masakado_LCCN2008660911.jpg （縮小）
+R065.jpg  白河上皇 / File:Emperor Shirakawa.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Shirakawa.jpg （縮小）
+R069.jpg  平清盛 / File:Taira no Kiyomori,TenshiSekkanMiei.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Taira_no_Kiyomori%2CTenshiSekkanMiei.jpg （縮小）
+R071.jpg  壇ノ浦の戦い / File:Battle-of-Akama-Strait-at-Dan-no-Ura-in-Choshu-1185.png / Public domain / https://commons.wikimedia.org/wiki/File:Battle-of-Akama-Strait-at-Dan-no-Ura-in-Choshu-1185.png （縮小）
+R061.jpg  平等院鳳凰堂 / File:Phoenix Hall in Byodo-in Temple, Ujirenge Uji city 2026.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Phoenix_Hall_in_Byodo-in_Temple%2C_Ujirenge_Uji_city_2026.jpg （縮小）
+
 ※ 横幅500px前後に縮小して保存しています。
