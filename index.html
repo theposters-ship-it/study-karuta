@@ -314,7 +314,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v29（不具合の修正）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v30（並び替えと区分ゲームで答えを見せない）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -456,8 +456,8 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <div class="row" style="margin:6px 0;">
       ゲーム種類：
       <label><input type="radio" name="gameKind" value="karuta" checked> カルタ（読み上げ）</label>
-      <label><input type="radio" name="gameKind" value="sort"> ① 年号並び替え（year）</label>
-      <label><input type="radio" name="gameKind" value="match"> ② 同じ区分を選ぶ（era/group/region）</label>
+      <label><input type="radio" name="gameKind" value="sort"> ① 年号並び替え</label>
+      <label><input type="radio" name="gameKind" value="match"> ② 同じ区分を選ぶ</label>
       <span class="smallmuted">※MenuのgameModeがある場合は自動反映</span>
     </div>
 
@@ -513,9 +513,9 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
       <div class="row">
         区分：
         <select id="matchKey">
-          <option value="era">era（時代）</option>
-          <option value="group">group（分野）</option>
-          <option value="region">region（地域）</option>
+          <option value="era">時代</option>
+          <option value="group">まとまり</option>
+          <option value="region">地域</option>
         </select>
         選択肢枚数：
         <input id="matchN" type="number" min="6" max="16" step="1" value="10" style="width:90px;">
@@ -2251,7 +2251,7 @@ function startSortGame(){
   // yearが取れるカードを優先
   const withYear = ids.map(id=>ITEMS.find(x=>x.id===id)).filter(it=>it && Number.isFinite(parseYear(it.year)));
   if(withYear.length < n){
-    $('#sortResult').textContent = 'yearが入っているカードが足りません（Itemsのyear列を確認してください）';
+    $('#sortResult').textContent = '年号が入っているカードが足りません';
     sortState=null;
     return;
   }
@@ -2290,7 +2290,7 @@ function renderSortUI(){
   sortState.pool.forEach((it, idx)=>{
     const btn = document.createElement('button');
     btn.className='cardBtn';
-    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it.year||'year未設定')}</div>`;
+    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div>`;
     btn.onclick=()=>{
       // すでに選んだら無視
       if(sortState.pick.includes(it)) return;
@@ -2304,7 +2304,7 @@ function renderSortUI(){
   sortState.pick.forEach((it, idx)=>{
     const btn = document.createElement('button');
     btn.className='cardBtn selected';
-    btn.innerHTML = `<div>${idx+1}. ${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it.year||'')}</div>`;
+    btn.innerHTML = `<div>${idx+1}. ${escapeHtml(it.title||it.id)}</div>`;
     btn.onclick=()=>{}; // pick側は操作しない
     pickEl.appendChild(btn);
   });
@@ -2354,7 +2354,14 @@ function startMatchGame(){
   $('#matchPanel').style.display='block';
   $('#roundInfo').textContent='同じ区分';
 
+  matchState=null;
+  renderMatchUI();
+  $('#prompt').textContent='同じ区分のカードを選ぼう';
+  $('#answerBox').textContent='';
+  $('#matchPrompt').textContent='—';
+  $('#matchNextRound').style.display='none';
   const key = $('#matchKey').value; // era/group/region
+  const label = {era:'時代', group:'まとまり', region:'地域'}[key];
   const n = Math.max(6, Math.min(16, Number($('#matchN').value||10)));
 
   // 対象カード（levelフィルタも使う）
@@ -2363,8 +2370,8 @@ function startMatchGame(){
 
   // キーが入ってるカードだけ
   const okItems = items.filter(it=>String(it[key]||'').trim());
-  if(okItems.length < n){
-    $('#matchResult').textContent = `${key} が入っているカードが足りません（Itemsの ${key} 列を確認）`;
+  if(okItems.length < 2){
+    $('#matchResult').textContent = `${label}が入っているカードが足りません`;
     matchState=null;
     return;
   }
@@ -2378,7 +2385,7 @@ function startMatchGame(){
   });
   const candidates = [...buckets.entries()].filter(([v,arr])=>arr.length>=2);
   if(candidates.length===0){
-    $('#matchResult').textContent = `同じ${key}のカードが2枚以上ある区分がありません`;
+    $('#matchResult').textContent = `同じ${label}のカードが2枚以上ある区分がありません`;
     matchState=null;
     return;
   }
@@ -2393,19 +2400,35 @@ function startMatchGame(){
   // 不正解（他の区分）
   const others = okItems.filter(it=>String(it[key]||'').trim()!==targetValue);
   fisherYatesShuffle(others);
-  const wrong = others.slice(0, n - correct.length);
+  const need = n - correct.length;
+  if(others.length < need){
+    const used = new Set(others.map(it=>it.id));
+    const extra = (BY[currentSubject]||[]).filter(it=>{
+      const value = String(it[key]||'').trim();
+      return value && value!==targetValue && !used.has(it.id);
+    });
+    fisherYatesShuffle(extra);
+    others.push(...extra.slice(0, need - others.length));
+  }
+  const wrong = others.slice(0, need);
+  if(!wrong.length){
+    $('#matchResult').textContent = `ちがう${label}のカードがないため、この問題は始められません`;
+    return;
+  }
 
   const options = fisherYatesShuffle([...correct, ...wrong]);
   const correctSet = new Set(correct.map(it=>it.id));
   matchState = { key, targetValue, options, correctSet, selected:new Set(), scored:false };
 
-  $('#prompt').textContent = `「${key}」が同じカードを選べ！`;
+  $('#prompt').textContent = key==='era'
+    ? `${targetValue}のカードをぜんぶ選ぼう`
+    : `${label}が「${targetValue}」のカードをぜんぶ選ぼう`;
   $('#answerBox').textContent = '';
   $('#img').style.display='none';
   $('#qid').textContent='—';
   $('#left').textContent='—';
 
-  $('#matchPrompt').innerHTML = `お題：<span class="pill">${escapeHtml(key)}</span> = <span class="pill">${escapeHtml(targetValue)}</span>`;
+  $('#matchPrompt').innerHTML = `お題：<span class="pill">${escapeHtml(label)}</span>：<span class="pill">${escapeHtml(targetValue)}</span>`;
   $('#matchNextRound').style.display='none';
   $('#matchResult').textContent='—';
   renderMatchUI();
@@ -2420,7 +2443,7 @@ function renderMatchUI(){
     const id = it.id;
     const btn = document.createElement('button');
     btn.className = 'cardBtn' + (matchState.selected.has(id) ? ' selected' : '');
-    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div><div class="smallmuted">${escapeHtml(it[matchState.key]||'')}</div>`;
+    btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div>`;
     btn.onclick=()=>{
       if(matchState.selected.has(id)) matchState.selected.delete(id);
       else matchState.selected.add(id);
