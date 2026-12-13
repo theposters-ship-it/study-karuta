@@ -289,6 +289,20 @@
 rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
 /* 長い文は、行の長さをそろえて折り返す（最後の行だけ短くならないように）。使える端末では言葉の切れ目で折る */
 #prompt,.study-q,#studyA,.hc-q,.memo-table .mq{text-wrap:balance;word-break:auto-phrase;}
+/* 並び替え・区分ゲームだけをコンパクトにする */
+.compact-game body{ min-height:calc(100vh - 24px); }
+.compact-game .stage{ padding:8px 16px 80px; }
+.compact-game #prompt{ font-size:clamp(24px,2.2vw,34px); min-height:0; padding:6px 10px; margin:4px 0; }
+.compact-game #answerBox{ font-size:16px; margin-top:4px; }
+.compact-game #gameStatus{ display:none; }
+.compact-game .stage .panel{ padding:8px; margin-top:6px; }
+.compact-game .stage .row{ gap:6px; }
+.compact-game .stage .grid{ grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px; }
+.compact-game .cardBtn{ padding:8px 6px; min-height:54px; font-size:16px; line-height:1.5; overflow-wrap:anywhere; }
+@media (max-width:600px){
+  .compact-game .stage{ padding:8px 0 130px; }
+  .compact-game .stage .grid{ grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
@@ -314,7 +328,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v30（並び替えと区分ゲームで答えを見せない）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v31（並び替えと区分ゲームを1画面に）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -537,7 +551,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <img id="img" alt="">
     <div id="answerBox" class="muted"></div>
 
-    <div style="margin-top:8px;" class="row">
+    <div id="gameStatus" style="margin-top:8px;" class="row">
       <div>残り：<b id="left">0</b></div>
       <div id="qidWrap">現在ID：<span id="qid" class="pill">—</span></div>
       <div id="roundInfo" class="pill">—</div>
@@ -2115,6 +2129,7 @@ document.querySelectorAll('input[name="gameKind"]').forEach(r=>r.addEventListene
 
 /* ====== 共通：ゲームパネル非表示 ====== */
 function hideAllGamePanels(){
+  $('html').classList.remove('compact-game');
   $('#sortPanel').style.display='none';
   $('#matchPanel').style.display='none';
   $('#img').style.display='none';
@@ -2240,6 +2255,7 @@ function parseYear(y){
 }
 function startSortGame(){
   hideAllGamePanels();
+  $('html').classList.add('compact-game');
   $('#sortPanel').style.display='block';
   $('#roundInfo').textContent='並び替え';
 
@@ -2351,6 +2367,7 @@ $('#sortNextRound').onclick=()=>{
 let matchState=null; // {key, targetValue, options:[item], correctSet:Set(id), selected:Set(id)}
 function startMatchGame(){
   hideAllGamePanels();
+  $('html').classList.add('compact-game');
   $('#matchPanel').style.display='block';
   $('#roundInfo').textContent='同じ区分';
 
