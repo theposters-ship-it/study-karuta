@@ -286,10 +286,12 @@
 #pickList label:has(input:checked){background:#e8f1ff;border-color:#2563eb;}
 #pickList input{width:18px;height:18px;flex:none;}
 #pickList small{color:#666;}
+rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
 <script src="data.js"></script>
+<script src="yomi.js"></script>
 <script src="backend.js"></script>
 <script src="multiscan.js"></script>
 <script>
@@ -310,7 +312,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v25（読み方と問題文の修正）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v26（ふりがな・ひらがな表示）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -326,6 +328,7 @@
       <span class="pill" id="subjectChip">英語</span>
       <button class="btn" id="homeBtn">🏠 ホーム</button>
       <button class="btn" id="soundBtn" aria-pressed="false">🔊 音あり</button>
+      <button type="button" class="btn yomi-btn">表示：ふりがな</button>
       <span class="muted">Items:<span id="statusCount">0</span>件</span>
       <span class="muted">Quick:<span id="quickCount">0</span>件</span>
       <span class="muted">セット:<span id="selectedMenu" class="pill">未選択</span></span>
@@ -679,6 +682,7 @@
   <button class="fab" id="reReadFab">🔊 再読</button>
   <button class="fab" id="autoFab" style="display:none;">⏸ 止める</button>
   <button class="fab" id="muteFab">🔊 音あり</button>
+  <button type="button" class="fab yomi-btn">表示：ふりがな</button>
   <button class="fab" id="setFab" style="display:none;">⚙ 設定</button>
   <!-- 共通 -->
   <button class="fab" id="exitFab">⬅ 戻る</button>
@@ -689,6 +693,7 @@
     <div class="muted">開いている間、自動送りは止まります。</div>
     <div id="playSettingsBody"></div>
     <button class="btn" id="playSettingsMute">🔊 音あり</button>
+    <button type="button" class="btn yomi-btn">表示：ふりがな</button>
     <button class="btn primary" id="playSettingsClose">ゲームに戻る</button>
   </div>
 </div>
@@ -1180,16 +1185,52 @@ $('#studyNg').onclick=()=>judgeStudy(false);
 document.querySelector('.tab[data-tab="study"]').addEventListener('click', prepStudy);
 function hintVisible(){ return !!currentSubject && $('#app').style.display!=='none' && $('#tab-hint').style.display==='block'; }
 /* 印刷の直前: ヒントを表示中なら、いまの教科の表に更新して、印刷用の表示にする。それ以外の画面ではふだんの印刷 */
-window.addEventListener('beforeprint', ()=>{ const on=hintVisible(); if(on) renderHint(); document.documentElement.classList.toggle('hint-print', on); });
+window.addEventListener('beforeprint', ()=>{ const on=hintVisible(); if(on){ renderHint(); yomiAll(); } document.documentElement.classList.toggle('hint-print', on); });
 window.addEventListener('afterprint', ()=>document.documentElement.classList.remove('hint-print'));
 /* QRの登録やセットの適用でQuickの件数が更新されたとき、ヒントを見ていれば表も更新する */
 new MutationObserver(()=>{ if(hintVisible()) renderHint(); }).observe($('#quickCount'), { childList:true, characterData:true, subtree:true });
 $('#hintPrint').onclick=()=>{
-  renderHint();
+  renderHint(); yomiAll();
   if($('#hintPrint').disabled) return;
   try{ window.print(); }
   catch(e){ $('#hintMsg').textContent='印刷の画面を開けませんでした。キーボードの Ctrl + P を押してください。'; }
 };
+
+/* ====== ふりがな・ひらがな表示（カードの文字が出る場所だけ） ====== */
+const YOMI_LABEL={kanji:'漢字', ruby:'ふりがな', kana:'ひらがな'};
+let YOMI_MODE='ruby';   // 小学生が使うので、はじめはふりがな
+try{ const v=localStorage.getItem('karuta.yomi'); if(YOMI_LABEL[v]) YOMI_MODE=v; }catch(e){}
+const YOMI_BOXES=['prompt','answerBox','prepList','sortPool','sortPick','sortResult','matchPrompt','matchGrid','matchResult','studyQ','studyA','studySub','pickList','hintSheet']
+  .map(id=>document.getElementById(id)).filter(Boolean);
+function yomiApply(box){
+  if(YOMI_MODE==='kanji') return;
+  const walk=document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes=[];
+  while(walk.nextNode()){ if(!walk.currentNode.parentElement.closest('.yk')) nodes.push(walk.currentNode); }
+  nodes.forEach(n=>{
+    const parts=KARUTA_RUBY.split(n.nodeValue);
+    if(!parts.some(p=>p[1])) return;
+    const s=document.createElement('span'); s.className='yk'; s.dataset.o=n.nodeValue;   // もとの文字を覚えておく
+    if(YOMI_MODE==='kana') s.textContent=KARUTA_RUBY.kana(n.nodeValue);
+    else parts.forEach(p=>{
+      if(!p[1]){ s.append(p[0]); return; }
+      const r=document.createElement('ruby'), t=document.createElement('rt');
+      t.textContent=p[1]; r.append(p[0], t); s.append(r);
+    });
+    n.replaceWith(s);
+  });
+}
+function yomiAll(){ YOMI_BOXES.forEach(yomiApply); }
+function renderYomiBtns(){ document.querySelectorAll('.yomi-btn').forEach(b=>{ b.textContent='表示：'+YOMI_LABEL[YOMI_MODE]; }); }
+document.querySelectorAll('.yomi-btn').forEach(b=>b.onclick=()=>{
+  const keys=Object.keys(YOMI_LABEL);
+  YOMI_MODE=keys[(keys.indexOf(YOMI_MODE)+1)%keys.length];
+  try{ localStorage.setItem('karuta.yomi', YOMI_MODE); }catch(e){}
+  YOMI_BOXES.forEach(box=>box.querySelectorAll('.yk').forEach(s=>s.replaceWith(document.createTextNode(s.dataset.o))));
+  renderYomiBtns(); yomiAll();
+});
+const yomiWatch=new MutationObserver(yomiAll);
+YOMI_BOXES.forEach(box=>yomiWatch.observe(box, { childList:true, subtree:true, characterData:true }));
+renderYomiBtns(); yomiAll();
 
 /* ====== タブ ====== */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
