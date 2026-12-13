@@ -200,6 +200,8 @@
   #nextFab{ background:var(--theme); border-color:var(--theme); color:#fff; }
   #revealFab{ background:#fde68a; border-color:#f59e0b; color:#1f2937; }
 
+  .image-credit{ font-size:11px; line-height:1.5; text-align:center; margin:2px 0 6px; }
+  .image-credit a{ color:inherit; text-decoration:underline; }
   /* ヒントシート（画面とA4印刷） */
   #hintSheet .hint-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:10px 0 6px; font-size:18px; color:var(--theme); }
   #hintSheet .hint-head span{ font-size:13px; color:#6b7280; }
@@ -328,7 +330,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v31（並び替えと区分ゲームを1画面に）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v33（鎌倉時代の画像を追加）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -549,6 +551,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
 
     <div id="prompt">—</div>
     <img id="img" alt="">
+    <div id="imgCredit" class="image-credit" hidden></div>
     <div id="answerBox" class="muted"></div>
 
     <div id="gameStatus" style="margin-top:8px;" class="row">
@@ -680,6 +683,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
       <button class="btn ok" id="studyOk">⭕ 覚えた</button>
     </div>
     <img id="studyImg" alt="" style="display:none;">
+    <div id="studyImgCredit" class="image-credit" hidden></div>
   </div>
 </div>
 
@@ -824,7 +828,8 @@ function hintRows(subject, ids, items){
         pos: label[code] || '',
         posCode: code,
         level: s(it.level),
-        image: subject === 'history' ? s(it.img) : ''
+        image: subject === 'history' ? s(it.img) : '',
+        credit: it.credit || null
       };
     });
 }
@@ -925,6 +930,17 @@ function updateStartLabel(){
 }
 function preferQuickScope(){ if(quickInSubject().length) document.querySelector('input[name="scope"][value="quick"]').checked=true; }
 
+/* 画像の出典はカードデータから表示し、ふりがな変換から除外する */
+function setImageCredit(el, credit){
+  el.textContent='';
+  el.hidden=!credit;
+  if(!credit) return;
+  const link=document.createElement('a');
+  link.textContent=credit.text;
+  link.href=credit.url;
+  link.target='_blank'; link.rel='noopener noreferrer';
+  el.appendChild(link);
+}
 /* ====== ヒントシート ====== */
 function renderHint(){
   const box=$('#hintSheet');
@@ -954,7 +970,7 @@ function renderHint(){
       const term=document.createElement('div'); term.className='hc-term '+r.posCode; term.textContent=r.term;
       const id=document.createElement('div'); id.className='hc-id'; id.textContent=r.id;
       top.append(term, id); card.appendChild(top);
-      if(r.image && /^(images\/|https?:\/\/)/.test(r.image)){ const im=document.createElement('img'); im.className='hc-img'; im.src=r.image; im.alt=r.term; im.loading='lazy'; im.onerror=()=>im.remove(); card.appendChild(im); }
+      if(r.image && /^(images\/|https?:\/\/)/.test(r.image)){ const im=document.createElement('img'); im.className='hc-img'; im.src=r.image; im.alt=r.term; im.loading='lazy'; const credit=document.createElement('div'); credit.className='image-credit'; setImageCredit(credit, r.credit); im.onerror=()=>{ im.remove(); credit.remove(); }; card.append(im, credit); }
       if(r.reading){ const rd=document.createElement('div'); rd.className='hc-read'; rd.textContent=r.reading; card.appendChild(rd); }
       if(r.question){ const q=document.createElement('div'); q.className='hc-q'; q.textContent=r.question; card.appendChild(q); }
       const dl=document.createElement('div'); dl.className='hc-info';
@@ -1126,6 +1142,7 @@ function showStudy(){
   const r=studyMap.get(studyQueue[0]);
   $('#studyAnswer').style.display='none';
   $('#studyImg').style.display='none';
+  setImageCredit($('#studyImgCredit'), null);
   $('#studyJudge').style.display='none';
   $('#studyAsk').style.display='';
   if(!r){
@@ -1163,7 +1180,8 @@ function revealStudy(){
   $('#studySub').textContent=[r.year, r.era, r.reading].filter(Boolean).join('　');
   const im=$('#studyImg'), ok=/^(images\/|https?:\/\/)/.test(r.image);
   im.style.display = ok ? '' : 'none';
-  im.onerror=()=>{ im.style.display='none'; };
+  setImageCredit($('#studyImgCredit'), ok ? r.credit : null);
+  im.onerror=()=>{ im.style.display='none'; setImageCredit($('#studyImgCredit'), null); };
   if(ok) im.src=r.image; else im.removeAttribute('src');
   $('#studyAnswer').style.display='block';
   $('#studyAsk').style.display='none';
@@ -1222,7 +1240,7 @@ const YOMI_BOXES=['prompt','answerBox','prepList','sortPool','sortPick','sortRes
 function yomiApply(box){
   if(YOMI_MODE==='kanji') return;
   const walk=document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes=[];
-  while(walk.nextNode()){ if(!walk.currentNode.parentElement.closest('.yk')) nodes.push(walk.currentNode); }
+  while(walk.nextNode()){ if(!walk.currentNode.parentElement.closest('.yk, .image-credit')) nodes.push(walk.currentNode); }
   nodes.forEach(n=>{
     const parts=KARUTA_RUBY.split(n.nodeValue);
     if(!parts.some(p=>p[1])) return;
@@ -2132,7 +2150,7 @@ function hideAllGamePanels(){
   $('html').classList.remove('compact-game');
   $('#sortPanel').style.display='none';
   $('#matchPanel').style.display='none';
-  $('#img').style.display='none';
+  $('#img').style.display='none'; setImageCredit($('#imgCredit'), null);
   $('#answerBox').textContent='';
   $('#roundInfo').textContent='—';
 }
@@ -2141,6 +2159,7 @@ function hideAllGamePanels(){
 function showQ(it){
   qToken++;
   currentQ=it;
+  setImageCredit($('#imgCredit'), null);
   $('#qid').textContent=it.id;
   $('#endControls').style.display='none';
   $('#roundInfo').textContent='カルタ';
@@ -2150,7 +2169,7 @@ function showQ(it){
   const rate=parseFloat($('#rate').value||'1.0');
 
   if(m==='yomi'){
-    $('#img').style.display='none';
+    $('#img').style.display='none'; setImageCredit($('#imgCredit'), null);
     const text = readingText(currentSubject, it) || '（読み上げる文がありません）';
     $('#prompt').textContent = text;
     $('#answerBox').textContent='';
@@ -2164,7 +2183,7 @@ function showQ(it){
   }
 
   if(m==='en2ja' || m==='ja2en'){
-    $('#img').style.display='none';
+    $('#img').style.display='none'; setImageCredit($('#imgCredit'), null);
 
     if(m==='en2ja'){
       $('#prompt').textContent = (it.title||'—');      // 出題：title
@@ -2189,7 +2208,7 @@ function showQ(it){
   loadImageDelayed($('#img'), it.img, (reveal)=>{
     if(my!==qToken) return;
     $('#prompt').textContent = it.title || '—';
-    if(typeof reveal==='function') reveal();
+    if(typeof reveal==='function'){ reveal(); setImageCredit($('#imgCredit'), it.credit); }
     scheduleAuto();
     $('#left').textContent=deckArr.length;
     pushRecent(it.id);
@@ -2204,7 +2223,7 @@ function nextQ(){
     document.documentElement.classList.remove('hide-answer');
     $('#answerBox').textContent='';
     $('#qid').textContent='—';
-    $('#img').style.display='none';
+    $('#img').style.display='none'; setImageCredit($('#imgCredit'), null);
     stopAuto();
     $('#endControls').style.display='block';
     return;
