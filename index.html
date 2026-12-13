@@ -276,6 +276,16 @@
     html.hint-print .memo-table td, html.hint-print .memo-table th{ border-color:#000; padding:7pt 6pt; }
     html.hint-print .memo-table .ma{ padding-left:12pt; }
   }
+#picker{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:10px;}
+#picker .pick-sheet{background:#fff;color:#111;border-radius:14px;width:min(820px,100%);max-height:100%;display:flex;flex-direction:column;}
+#picker .pick-head,#picker .pick-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;}
+#pickList{overflow:auto;padding:0 14px 10px;border-top:1px solid #ddd;border-bottom:1px solid #ddd;}
+#pickList h3{margin:14px 0 6px;font-size:16px;display:flex;gap:10px;align-items:center;}
+#pickList .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;}
+#pickList label{display:flex;gap:8px;align-items:center;border:1px solid #ccc;border-radius:8px;padding:8px;cursor:pointer;}
+#pickList label:has(input:checked){background:#e8f1ff;border-color:#2563eb;}
+#pickList input{width:18px;height:18px;flex:none;}
+#pickList small{color:#666;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
@@ -300,7 +310,7 @@
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v23（奈良時代のカード）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v24（カードを画面で選ぶ）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -340,6 +350,7 @@
   <div class="row">
     <button id="reloadMenus" class="btn">🔄 メニュー再読込</button>
     <button id="quickClearBtn" class="btn">🧹 Quickをクリア</button>
+    <button class="btn primary pick-open">🖱 カードを選ぶ</button>
     <span class="muted">※ set:MENU_ID のQRでも適用できます</span>
   </div>
 
@@ -406,9 +417,10 @@
 
     <div class="row">
       出題対象：
-      <label><input type="radio" name="scope" value="quick" checked> Quick（今日のセット）</label>
+      <label><input type="radio" name="scope" value="quick" checked> 選んだカード（今日のセット）</label>
       <label><input type="radio" name="scope" value="union"> 参加者の手札</label>
       <label><input type="radio" name="scope" value="all"> 全データ</label>
+      <button type="button" class="btn primary pick-open">🖱 カードを選ぶ</button>
     </div>
     <div id="prepBox">
       <h3>📦 つかうカードを あつめよう</h3>
@@ -594,7 +606,7 @@
   </div>
   <div class="row no-print" style="margin-top:8px;">
     形：
-    <label><input type="radio" name="hintForm" value="view" checked> 見る用（QRで登録したカードだけ）</label>
+    <label><input type="radio" name="hintForm" value="view" checked> 見る用（選んだカードだけ）</label>
     <label><input type="radio" name="hintForm" value="memo"> 覚える用（まん中で折って答えをかくす）</label>
     <label id="memoScopeWrap" style="display:none;">カード：<select id="memoScope"></select></label>
   </div>
@@ -607,6 +619,7 @@
   <h2>⑤ 一人で覚える</h2>
   <div class="row">
     <label>カード：<select id="studyScope"></select></label>
+    <button type="button" class="btn primary pick-open">🖱 カードを選ぶ</button>
     <label><input type="checkbox" id="studyOnlyNg"> まだ覚えていないカードだけ</label>
     <label><input type="checkbox" id="studyRead" checked> 問題を読み上げる</label>
     <button id="studyStart" class="btn primary">▶ はじめる</button>
@@ -677,6 +690,22 @@
     <div id="playSettingsBody"></div>
     <button class="btn" id="playSettingsMute">🔊 音あり</button>
     <button class="btn primary" id="playSettingsClose">ゲームに戻る</button>
+  </div>
+</div>
+<!-- カードを画面で選ぶ（QRで読むのと同じ「選んだカード」になる） -->
+<div id="picker" role="dialog" aria-label="カードを選ぶ" style="display:none;">
+  <div class="pick-sheet">
+    <div class="pick-head">
+      <b style="font-size:20px;">🖱 カードを選ぶ</b>
+      <span id="pickCount" class="pill"></span>
+      <button type="button" class="btn" id="pickAll">全部選ぶ</button>
+      <button type="button" class="btn" id="pickNone">全部外す</button>
+    </div>
+    <div id="pickList"></div>
+    <div class="pick-foot">
+      <button type="button" class="btn primary" id="pickOk">✅ これで決定</button>
+      <button type="button" class="btn" id="pickCancel">やめる</button>
+    </div>
   </div>
 </div>
 </div><!-- /#app -->
@@ -801,7 +830,7 @@ function studyScopes(rows, quickIds){
   const quick = new Set((quickIds || []).map(String));
   const list = [];
   const add = (value, label, ids) => { if (ids.length) list.push({ value:value, label:label + '（' + ids.length + '枚）', ids:ids }); };
-  add('quick', 'QRで登録したカード', rows.filter(r => quick.has(r.id)).map(r => r.id));
+  add('quick', '選んだカード', rows.filter(r => quick.has(r.id)).map(r => r.id));
   add('all', 'ぜんぶ', rows.map(r => r.id));
   [['era', '時代'], ['group', 'まとまり']].forEach(k => {
     [...new Set(rows.map(r => r[k[0]]).filter(Boolean))].forEach(v => {
@@ -892,7 +921,7 @@ function renderHint(){
   box.appendChild(head);
   if(!rows.length){
     const p=document.createElement('div'); p.className='hint-empty';
-    p.textContent='QRで登録したカードがありません。「① 自由スキャン」でカードを読むか、「0️⃣ メニュー」でセットを適用してください。';
+    p.textContent='選んだカードがありません。「0️⃣ メニュー」の「カードを選ぶ」で印を付けるか、カードのQRを読んでください。';
     box.appendChild(p);
   }else{
     const cols=hintColumns(currentSubject, rows);
@@ -928,6 +957,57 @@ function renderHint(){
     box.appendChild(n);
   }
 }
+/* ====== カードを画面で選ぶ ====== */
+function pickBoxes(){ return [...document.querySelectorAll('#pickList input')]; }
+function pickCount(){ $('#pickCount').textContent='選んでいる：'+pickBoxes().filter(c=>c.checked).length+'枚'; }
+function openPicker(){
+  if(!currentSubject) return;
+  stopSpeak(); clearStudyTimer(); if($('#studyAuto').checked) setStudyPaused(true);
+  const rows=studyRows(currentSubject, ITEMS), now=new Set(quickInSubject());
+  const box=$('#pickList'); box.textContent='';
+  [...new Set(rows.map(r=>r.era||''))].forEach(era=>{
+    const mine=rows.filter(r=>(r.era||'')===era);
+    const h=document.createElement('h3');
+    const name=document.createElement('span'); name.textContent=(era||'カード')+'（'+mine.length+'枚）';
+    const all=document.createElement('button'); all.type='button'; all.className='btn'; all.textContent='まとめて選ぶ／外す';
+    const grid=document.createElement('div'); grid.className='pick-grid';
+    all.onclick=()=>{
+      const cs=[...grid.querySelectorAll('input')], on=!cs.every(c=>c.checked);
+      cs.forEach(c=>{ c.checked=on; }); pickCount();
+    };
+    h.append(name, all);
+    mine.forEach(r=>{
+      const label=document.createElement('label');
+      const c=document.createElement('input'); c.type='checkbox'; c.value=r.id; c.checked=now.has(r.id); c.onchange=pickCount;
+      const t=document.createElement('span'); t.textContent=r.term+' ';
+      const id=document.createElement('small'); id.textContent=r.id;
+      t.appendChild(id); label.append(c, t); grid.appendChild(label);
+    });
+    box.append(h, grid);
+  });
+  pickCount();
+  $('#picker').style.display='flex';
+}
+function closePicker(){ $('#picker').style.display='none'; }
+async function applyPicker(){
+  const mine=subjectIdSet();
+  // ほかの教科で選んであるカードは、そのまま残す
+  const ids=[...QUICK_SET].filter(id=>!mine.has(id)).concat(pickBoxes().filter(c=>c.checked).map(c=>c.value));
+  try{ QUICK_SET=new Set(((await gs('setQuick', ids))||[]).map(String)); }
+  catch(e){ alert('保存できませんでした: '+(e.message||e)); return; }
+  closePicker();
+  resetStudy();
+  preferQuickScope();
+  updateQuickCount();
+  fillScopes($('#studyScope'));
+  if(quickInSubject().length) $('#studyScope').value='quick';
+}
+document.querySelectorAll('.pick-open').forEach(b=>b.onclick=openPicker);
+$('#pickAll').onclick=()=>{ pickBoxes().forEach(c=>{ c.checked=true; }); pickCount(); };
+$('#pickNone').onclick=()=>{ pickBoxes().forEach(c=>{ c.checked=false; }); pickCount(); };
+$('#pickOk').onclick=applyPicker;
+$('#pickCancel').onclick=closePicker;
+
 /* 出題範囲の一覧を作り直す。選んでいた範囲が残っていれば、そのまま */
 function fillScopes(sel){
   const scopes=studyScopes(studyRows(currentSubject, ITEMS), quickInSubject());
