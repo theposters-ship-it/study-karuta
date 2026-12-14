@@ -306,7 +306,6 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
   .compact-game .stage .grid{ grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
 }
 </style>
-<link rel="stylesheet" href="paper-cards.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
 <script src="data.js"></script>
@@ -331,7 +330,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v35（紙のカード印刷を追加）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v36（紙のカード印刷を外した）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -625,8 +624,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
 <div id="tab-hint" class="box" style="display:none;">
   <div class="row no-print">
     <h2 style="margin:0;">④ ヒントシート</h2>
-    <button id="paperOpen" class="btn" hidden aria-expanded="false" aria-controls="paperPanel">🃏 紙のカードを印刷</button>
-  <button id="hintPrint" class="btn" disabled>🖨 A4で印刷</button>
+    <button id="hintPrint" class="btn" disabled>🖨 A4で印刷</button>
   </div>
   <div class="row no-print" style="margin-top:8px;">
     形：
@@ -635,16 +633,6 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <label id="memoScopeWrap" style="display:none;">カード：<select id="memoScope"></select></label>
   </div>
   <div class="muted no-print" id="hintMsg" style="margin-top:4px;">印刷の画面が開かないときは、キーボードの Ctrl + P を押してください。</div>
-  <section id="paperPanel" hidden aria-label="紙のカード印刷">
-    <div class="row no-print">
-      <label>カード：<select id="paperScope"><option value="selected">選んだカード</option><option value="all">ぜんぶ</option></select></label>
-      <button type="button" class="btn primary pick-open">🖱 カードを選ぶ</button>
-      <button type="button" id="paperPrint" class="btn" disabled>🖨 紙のカードを印刷</button>
-      <span id="paperCount" role="status"></span>
-    </div>
-    <p id="paperMsg" role="status"></p>
-    <div id="paperPreview" aria-label="印刷プレビュー"></div>
-  </section>
   <div id="hintSheet"></div>
 </div>
 
@@ -1232,7 +1220,7 @@ $('#studyNg').onclick=()=>judgeStudy(false);
 document.querySelector('.tab[data-tab="study"]').addEventListener('click', prepStudy);
 function hintVisible(){ return !!currentSubject && $('#app').style.display!=='none' && $('#tab-hint').style.display==='block'; }
 /* 印刷の直前: ヒントを表示中なら、いまの教科の表に更新して、印刷用の表示にする。それ以外の画面ではふだんの印刷 */
-window.addEventListener('beforeprint', ()=>{ const on=hintVisible() && $('#paperPanel').hidden; if(on){ renderHint(); yomiAll(); } document.documentElement.classList.toggle('hint-print', on); });
+window.addEventListener('beforeprint', ()=>{ const on=hintVisible(); if(on){ renderHint(); yomiAll(); } document.documentElement.classList.toggle('hint-print', on); });
 window.addEventListener('afterprint', ()=>document.documentElement.classList.remove('hint-print'));
 /* QRの登録やセットの適用でQuickの件数が更新されたとき、ヒントを見ていれば表も更新する */
 new MutationObserver(()=>{ if(hintVisible()) renderHint(); }).observe($('#quickCount'), { childList:true, characterData:true, subtree:true });
@@ -2641,6 +2629,5 @@ loadAll();
 /* iOS 初回タップでTTS/Audio解禁 */
 document.body.addEventListener('click', ()=>{ try{ speechSynthesis.cancel(); }catch(e){} }, {once:true});
 </script>
-<script src="paper-cards.js"></script>
 </body>
 </html>

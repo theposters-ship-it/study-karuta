@@ -153,7 +153,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R001",
-   "category": "人物",
    "title": "聖徳太子",
    "subtitle": "",
    "type": "HISTORY",
@@ -169,7 +168,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R002",
-   "category": "その他",
    "title": "十七条の憲法",
    "subtitle": "",
    "type": "HISTORY",
@@ -185,7 +183,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R003",
-   "category": "その他",
    "title": "冠位十二階",
    "subtitle": "",
    "type": "HISTORY",
@@ -201,7 +198,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R004",
-   "category": "その他",
    "title": "遣隋使の派遣",
    "subtitle": "",
    "type": "HISTORY",
@@ -217,7 +213,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R005",
-   "category": "その他",
    "title": "釈迦三尊像",
    "subtitle": "",
    "type": "HISTORY",
@@ -233,7 +228,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R006",
-   "category": "その他",
    "title": "法隆寺",
    "subtitle": "",
    "type": "HISTORY",
@@ -249,7 +243,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R007",
-   "category": "その他",
    "title": "大化の改新",
    "subtitle": "",
    "type": "HISTORY",
@@ -265,7 +258,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R008",
-   "category": "その他",
    "title": "公地公民",
    "subtitle": "",
    "type": "HISTORY",
@@ -281,7 +273,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R009",
-   "category": "その他",
    "title": "壬申の乱",
    "subtitle": "",
    "type": "HISTORY",
@@ -297,7 +288,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R010",
-   "category": "その他",
    "title": "白村江の戦い",
    "subtitle": "",
    "type": "HISTORY",
@@ -313,7 +303,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R011",
-   "category": "その他",
    "title": "班田収授法",
    "subtitle": "",
    "type": "HISTORY",
@@ -329,7 +318,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R012",
-   "category": "その他",
    "title": "口分田",
    "subtitle": "",
    "type": "HISTORY",
@@ -345,7 +333,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R013",
-   "category": "その他",
    "title": "租庸調",
    "subtitle": "",
    "type": "HISTORY",
@@ -361,7 +348,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R014",
-   "category": "その他",
    "title": "大宝律令",
    "subtitle": "",
    "type": "HISTORY",
@@ -377,7 +363,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R015",
-   "category": "その他",
    "title": "平城京",
    "subtitle": "",
    "type": "HISTORY",
@@ -393,7 +378,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R016",
-   "category": "その他",
    "title": "墾田永年私財法",
    "subtitle": "",
    "type": "HISTORY",
@@ -409,7 +393,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R017",
-   "category": "その他",
    "title": "荘園",
    "subtitle": "",
    "type": "HISTORY",
@@ -425,7 +408,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R018",
-   "category": "その他",
    "title": "正倉院",
    "subtitle": "",
    "type": "HISTORY",
@@ -441,7 +423,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R019",
-   "category": "その他",
    "title": "古事記",
    "subtitle": "",
    "type": "HISTORY",
@@ -457,7 +438,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R020",
-   "category": "その他",
    "title": "日本書紀",
    "subtitle": "",
    "type": "HISTORY",
@@ -473,7 +453,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R021",
-   "category": "その他",
    "title": "万葉集",
    "subtitle": "",
    "type": "HISTORY",
@@ -489,7 +468,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R022",
-   "category": "その他",
    "title": "風土記",
    "subtitle": "",
    "type": "HISTORY",
@@ -505,7 +483,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R023",
-   "category": "その他",
    "title": "東大寺の大仏",
    "subtitle": "",
    "type": "HISTORY",
@@ -521,7 +498,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R024",
-   "category": "人物",
    "title": "鑑真",
    "subtitle": "",
    "type": "HISTORY",
@@ -537,7 +513,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R025",
-   "category": "その他",
    "title": "平安京",
    "subtitle": "",
    "type": "HISTORY",
@@ -553,7 +528,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R026",
-   "category": "その他",
    "title": "征夷大将軍",
    "subtitle": "",
    "type": "HISTORY",
@@ -569,7 +543,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R027",
-   "category": "人物",
    "title": "最澄",
    "subtitle": "",
    "type": "HISTORY",
@@ -585,7 +558,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R028",
-   "category": "人物",
    "title": "空海",
    "subtitle": "",
    "type": "HISTORY",
@@ -601,7 +573,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R040",
-   "category": "人物",
    "title": "天武天皇",
    "subtitle": "",
    "type": "HISTORY",
@@ -617,7 +588,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R041",
-   "category": "その他",
    "title": "律令国家",
    "subtitle": "",
    "type": "HISTORY",
@@ -633,7 +603,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R042",
-   "category": "その他",
    "title": "国分寺・国分尼寺",
    "subtitle": "",
    "type": "HISTORY",
@@ -649,7 +618,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R043",
-   "category": "その他",
    "title": "唐招提寺",
    "subtitle": "",
    "type": "HISTORY",
@@ -665,7 +633,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R044",
-   "category": "人物",
    "title": "聖武天皇",
    "subtitle": "",
    "type": "HISTORY",
@@ -681,7 +648,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R045",
-   "category": "人物",
    "title": "桓武天皇",
    "subtitle": "",
    "type": "HISTORY",
@@ -697,7 +663,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R046",
-   "category": "人物",
    "title": "坂上田村麻呂",
    "subtitle": "",
    "type": "HISTORY",
@@ -713,7 +678,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R047",
-   "category": "その他",
    "title": "天台宗",
    "subtitle": "",
    "type": "HISTORY",
@@ -729,7 +693,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R048",
-   "category": "その他",
    "title": "真言宗",
    "subtitle": "",
    "type": "HISTORY",
@@ -745,7 +708,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R049",
-   "category": "その他",
    "title": "遣唐使の停止",
    "subtitle": "",
    "type": "HISTORY",
@@ -761,7 +723,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R050",
-   "category": "その他",
    "title": "国風文化",
    "subtitle": "",
    "type": "HISTORY",
@@ -777,7 +738,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R051",
-   "category": "その他",
    "title": "かな文字",
    "subtitle": "",
    "type": "HISTORY",
@@ -793,7 +753,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R052",
-   "category": "その他",
    "title": "古今和歌集",
    "subtitle": "",
    "type": "HISTORY",
@@ -809,7 +768,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R053",
-   "category": "人物",
    "title": "紀貫之",
    "subtitle": "",
    "type": "HISTORY",
@@ -825,7 +783,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R054",
-   "category": "その他",
    "title": "枕草子",
    "subtitle": "",
    "type": "HISTORY",
@@ -841,7 +798,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R055",
-   "category": "人物",
    "title": "清少納言",
    "subtitle": "",
    "type": "HISTORY",
@@ -857,7 +813,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R056",
-   "category": "その他",
    "title": "源氏物語",
    "subtitle": "",
    "type": "HISTORY",
@@ -873,7 +828,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R057",
-   "category": "人物",
    "title": "紫式部",
    "subtitle": "",
    "type": "HISTORY",
@@ -889,7 +843,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R058",
-   "category": "その他",
    "title": "摂関政治",
    "subtitle": "",
    "type": "HISTORY",
@@ -905,7 +858,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R059",
-   "category": "人物",
    "title": "藤原道長",
    "subtitle": "",
    "type": "HISTORY",
@@ -921,7 +873,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R060",
-   "category": "人物",
    "title": "藤原頼通",
    "subtitle": "",
    "type": "HISTORY",
@@ -937,7 +888,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R061",
-   "category": "その他",
    "title": "平等院鳳凰堂",
    "subtitle": "",
    "type": "HISTORY",
@@ -953,7 +903,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R062",
-   "category": "人物",
    "title": "平将門",
    "subtitle": "",
    "type": "HISTORY",
@@ -969,7 +918,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R063",
-   "category": "その他",
    "title": "平将門の乱",
    "subtitle": "",
    "type": "HISTORY",
@@ -985,7 +933,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R064",
-   "category": "その他",
    "title": "院政",
    "subtitle": "",
    "type": "HISTORY",
@@ -1001,7 +948,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R065",
-   "category": "人物",
    "title": "白河上皇",
    "subtitle": "",
    "type": "HISTORY",
@@ -1017,7 +963,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R066",
-   "category": "その他",
    "title": "中尊寺金色堂",
    "subtitle": "",
    "type": "HISTORY",
@@ -1033,7 +978,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R067",
-   "category": "その他",
    "title": "保元の乱",
    "subtitle": "",
    "type": "HISTORY",
@@ -1049,7 +993,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R068",
-   "category": "その他",
    "title": "平治の乱",
    "subtitle": "",
    "type": "HISTORY",
@@ -1065,7 +1008,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R069",
-   "category": "人物",
    "title": "平清盛",
    "subtitle": "",
    "type": "HISTORY",
@@ -1081,7 +1023,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R070",
-   "category": "その他",
    "title": "日宋貿易",
    "subtitle": "",
    "type": "HISTORY",
@@ -1097,7 +1038,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R071",
-   "category": "その他",
    "title": "壇ノ浦の戦い",
    "subtitle": "",
    "type": "HISTORY",
@@ -1113,7 +1053,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R072",
-   "category": "人物",
    "title": "源頼朝",
    "subtitle": "",
    "type": "HISTORY",
@@ -1129,7 +1068,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R073",
-   "category": "人物",
    "title": "北条政子",
    "subtitle": "",
    "type": "HISTORY",
@@ -1146,7 +1084,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R074",
-   "category": "その他",
    "title": "御家人",
    "subtitle": "",
    "type": "HISTORY",
@@ -1162,7 +1099,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R075",
-   "category": "その他",
    "title": "御恩と奉公",
    "subtitle": "",
    "type": "HISTORY",
@@ -1178,7 +1114,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R076",
-   "category": "その他",
    "title": "守護・地頭",
    "subtitle": "",
    "type": "HISTORY",
@@ -1194,7 +1129,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R077",
-   "category": "その他",
    "title": "執権政治",
    "subtitle": "",
    "type": "HISTORY",
@@ -1210,7 +1144,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R078",
-   "category": "人物",
    "title": "後鳥羽上皇",
    "subtitle": "",
    "type": "HISTORY",
@@ -1226,7 +1159,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R079",
-   "category": "その他",
    "title": "承久の乱",
    "subtitle": "",
    "type": "HISTORY",
@@ -1242,7 +1174,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R080",
-   "category": "その他",
    "title": "六波羅探題",
    "subtitle": "",
    "type": "HISTORY",
@@ -1258,7 +1189,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R081",
-   "category": "人物",
    "title": "北条泰時",
    "subtitle": "",
    "type": "HISTORY",
@@ -1274,7 +1204,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R082",
-   "category": "その他",
    "title": "御成敗式目",
    "subtitle": "",
    "type": "HISTORY",
@@ -1290,7 +1219,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R083",
-   "category": "人物",
    "title": "フビライ・ハン",
    "subtitle": "",
    "type": "HISTORY",
@@ -1306,7 +1234,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R084",
-   "category": "人物",
    "title": "北条時宗",
    "subtitle": "",
    "type": "HISTORY",
@@ -1322,7 +1249,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R085",
-   "category": "その他",
    "title": "元寇",
    "subtitle": "",
    "type": "HISTORY",
@@ -1338,7 +1264,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R086",
-   "category": "その他",
    "title": "徳政令",
    "subtitle": "",
    "type": "HISTORY",
@@ -1354,7 +1279,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R088",
-   "category": "人物",
    "title": "法然",
    "subtitle": "",
    "type": "HISTORY",
@@ -1370,7 +1294,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R089",
-   "category": "人物",
    "title": "親鸞",
    "subtitle": "",
    "type": "HISTORY",
@@ -1386,7 +1309,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R090",
-   "category": "人物",
    "title": "一遍",
    "subtitle": "",
    "type": "HISTORY",
@@ -1402,7 +1324,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R091",
-   "category": "人物",
    "title": "日蓮",
    "subtitle": "",
    "type": "HISTORY",
@@ -1418,7 +1339,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R092",
-   "category": "人物",
    "title": "栄西",
    "subtitle": "",
    "type": "HISTORY",
@@ -1434,7 +1354,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R093",
-   "category": "人物",
    "title": "道元",
    "subtitle": "",
    "type": "HISTORY",
@@ -1450,7 +1369,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R095",
-   "category": "その他",
    "title": "金剛力士像",
    "subtitle": "",
    "type": "HISTORY",
@@ -1466,7 +1384,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R097",
-   "category": "その他",
    "title": "平家物語",
    "subtitle": "",
    "type": "HISTORY",
@@ -1482,7 +1399,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R098",
-   "category": "その他",
    "title": "琵琶法師",
    "subtitle": "",
    "type": "HISTORY",
@@ -1498,7 +1414,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R099",
-   "category": "その他",
    "title": "新古今和歌集",
    "subtitle": "",
    "type": "HISTORY",
@@ -1514,7 +1429,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R100",
-   "category": "その他",
    "title": "方丈記",
    "subtitle": "",
    "type": "HISTORY",
@@ -1530,7 +1444,6 @@ window.KARUTA_DATA={
   },
   {
    "id": "R101",
-   "category": "その他",
    "title": "徒然草",
    "subtitle": "",
    "type": "HISTORY",
