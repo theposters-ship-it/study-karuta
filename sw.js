@@ -3,7 +3,7 @@
  * - ネットがあるときは、最新を取りにいく（遅いときは保存してあるものを使う）
  * - 内容を変えたら CACHE の番号を上げる */
 'use strict';
-const CACHE = 'karuta-app-v36';
+const CACHE = 'karuta-app-v37';
 const ZXING = 'https://unpkg.com/@zxing/library@0.20.0';
 const FILES = ['./', 'index.html', 'data.js', 'yomi.js', 'backend.js', 'manifest.webmanifest', 'icon.svg', 'multiscan.js', 'images/R001.jpg', 'images/R004.jpg', 'images/R005.jpg', 'images/R006.jpg', 'images/R018.jpg', 'images/R019.jpg', 'images/R023.jpg', 'images/R024.jpg', 'images/R027.jpg', 'images/R028.jpg', 'images/R040.jpg', 'images/R043.jpg', 'images/R044.jpg', 'images/R045.jpg', 'images/R046.jpg', 'images/R047.jpg', 'images/R048.jpg', 'images/R051.jpg', 'images/R053.jpg', 'images/R055.jpg', 'images/R057.jpg', 'images/R059.jpg', 'images/R060.jpg', 'images/R061.jpg', 'images/R062.jpg', 'images/R065.jpg', 'images/R066.jpg', 'images/R069.jpg', 'images/R071.jpg', 'images/R072.jpg', 'images/R073.jpg', 'images/R078.jpg', 'images/R081.jpg', 'images/R083.jpg', 'images/R084.jpg', 'images/R085.jpg', 'images/R088.jpg', 'images/R089.jpg', 'images/R091.jpg', 'images/R092.jpg', 'images/R093.jpg', 'images/R095.jpg', 'images/R098.jpg'];
 const WAIT_MS = 4000;
