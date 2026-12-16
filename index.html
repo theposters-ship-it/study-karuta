@@ -330,7 +330,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v42（室町〜安土桃山に画像22枚を追加）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v43（自作の図70枚を追加）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -748,6 +748,76 @@ let selectedMenuGameMode=null;
 /* CORE-START（画面に依存しない処理。test/test.js が取り出して検証する） */
 /* 追加画像の出典。教材データを変えず、既存の出典表示で共用する */
 const IMAGE_CREDITS = {
+  "R002": { "text": "自作の図" },
+  "R003": { "text": "自作の図" },
+  "R007": { "text": "自作の図" },
+  "R008": { "text": "自作の図" },
+  "R009": { "text": "自作の図" },
+  "R010": { "text": "自作の図" },
+  "R011": { "text": "自作の図" },
+  "R012": { "text": "自作の図" },
+  "R013": { "text": "自作の図" },
+  "R014": { "text": "自作の図" },
+  "R015": { "text": "自作の図" },
+  "R016": { "text": "自作の図" },
+  "R017": { "text": "自作の図" },
+  "R020": { "text": "自作の図" },
+  "R021": { "text": "自作の図" },
+  "R022": { "text": "自作の図" },
+  "R025": { "text": "自作の図" },
+  "R026": { "text": "自作の図" },
+  "R041": { "text": "自作の図" },
+  "R042": { "text": "自作の図" },
+  "R049": { "text": "自作の図" },
+  "R050": { "text": "自作の図" },
+  "R052": { "text": "自作の図" },
+  "R054": { "text": "自作の図" },
+  "R056": { "text": "自作の図" },
+  "R058": { "text": "自作の図" },
+  "R063": { "text": "自作の図" },
+  "R064": { "text": "自作の図" },
+  "R067": { "text": "自作の図" },
+  "R068": { "text": "自作の図" },
+  "R070": { "text": "自作の図" },
+  "R076": { "text": "自作の図" },
+  "R077": { "text": "自作の図" },
+  "R079": { "text": "自作の図" },
+  "R080": { "text": "自作の図" },
+  "R082": { "text": "自作の図" },
+  "R086": { "text": "自作の図" },
+  "R090": { "text": "自作の図" },
+  "R097": { "text": "自作の図" },
+  "R099": { "text": "自作の図" },
+  "R100": { "text": "自作の図" },
+  "R101": { "text": "自作の図" },
+  "R103": { "text": "自作の図" },
+  "R105": { "text": "自作の図" },
+  "R107": { "text": "自作の図" },
+  "R108": { "text": "自作の図" },
+  "R110": { "text": "自作の図" },
+  "R112": { "text": "自作の図" },
+  "R113": { "text": "自作の図" },
+  "R114": { "text": "自作の図" },
+  "R115": { "text": "自作の図" },
+  "R116": { "text": "自作の図" },
+  "R117": { "text": "自作の図" },
+  "R118": { "text": "自作の図" },
+  "R119": { "text": "自作の図" },
+  "R120": { "text": "自作の図" },
+  "R121": { "text": "自作の図" },
+  "R122": { "text": "自作の図" },
+  "R125": { "text": "自作の図" },
+  "R126": { "text": "自作の図" },
+  "R127": { "text": "自作の図" },
+  "R134": { "text": "自作の図" },
+  "R138": { "text": "自作の図" },
+  "R139": { "text": "自作の図" },
+  "R140": { "text": "自作の図" },
+  "R144": { "text": "自作の図" },
+  "R145": { "text": "自作の図" },
+  "R146": { "text": "自作の図" },
+  "R147": { "text": "自作の図" },
+  "R151": { "text": "自作の図" },
   "R102": [
     {
       "text": "Emperor Go-Daigo.jpg（Public domain）",
@@ -1085,6 +1155,10 @@ function setImageCredit(el, credit){
   const entries=Array.isArray(credit) ? credit : [credit];
   entries.forEach((entry, i)=>{
     if(i) el.appendChild(document.createTextNode(' ／ '));
+    if(!entry.url){
+      el.appendChild(document.createTextNode(entry.text));
+      return;
+    }
     const link=document.createElement('a');
     link.textContent=entry.text;
     link.href=entry.url;
