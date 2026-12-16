@@ -57,4 +57,29 @@ R093.jpg  道元 / File:Soto-Zen-Master-Dogen-Zenji-Portrait.png / Public domain
 R095.jpg  金剛力士像 / File:Todaiji Nandaimon Agyō.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Todaiji_Nandaimon_Agy%C5%8D.jpg （縮小）
 R098.jpg  琵琶法師 / File:Biwa-Hoshi-71-Shokunin-Uta-Awase-Picture-Scroll.png / Public domain / https://commons.wikimedia.org/wiki/File:Biwa-Hoshi-71-Shokunin-Uta-Awase-Picture-Scroll.png （右側の人を切り抜き、名前の文字を紙の色で消した）
 
-※ 横幅500px前後に縮小して保存しています。
+R102.jpg  後醍醐天皇 / File:Emperor Go-Daigo.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Go-Daigo.jpg （文字ラベルを塗りつぶし、縮小）
+R104.jpg  足利尊氏 / File:Ashikaga Takauji Jōdo-ji.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ashikaga_Takauji_J%C5%8Ddo-ji.jpg （縮小）
+R106.jpg  足利義満 / File:Yoshimitsu Ashikaga cropped.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Yoshimitsu_Ashikaga_cropped.jpg （縮小）
+R109.jpg  足利義政 / File:Ashikaga Yoshimasa.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ashikaga_Yoshimasa.jpg （縮小）
+R111.jpg  勘合貿易 / File:MuromachiShip1538.jpg / Public domain / https://commons.wikimedia.org/wiki/File:MuromachiShip1538.jpg （船の絵と勘合の説明図2点を合成、縮小）
+R111.jpg  勘合貿易（勘合の説明図） / File:Kangou honjiitigou left.svg / CC0 / 作者: すじにくシチュー / https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_left.svg （船の絵と勘合の説明図2点を合成、縮小）
+R111.jpg  勘合貿易（勘合の説明図） / File:Kangou honjiitigou right.svg / CC0 / 作者: すじにくシチュー / https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_right.svg （船の絵と勘合の説明図2点を合成、縮小）
+R123.jpg  金閣 / File:Kinkaku in Kyoto.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Kinkaku_in_Kyoto.jpg （縮小）
+R124.jpg  銀閣 / File:Ginkakuji.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ginkakuji.jpg （縮小）
+R128.jpg  雪舟 / File:Portrait of Sesshu.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Portrait_of_Sesshu.jpg （縮小）
+R129.jpg  鉄砲伝来 / File:Hokusai 1817 First Guns in Japan.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Hokusai_1817_First_Guns_in_Japan.jpg （縮小）
+R130.jpg  フランシスコ・ザビエル / File:Franciscus de Xabier (cropped).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Franciscus_de_Xabier_%28cropped%29.jpg （縮小）
+R131.jpg  織田信長 / File:Odanobunaga.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Odanobunaga.jpg （縮小）
+R132.jpg  桶狭間の戦い / File:Bishū Okehazama-gassen.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Bish%C5%AB_Okehazama-gassen.jpg （題名の文字を除くため右端を切り抜き、縮小）
+R133.jpg  長篠の戦い / File:Battle of Nagashino.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Battle_of_Nagashino.jpg （縮小）
+R135.jpg  本能寺の変 / File:Honnoj.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Honnoj.jpg （題名の文字を除くため右端を切り抜き、縮小）
+R136.jpg  豊臣秀吉 / File:Toyotomi hideyoshi.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Toyotomi_hideyoshi.jpg （縮小）
+R137.jpg  大阪城 / File:Osaka Castle and Gokurakubashi Bridge.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Osaka_Castle_and_Gokurakubashi_Bridge.jpg （縮小）
+R141.jpg  関ヶ原の戦い / File:Sekigaharascreen.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sekigaharascreen.jpg （縮小）
+R142.jpg  南蛮貿易 / File:Namban Screen - Google Art Project.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Namban_Screen_-_Google_Art_Project.jpg （縮小）
+R143.jpg  天正遣欧使節 / File:First Japanese Embassy to Europe 1586.png / Public domain / https://commons.wikimedia.org/wiki/File:First_Japanese_Embassy_to_Europe_1586.png （題名の文字を除くため右端を切り抜き、縮小）
+R148.jpg  唐獅子図屏風 / File:Kano Eitoku 002.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Kano_Eitoku_002.jpg （縮小）
+R149.jpg  千利休 / File:Sen no Rikyu JPN (cropped).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sen_no_Rikyu_JPN_%28cropped%29.jpg （縮小）
+R150.jpg  出雲の阿国 / File:Okuni kabuki byobu-zu cropped.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Okuni_kabuki_byobu-zu_cropped.jpg （縮小）
+
+※ 既存画像は横幅500px前後、今回追加22枚は長辺800px以下に縮小して保存しています。

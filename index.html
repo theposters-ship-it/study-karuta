@@ -330,7 +330,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v41（安土桃山時代23枚を追加）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v42（室町〜安土桃山に画像22枚を追加）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -746,6 +746,150 @@ let selectedMenuId=null;
 let selectedMenuGameMode=null;
 
 /* CORE-START（画面に依存しない処理。test/test.js が取り出して検証する） */
+/* 追加画像の出典。教材データを変えず、既存の出典表示で共用する */
+const IMAGE_CREDITS = {
+  "R102": [
+    {
+      "text": "Emperor Go-Daigo.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Emperor_Go-Daigo.jpg"
+    }
+  ],
+  "R104": [
+    {
+      "text": "Ashikaga Takauji Jōdo-ji.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Ashikaga_Takauji_J%C5%8Ddo-ji.jpg"
+    }
+  ],
+  "R106": [
+    {
+      "text": "Yoshimitsu Ashikaga cropped.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Yoshimitsu_Ashikaga_cropped.jpg"
+    }
+  ],
+  "R109": [
+    {
+      "text": "Ashikaga Yoshimasa.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Ashikaga_Yoshimasa.jpg"
+    }
+  ],
+  "R111": [
+    {
+      "text": "MuromachiShip1538.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:MuromachiShip1538.jpg"
+    },
+    {
+      "text": "Kangou honjiitigou left.svg（CC0／すじにくシチュー）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_left.svg"
+    },
+    {
+      "text": "Kangou honjiitigou right.svg（CC0／すじにくシチュー）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_right.svg"
+    }
+  ],
+  "R123": [
+    {
+      "text": "Kinkaku in Kyoto.jpg（CC0）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kinkaku_in_Kyoto.jpg"
+    }
+  ],
+  "R124": [
+    {
+      "text": "Ginkakuji.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Ginkakuji.jpg"
+    }
+  ],
+  "R128": [
+    {
+      "text": "Portrait of Sesshu.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Sesshu.jpg"
+    }
+  ],
+  "R129": [
+    {
+      "text": "Hokusai 1817 First Guns in Japan.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Hokusai_1817_First_Guns_in_Japan.jpg"
+    }
+  ],
+  "R130": [
+    {
+      "text": "Franciscus de Xabier (cropped).jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Franciscus_de_Xabier_%28cropped%29.jpg"
+    }
+  ],
+  "R131": [
+    {
+      "text": "Odanobunaga.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Odanobunaga.jpg"
+    }
+  ],
+  "R132": [
+    {
+      "text": "Bishū Okehazama-gassen.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Bish%C5%AB_Okehazama-gassen.jpg"
+    }
+  ],
+  "R133": [
+    {
+      "text": "Battle of Nagashino.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Battle_of_Nagashino.jpg"
+    }
+  ],
+  "R135": [
+    {
+      "text": "Honnoj.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Honnoj.jpg"
+    }
+  ],
+  "R136": [
+    {
+      "text": "Toyotomi hideyoshi.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Toyotomi_hideyoshi.jpg"
+    }
+  ],
+  "R137": [
+    {
+      "text": "Osaka Castle and Gokurakubashi Bridge.jpg（CC0）",
+      "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_and_Gokurakubashi_Bridge.jpg"
+    }
+  ],
+  "R141": [
+    {
+      "text": "Sekigaharascreen.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sekigaharascreen.jpg"
+    }
+  ],
+  "R142": [
+    {
+      "text": "Namban Screen - Google Art Project.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Namban_Screen_-_Google_Art_Project.jpg"
+    }
+  ],
+  "R143": [
+    {
+      "text": "First Japanese Embassy to Europe 1586.png（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:First_Japanese_Embassy_to_Europe_1586.png"
+    }
+  ],
+  "R148": [
+    {
+      "text": "Kano Eitoku 002.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kano_Eitoku_002.jpg"
+    }
+  ],
+  "R149": [
+    {
+      "text": "Sen no Rikyu JPN (cropped).jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sen_no_Rikyu_JPN_%28cropped%29.jpg"
+    }
+  ],
+  "R150": [
+    {
+      "text": "Okuni kabuki byobu-zu cropped.jpg（Public domain）",
+      "url": "https://commons.wikimedia.org/wiki/File:Okuni_kabuki_byobu-zu_cropped.jpg"
+    }
+  ]
+};
+function imageCredit(it){ return it.credit || IMAGE_CREDITS[it.id] || null; }
 function subjectOf(it){
   const known = v => {
     const s = String(v || '').trim().toLowerCase();
@@ -832,7 +976,7 @@ function hintRows(subject, ids, items){
         posCode: code,
         level: s(it.level),
         image: subject === 'history' ? s(it.img) : '',
-        credit: it.credit || null
+        credit: imageCredit(it)
       };
     });
 }
@@ -938,11 +1082,15 @@ function setImageCredit(el, credit){
   el.textContent='';
   el.hidden=!credit;
   if(!credit) return;
-  const link=document.createElement('a');
-  link.textContent=credit.text;
-  link.href=credit.url;
-  link.target='_blank'; link.rel='noopener noreferrer';
-  el.appendChild(link);
+  const entries=Array.isArray(credit) ? credit : [credit];
+  entries.forEach((entry, i)=>{
+    if(i) el.appendChild(document.createTextNode(' ／ '));
+    const link=document.createElement('a');
+    link.textContent=entry.text;
+    link.href=entry.url;
+    link.target='_blank'; link.rel='noopener noreferrer';
+    el.appendChild(link);
+  });
 }
 /* ====== ヒントシート ====== */
 function renderHint(){
@@ -2211,7 +2359,7 @@ function showQ(it){
   loadImageDelayed($('#img'), it.img, (reveal)=>{
     if(my!==qToken) return;
     $('#prompt').textContent = it.title || '—';
-    if(typeof reveal==='function'){ reveal(); setImageCredit($('#imgCredit'), it.credit); }
+    if(typeof reveal==='function'){ reveal(); setImageCredit($('#imgCredit'), imageCredit(it)); }
     scheduleAuto();
     $('#left').textContent=deckArr.length;
     pushRecent(it.id);
