@@ -1,161 +1,141 @@
-画像の出典（ウィキメディア・コモンズ。パブリックドメインまたは CC0 のものだけを使用）
-取得: 2026-12-12 / 各画像の名前と条件は、ウィキメディア・コモンズの記載にもとづく
+画像の出典
+歴史カード137枚（v46）：自作の図（利用者作成）
+1200x1500、白背景、JPEG品質85
 
-R001.jpg  ←  File:Prince Shotoku.jpg  [Public domain]  作者不明（肖像画）
-      https://commons.wikimedia.org/wiki/File:Prince_Shotoku.jpg
-R004.jpg  ←  File:Sui Yangdi Tang.jpg  [Public domain]  隋の煬帝（閻立本「帝王図巻」の一部・ボストン美術館）
-      https://commons.wikimedia.org/wiki/File:Sui_Yangdi_Tang.jpg
-R005.jpg  ←  File:Shakyamuni Triad Horyuji.JPG  [Public domain]  法隆寺金堂 釈迦三尊像
-      https://commons.wikimedia.org/wiki/File:Shakyamuni_Triad_Horyuji.JPG
-R006.jpg  ←  File:Horyu-ji, kondou and tou.jpg  [CC0]  Saigen Jiro
-      https://commons.wikimedia.org/wiki/File:Horyu-ji,_kondou_and_tou.jpg
-R018.jpg  ←  File:正倉院-2.jpg  [CC0]  Drivephotographer
-      https://commons.wikimedia.org/wiki/File:%E6%AD%A3%E5%80%89%E9%99%A2-2.jpg
-R019.jpg  ←  File:Kojiki Shinpukuji.jpg  [Public domain]  Ken'yu（賢瑜）
-      https://commons.wikimedia.org/wiki/File:Kojiki_Shinpukuji.jpg
-R023.jpg  ←  File:20190121 Tōdai-ji Great Buddha-2.jpg  [CC0]  Balon Greyjoy
-      https://commons.wikimedia.org/wiki/File:20190121_T%C5%8Ddai-ji_Great_Buddha-2.jpg
-R024.jpg  ←  File:Toshodaiji Ganjin.jpg  [Public domain]  今泉篤男 ほか
-      https://commons.wikimedia.org/wiki/File:Toshodaiji_Ganjin.jpg
-R027.jpg  ←  File:最澄像 一乗寺蔵 平安時代.jpg  [Public domain]  作者不明（肖像画）
-      https://commons.wikimedia.org/wiki/File:%E6%9C%80%E6%BE%84%E5%83%8F_%E4%B8%80%E4%B9%97%E5%AF%BA%E8%94%B5_%E5%B9%B3%E5%AE%89%E6%99%82%E4%BB%A3.jpg
-R028.jpg  ←  File:Portrait of Kobo Daishi (Kukai), 14th century Art Institute of Chicago.jpg  [Public domain]  作者不明（肖像画）
-      https://commons.wikimedia.org/wiki/File:Portrait_of_Kobo_Daishi_(Kukai),_14th_century_Art_Institute_of_Chicago.jpg
-R040.jpg  ←  File:Emperor Tenmu.jpg  [Public domain]  天武天皇像（矢田山金剛寺蔵「天武帝御影」・『集古十種』1880年）
-      https://commons.wikimedia.org/wiki/File:Emperor_Tenmu.jpg
-
-R045.jpg  桓武天皇 / File:Emperor Kammu large.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Kammu_large.jpg （縮小）
-R046.jpg  坂上田村麻呂 / File:Sakanoue Tamuramaro.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sakanoue_Tamuramaro.jpg （縮小）
-R047.jpg  天台宗 / File:延暦寺 04.jpg / CC0 / https://commons.wikimedia.org/wiki/File:%E5%BB%B6%E6%9A%A6%E5%AF%BA_04.jpg （縮小）
-R048.jpg  真言宗 / File:Kongobuji.JPG / Public domain / https://commons.wikimedia.org/wiki/File:Kongobuji.JPG （縮小）
-R051.jpg  かな文字 / File:継色紙（なつのよは）.png / Public domain / https://commons.wikimedia.org/wiki/File:%E7%B6%99%E8%89%B2%E7%B4%99%EF%BC%88%E3%81%AA%E3%81%A4%E3%81%AE%E3%82%88%E3%81%AF%EF%BC%89.png （右側を切り抜いて拡大）
-R053.jpg  紀貫之 / File:Ki no Tsurayuki-Iwasa Matabei.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ki_no_Tsurayuki-Iwasa_Matabei.jpg （縮小）
-R055.jpg  清少納言 / File:Lady Sei Shonagon LACMA M.71.100.59a-c (2 of 3).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Lady_Sei_Shonagon_LACMA_M.71.100.59a-c_(2_of_3).jpg （縮小）
-R057.jpg  紫式部 / File:Tosa Mitsuoki—Portrait of Murasaki Shikibu.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Tosa_Mitsuoki%E2%80%94Portrait_of_Murasaki_Shikibu.jpg （縮小）
-R059.jpg  藤原道長 / File:Fujiwara Michinaga.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Fujiwara_Michinaga.jpg （縮小）
-R060.jpg  藤原頼通 / File:Fujiwara Yorimichi.JPG / Public domain / https://commons.wikimedia.org/wiki/File:Fujiwara_Yorimichi.JPG （縮小）
-R066.jpg  中尊寺金色堂 / File:Konjikido (Chusonji) 01.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Konjikido_(Chusonji)_01.jpg （縮小）
-R062.jpg  平将門 / File:Hei shinno masakado LCCN2008660911.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Hei_shinno_masakado_LCCN2008660911.jpg （縮小）
-R065.jpg  白河上皇 / File:Emperor Shirakawa.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Shirakawa.jpg （縮小）
-R069.jpg  平清盛 / File:Taira no Kiyomori,TenshiSekkanMiei.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Taira_no_Kiyomori%2CTenshiSekkanMiei.jpg （縮小）
-R071.jpg  壇ノ浦の戦い / File:Battle-of-Akama-Strait-at-Dan-no-Ura-in-Choshu-1185.png / Public domain / https://commons.wikimedia.org/wiki/File:Battle-of-Akama-Strait-at-Dan-no-Ura-in-Choshu-1185.png （縮小）
-R061.jpg  平等院鳳凰堂 / File:Phoenix Hall in Byodo-in Temple, Ujirenge Uji city 2026.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Phoenix_Hall_in_Byodo-in_Temple%2C_Ujirenge_Uji_city_2026.jpg （縮小）
-R043.jpg  唐招提寺 / File:Toshodai-ji, kondou.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Toshodai-ji%2C_kondou.jpg （縮小）
-R044.jpg  聖武天皇 / File:Emperor Shomu.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Shomu.jpg （縮小）
-R072.jpg  源頼朝 / File:Minamoto no Yoritomo.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Minamoto_no_Yoritomo.jpg （縮小）
-R073.jpg  北条政子 / File:北条政子.jpg / CC BY-SA 4.0 / 作者: ブルーバック / https://creativecommons.org/licenses/by-sa/4.0/ / https://commons.wikimedia.org/wiki/File:%E5%8C%97%E6%9D%A1%E6%94%BF%E5%AD%90.jpg （縮小）
-R078.jpg  後鳥羽上皇 / File:Emperor Go-Toba.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Go-Toba.jpg （縮小）
-R081.jpg  北条泰時 / File:Hōjō Yasutoki.jpg / Public domain / https://commons.wikimedia.org/wiki/File:H%C5%8Dj%C5%8D_Yasutoki.jpg （縮小）
-R083.jpg  フビライ・ハン / File:YuanEmperorAlbumKhubilaiPortrait.jpg / Public domain / https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumKhubilaiPortrait.jpg （縮小）
-R084.jpg  北条時宗 / File:Hōjō Tokimune.jpg / Public domain / https://commons.wikimedia.org/wiki/File:H%C5%8Dj%C5%8D_Tokimune.jpg （顔の部分を切り抜き、色を強くした）
-R085.jpg  元寇 / File:Mooko-Suenaga.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Mooko-Suenaga.jpg （縮小）
-R088.jpg  法然 / File:Takanobu-no-miei.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Takanobu-no-miei.jpg （縮小）
-R089.jpg  親鸞 / File:Statue of Shinran, at Honganji Nagoya Betsuin 2.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Statue_of_Shinran,_at_Honganji_Nagoya_Betsuin_2.jpg （縮小）
-R091.jpg  日蓮 / File:Nichiren Daishonin Hakii Portrait.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Nichiren_Daishonin_Hakii_Portrait.jpg （縮小）
-R092.jpg  栄西 / File:Myoan-Eisai-Kennin-ji-Portrait.png / Public domain / https://commons.wikimedia.org/wiki/File:Myoan-Eisai-Kennin-ji-Portrait.png （縮小）
-R093.jpg  道元 / File:Soto-Zen-Master-Dogen-Zenji-Portrait.png / Public domain / https://commons.wikimedia.org/wiki/File:Soto-Zen-Master-Dogen-Zenji-Portrait.png （縮小）
-R095.jpg  金剛力士像 / File:Todaiji Nandaimon Agyō.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Todaiji_Nandaimon_Agy%C5%8D.jpg （縮小）
-R098.jpg  琵琶法師 / File:Biwa-Hoshi-71-Shokunin-Uta-Awase-Picture-Scroll.png / Public domain / https://commons.wikimedia.org/wiki/File:Biwa-Hoshi-71-Shokunin-Uta-Awase-Picture-Scroll.png （右側の人を切り抜き、名前の文字を紙の色で消した）
-
-R102.jpg  後醍醐天皇 / File:Emperor Go-Daigo.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Emperor_Go-Daigo.jpg （文字ラベルを塗りつぶし、縮小）
-R104.jpg  足利尊氏 / File:Ashikaga Takauji Jōdo-ji.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ashikaga_Takauji_J%C5%8Ddo-ji.jpg （縮小）
-R106.jpg  足利義満 / File:Yoshimitsu Ashikaga cropped.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Yoshimitsu_Ashikaga_cropped.jpg （縮小）
-R109.jpg  足利義政 / File:Ashikaga Yoshimasa.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ashikaga_Yoshimasa.jpg （縮小）
-R111.jpg  勘合貿易 / File:MuromachiShip1538.jpg / Public domain / https://commons.wikimedia.org/wiki/File:MuromachiShip1538.jpg （船の絵と勘合の説明図2点を合成、縮小）
-R111.jpg  勘合貿易（勘合の説明図） / File:Kangou honjiitigou left.svg / CC0 / 作者: すじにくシチュー / https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_left.svg （船の絵と勘合の説明図2点を合成、縮小）
-R111.jpg  勘合貿易（勘合の説明図） / File:Kangou honjiitigou right.svg / CC0 / 作者: すじにくシチュー / https://commons.wikimedia.org/wiki/File:Kangou_honjiitigou_right.svg （船の絵と勘合の説明図2点を合成、縮小）
-R123.jpg  金閣 / File:Kinkaku in Kyoto.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Kinkaku_in_Kyoto.jpg （縮小）
-R124.jpg  銀閣 / File:Ginkakuji.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Ginkakuji.jpg （縮小）
-R128.jpg  雪舟 / File:Portrait of Sesshu.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Portrait_of_Sesshu.jpg （縮小）
-R129.jpg  鉄砲伝来 / File:Hokusai 1817 First Guns in Japan.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Hokusai_1817_First_Guns_in_Japan.jpg （縮小）
-R130.jpg  フランシスコ・ザビエル / File:Franciscus de Xabier (cropped).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Franciscus_de_Xabier_%28cropped%29.jpg （縮小）
-R131.jpg  織田信長 / File:Odanobunaga.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Odanobunaga.jpg （縮小）
-R132.jpg  桶狭間の戦い / File:Bishū Okehazama-gassen.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Bish%C5%AB_Okehazama-gassen.jpg （題名の文字を除くため右端を切り抜き、縮小）
-R133.jpg  長篠の戦い / File:Battle of Nagashino.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Battle_of_Nagashino.jpg （縮小）
-R135.jpg  本能寺の変 / File:Honnoj.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Honnoj.jpg （題名の文字を除くため右端を切り抜き、縮小）
-R136.jpg  豊臣秀吉 / File:Toyotomi hideyoshi.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Toyotomi_hideyoshi.jpg （縮小）
-R137.jpg  大阪城 / File:Osaka Castle and Gokurakubashi Bridge.jpg / CC0 / https://commons.wikimedia.org/wiki/File:Osaka_Castle_and_Gokurakubashi_Bridge.jpg （縮小）
-R141.jpg  関ヶ原の戦い / File:Sekigaharascreen.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sekigaharascreen.jpg （縮小）
-R142.jpg  南蛮貿易 / File:Namban Screen - Google Art Project.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Namban_Screen_-_Google_Art_Project.jpg （縮小）
-R143.jpg  天正遣欧使節 / File:First Japanese Embassy to Europe 1586.png / Public domain / https://commons.wikimedia.org/wiki/File:First_Japanese_Embassy_to_Europe_1586.png （題名の文字を除くため右端を切り抜き、縮小）
-R148.jpg  唐獅子図屏風 / File:Kano Eitoku 002.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Kano_Eitoku_002.jpg （縮小）
-R149.jpg  千利休 / File:Sen no Rikyu JPN (cropped).jpg / Public domain / https://commons.wikimedia.org/wiki/File:Sen_no_Rikyu_JPN_%28cropped%29.jpg （縮小）
-R150.jpg  出雲の阿国 / File:Okuni kabuki byobu-zu cropped.jpg / Public domain / https://commons.wikimedia.org/wiki/File:Okuni_kabuki_byobu-zu_cropped.jpg （縮小）
-
-※ 既存画像は横幅500px前後、今回追加22枚は長辺800px以下に縮小して保存しています。
-
-自作の図（v43追加）
-R002.jpg  自作の図
-R003.jpg  自作の図
-R007.jpg  自作の図
-R008.jpg  自作の図
-R009.jpg  自作の図
-R010.jpg  自作の図
-R011.jpg  自作の図
-R012.jpg  自作の図
-R013.jpg  自作の図
-R014.jpg  自作の図
-R015.jpg  自作の図
-R016.jpg  自作の図
-R017.jpg  自作の図
-R020.jpg  自作の図
-R021.jpg  自作の図
-R022.jpg  自作の図
-R025.jpg  自作の図
-R026.jpg  自作の図
-R041.jpg  自作の図
-R042.jpg  自作の図
-R049.jpg  自作の図
-R050.jpg  自作の図
-R052.jpg  自作の図
-R054.jpg  自作の図
-R056.jpg  自作の図
-R058.jpg  自作の図
-R063.jpg  自作の図
-R064.jpg  自作の図
-R067.jpg  自作の図
-R068.jpg  自作の図
-R070.jpg  自作の図
-R076.jpg  自作の図
-R077.jpg  自作の図
-R079.jpg  自作の図
-R080.jpg  自作の図
-R082.jpg  自作の図
-R086.jpg  自作の図
-R090.jpg  自作の図
-R097.jpg  自作の図
-R099.jpg  自作の図
-R100.jpg  自作の図
-R101.jpg  自作の図
-R103.jpg  自作の図
-R105.jpg  自作の図
-R107.jpg  自作の図
-R108.jpg  自作の図
-R110.jpg  自作の図
-R112.jpg  自作の図
-R113.jpg  自作の図
-R114.jpg  自作の図
-R115.jpg  自作の図
-R116.jpg  自作の図
-R117.jpg  自作の図
-R118.jpg  自作の図
-R119.jpg  自作の図
-R120.jpg  自作の図
-R121.jpg  自作の図
-R122.jpg  自作の図
-R125.jpg  自作の図
-R126.jpg  自作の図
-R127.jpg  自作の図
-R134.jpg  自作の図
-R138.jpg  自作の図
-R139.jpg  自作の図
-R140.jpg  自作の図
-R144.jpg  自作の図
-R145.jpg  自作の図
-R146.jpg  自作の図
-R147.jpg  自作の図
-R151.jpg  自作の図
-
-自作の図（v44追加）
-R074.jpg  自作の図
-R075.jpg  自作の図
+R001.jpg  自作の図（利用者作成）
+R002.jpg  自作の図（利用者作成）
+R003.jpg  自作の図（利用者作成）
+R004.jpg  自作の図（利用者作成）
+R005.jpg  自作の図（利用者作成）
+R006.jpg  自作の図（利用者作成）
+R007.jpg  自作の図（利用者作成）
+R008.jpg  自作の図（利用者作成）
+R009.jpg  自作の図（利用者作成）
+R010.jpg  自作の図（利用者作成）
+R011.jpg  自作の図（利用者作成）
+R012.jpg  自作の図（利用者作成）
+R013.jpg  自作の図（利用者作成）
+R014.jpg  自作の図（利用者作成）
+R015.jpg  自作の図（利用者作成）
+R016.jpg  自作の図（利用者作成）
+R017.jpg  自作の図（利用者作成）
+R018.jpg  自作の図（利用者作成）
+R019.jpg  自作の図（利用者作成）
+R020.jpg  自作の図（利用者作成）
+R021.jpg  自作の図（利用者作成）
+R022.jpg  自作の図（利用者作成）
+R023.jpg  自作の図（利用者作成）
+R024.jpg  自作の図（利用者作成）
+R025.jpg  自作の図（利用者作成）
+R026.jpg  自作の図（利用者作成）
+R027.jpg  自作の図（利用者作成）
+R028.jpg  自作の図（利用者作成）
+R040.jpg  自作の図（利用者作成）
+R041.jpg  自作の図（利用者作成）
+R042.jpg  自作の図（利用者作成）
+R043.jpg  自作の図（利用者作成）
+R044.jpg  自作の図（利用者作成）
+R045.jpg  自作の図（利用者作成）
+R046.jpg  自作の図（利用者作成）
+R047.jpg  自作の図（利用者作成）
+R048.jpg  自作の図（利用者作成）
+R049.jpg  自作の図（利用者作成）
+R050.jpg  自作の図（利用者作成）
+R051.jpg  自作の図（利用者作成）
+R052.jpg  自作の図（利用者作成）
+R053.jpg  自作の図（利用者作成）
+R054.jpg  自作の図（利用者作成）
+R055.jpg  自作の図（利用者作成）
+R056.jpg  自作の図（利用者作成）
+R057.jpg  自作の図（利用者作成）
+R058.jpg  自作の図（利用者作成）
+R059.jpg  自作の図（利用者作成）
+R060.jpg  自作の図（利用者作成）
+R061.jpg  自作の図（利用者作成）
+R062.jpg  自作の図（利用者作成）
+R063.jpg  自作の図（利用者作成）
+R064.jpg  自作の図（利用者作成）
+R065.jpg  自作の図（利用者作成）
+R066.jpg  自作の図（利用者作成）
+R067.jpg  自作の図（利用者作成）
+R068.jpg  自作の図（利用者作成）
+R069.jpg  自作の図（利用者作成）
+R070.jpg  自作の図（利用者作成）
+R071.jpg  自作の図（利用者作成）
+R072.jpg  自作の図（利用者作成）
+R073.jpg  自作の図（利用者作成）
+R074.jpg  自作の図（利用者作成）
+R075.jpg  自作の図（利用者作成）
+R076.jpg  自作の図（利用者作成）
+R077.jpg  自作の図（利用者作成）
+R078.jpg  自作の図（利用者作成）
+R079.jpg  自作の図（利用者作成）
+R080.jpg  自作の図（利用者作成）
+R081.jpg  自作の図（利用者作成）
+R082.jpg  自作の図（利用者作成）
+R083.jpg  自作の図（利用者作成）
+R084.jpg  自作の図（利用者作成）
+R085.jpg  自作の図（利用者作成）
+R086.jpg  自作の図（利用者作成）
+R088.jpg  自作の図（利用者作成）
+R089.jpg  自作の図（利用者作成）
+R090.jpg  自作の図（利用者作成）
+R091.jpg  自作の図（利用者作成）
+R092.jpg  自作の図（利用者作成）
+R093.jpg  自作の図（利用者作成）
+R095.jpg  自作の図（利用者作成）
+R097.jpg  自作の図（利用者作成）
+R098.jpg  自作の図（利用者作成）
+R099.jpg  自作の図（利用者作成）
+R100.jpg  自作の図（利用者作成）
+R101.jpg  自作の図（利用者作成）
+R102.jpg  自作の図（利用者作成）
+R103.jpg  自作の図（利用者作成）
+R104.jpg  自作の図（利用者作成）
+R105.jpg  自作の図（利用者作成）
+R106.jpg  自作の図（利用者作成）
+R107.jpg  自作の図（利用者作成）
+R108.jpg  自作の図（利用者作成）
+R109.jpg  自作の図（利用者作成）
+R110.jpg  自作の図（利用者作成）
+R111.jpg  自作の図（利用者作成）
+R112.jpg  自作の図（利用者作成）
+R113.jpg  自作の図（利用者作成）
+R114.jpg  自作の図（利用者作成）
+R115.jpg  自作の図（利用者作成）
+R116.jpg  自作の図（利用者作成）
+R117.jpg  自作の図（利用者作成）
+R118.jpg  自作の図（利用者作成）
+R119.jpg  自作の図（利用者作成）
+R120.jpg  自作の図（利用者作成）
+R121.jpg  自作の図（利用者作成）
+R122.jpg  自作の図（利用者作成）
+R123.jpg  自作の図（利用者作成）
+R124.jpg  自作の図（利用者作成）
+R125.jpg  自作の図（利用者作成）
+R126.jpg  自作の図（利用者作成）
+R127.jpg  自作の図（利用者作成）
+R128.jpg  自作の図（利用者作成）
+R129.jpg  自作の図（利用者作成）
+R130.jpg  自作の図（利用者作成）
+R131.jpg  自作の図（利用者作成）
+R132.jpg  自作の図（利用者作成）
+R133.jpg  自作の図（利用者作成）
+R134.jpg  自作の図（利用者作成）
+R135.jpg  自作の図（利用者作成）
+R136.jpg  自作の図（利用者作成）
+R137.jpg  自作の図（利用者作成）
+R138.jpg  自作の図（利用者作成）
+R139.jpg  自作の図（利用者作成）
+R140.jpg  自作の図（利用者作成）
+R141.jpg  自作の図（利用者作成）
+R142.jpg  自作の図（利用者作成）
+R143.jpg  自作の図（利用者作成）
+R144.jpg  自作の図（利用者作成）
+R145.jpg  自作の図（利用者作成）
+R146.jpg  自作の図（利用者作成）
+R147.jpg  自作の図（利用者作成）
+R148.jpg  自作の図（利用者作成）
+R149.jpg  自作の図（利用者作成）
+R150.jpg  自作の図（利用者作成）
+R151.jpg  自作の図（利用者作成）

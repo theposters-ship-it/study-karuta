@@ -213,6 +213,7 @@
   .hc-term{ font-size:20px; font-weight:800; line-height:1.25; overflow-wrap:anywhere; }
   .hc-term.verb{ color:#dc2626; } .hc-term.adj{ color:#2563eb; } .hc-term.prep{ color:#16a34a; }
   .hc-img{ display:block; width:100%; max-height:170px; object-fit:contain; background:#f1f5f9; border-radius:8px; margin:6px 0 2px; }
+  .hc-img[src^="images/R"]{ height:auto; max-height:none; aspect-ratio:4 / 5; object-fit:contain; border-radius:0; }
   .hc-id{ font-size:11px; color:#64748b; white-space:nowrap; }
   .hc-read{ font-size:12px; color:#64748b; margin-top:1px; }
   .hc-q{ margin-top:6px; padding:5px 7px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.5; }
@@ -247,6 +248,7 @@
   .study-a{ margin-top:12px; font-size:clamp(26px,6vw,48px); font-weight:900; color:var(--theme); overflow-wrap:anywhere; }
   .study-sub{ margin-top:4px; font-size:15px; color:#475569; }
   .study-stage img{ display:block; max-width:100%; max-height:220px; margin:14px auto 0; border-radius:12px; }
+  #img[src^="images/R"], .study-stage img[src^="images/R"]{ width:auto; height:auto; max-width:100%; max-height:60vh; aspect-ratio:4 / 5; object-fit:contain; border-radius:0; }
   .study-buttons{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
   .study-buttons .btn{ min-width:140px; min-height:56px; font-size:18px; }
   .study-buttons .ok{ background:#bbf7d0; border-color:#16a34a; color:#14532d; }
@@ -265,6 +267,7 @@
     html.hint-print .hint-cards{ grid-template-columns:repeat(2,1fr); gap:6mm; }
     html.hint-print .hint-card{ border-color:#000; border-width:1.5pt; }
     html.hint-print .hc-img{ max-height:55mm; background:#fff; }
+    html.hint-print .hc-img[src^="images/R"]{ width:auto; max-width:100%; max-height:70mm; margin-left:auto; margin-right:auto; }
     html.hint-print .hc-term{ font-size:15pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html.hint-print .hc-q{ font-size:10pt; background:#fff; border:1px solid #999; }
     html.hint-print .hc-item{ font-size:10pt; background:#fff; border-color:#666; }
@@ -330,7 +333,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v45（年を〜ごろで追加）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v46（歴史カードの図を大きな文字の縦長画像に）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -961,7 +964,10 @@ const IMAGE_CREDITS = {
     }
   ]
 };
-function imageCredit(it){ return it.credit || IMAGE_CREDITS[it.id] || null; }
+function imageCredit(it){
+  if(/^R\d{3}$/.test(it.id) && it.img === 'images/'+it.id+'.jpg') return {text:'自作の図（利用者作成）'};
+  return it.credit || IMAGE_CREDITS[it.id] || null;
+}
 function subjectOf(it){
   const known = v => {
     const s = String(v || '').trim().toLowerCase();
