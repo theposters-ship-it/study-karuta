@@ -308,6 +308,12 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
   .compact-game .stage{ padding:8px 0 130px; }
   .compact-game .stage .grid{ grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
 }
+.cleanup-card{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #ddd;}
+.cleanup-card img{width:64px;height:64px;object-fit:contain;}
+.cleanup-card small{display:block;margin-top:6px;}
+.cleanup-card input{width:24px;height:24px;flex-shrink:0;}
+#cleanupList{max-height:420px;overflow:auto;}
+#tab-cleanup input[type=file]{display:block;max-width:100%;font-size:14px;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
@@ -333,7 +339,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v48（江戸時代のカード80枚の絵を直しました）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v49（片づけチェックを追加）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -364,6 +370,7 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
     <button class="btn tab" data-tab="admin">③ 管理</button>
     <button class="btn tab" data-tab="hint">④ ヒントシート</button>
     <button class="btn tab" data-tab="study">⑤ 一人で覚える</button>
+    <button class="btn tab" data-tab="cleanup">⑥ 片づけチェック</button>
     <span id="status" class="muted" style="margin-left:8px;">初期化中...</span>
   </div>
 </div>
@@ -693,6 +700,15 @@ rt{font-size:.5em;font-weight:500;line-height:1.1;user-select:none;}
   </div>
 </div>
 
+<div id="tab-cleanup" class="box" style="display:none;">
+<h2>⑥ 片づけチェック</h2><p>箱にしまうカードのQRを読みましょう。同じカードは1枚として数えます。チェックは保存されません。</p>
+<label>確認する範囲：<select id="cleanupScope"><option value="basic">標準編126枚</option><option value="advanced">発展編91枚</option><option value="all">歴史すべて217枚</option><option value="selected">いま選んでいるセット</option></select></label>
+<p id="cleanupScopeNote"></p><div id="cleanupCount" style="font-size:1.5em;font-weight:800" aria-live="polite"></div><p id="cleanupLast" role="status" style="padding:12px"></p>
+<div class="row"><button class="btn" id="cleanupStart">カメラで読む</button><button class="btn" id="cleanupStop">カメラを止める</button></div>
+<video id="cleanupVideo" muted playsinline style="max-width:100%"></video><p id="cleanupCamStatus" role="status">カメラ停止中</p>
+<div class="row"><label class="btn">アルバムから読む<input id="cleanupAlbum" type="file" accept="image/*" multiple></label><label class="btn">写真を撮って読む<input id="cleanupPhoto" type="file" accept="image/*" capture="environment"></label></div>
+<p id="cleanupPhotoStatus" role="status"></p><details><summary class="btn">手でチェックする（全カード）</summary><p>手元にあるカードにチェックを入れてください。読み取ったカードにもチェックが入ります。</p><div id="cleanupList"></div></details>
+<div class="row"><button class="btn" id="cleanupFinish">チェックを終わる</button><button class="btn" id="cleanupReset">最初からやり直す</button></div><div id="cleanupResult" aria-live="polite"></div></div>
 <div id="tab-admin" class="box" style="display:none;">
   <h2>③ 管理</h2>
   <button id="showPlayers" class="btn">プレイヤー一覧</button>
@@ -1099,6 +1115,159 @@ function studyNext(queue, ok){
 }
 /* 「まだ覚えていない」= 最後に「覚えた」と答えていない札 */
 function studyUnknown(ids, record){ return ids.filter(id => !(record && record[id] === 'ok')); }
+/* CLEANUP-CORE-START */
+// basic126_v10.csv由来のIDと新しい区分。カード番号は持たない。
+const CLEANUP_BASIC = {
+  "R001": "聖徳太子",
+  "R002": "聖徳太子",
+  "R003": "聖徳太子",
+  "R004": "聖徳太子",
+  "R006": "聖徳太子",
+  "R007": "大化の改新",
+  "R008": "大化の改新",
+  "R009": "大化の改新",
+  "R010": "大化の改新",
+  "R011": "大化の改新",
+  "R013": "大化の改新",
+  "R014": "大化の改新",
+  "R016": "武士の出現",
+  "R017": "武士の出現",
+  "R018": "聖武天皇",
+  "R019": "天平文化",
+  "R020": "天平文化",
+  "R021": "天平文化",
+  "R023": "聖武天皇",
+  "R024": "奈良・平安の仏教",
+  "R026": "平安の貴族政治",
+  "R027": "奈良・平安の仏教",
+  "R028": "奈良・平安の仏教",
+  "R040": "大化の改新",
+  "R042": "聖武天皇",
+  "R044": "聖武天皇",
+  "R045": "平安の貴族政治",
+  "R046": "平安の貴族政治",
+  "R049": "国風文化",
+  "R051": "国風文化",
+  "R052": "国風文化",
+  "R054": "国風文化",
+  "R055": "国風文化",
+  "R056": "国風文化",
+  "R057": "国風文化",
+  "R058": "平安の貴族政治",
+  "R059": "平安の貴族政治",
+  "R061": "平安の貴族政治",
+  "R063": "武士の出現",
+  "R064": "平安の貴族政治",
+  "R068": "平清盛",
+  "R069": "平清盛",
+  "R070": "平清盛",
+  "R072": "鎌倉幕府",
+  "R073": "北条氏",
+  "R074": "鎌倉幕府",
+  "R075": "鎌倉幕府",
+  "R076": "鎌倉幕府",
+  "R077": "北条氏",
+  "R079": "北条氏",
+  "R080": "北条氏",
+  "R082": "北条氏",
+  "R084": "元寇",
+  "R085": "元寇",
+  "R086": "元寇",
+  "R095": "鎌倉文化",
+  "R097": "鎌倉文化",
+  "R099": "鎌倉文化",
+  "R100": "鎌倉文化",
+  "R101": "鎌倉文化",
+  "R102": "室町幕府の政治",
+  "R103": "室町幕府の政治",
+  "R104": "室町幕府の政治",
+  "R105": "室町幕府の政治",
+  "R106": "室町幕府の政治",
+  "R109": "室町幕府の政治",
+  "R110": "戦国大名",
+  "R111": "室町の産業と貿易",
+  "R114": "室町の産業と貿易",
+  "R115": "室町の産業と貿易",
+  "R120": "戦国大名",
+  "R121": "戦国大名",
+  "R122": "戦国大名",
+  "R123": "室町文化",
+  "R124": "室町文化",
+  "R128": "室町文化",
+  "R129": "南蛮文化",
+  "R130": "南蛮文化",
+  "R131": "織田信長",
+  "R133": "織田信長",
+  "R134": "織田信長",
+  "R135": "織田信長",
+  "R136": "豊臣秀吉",
+  "R138": "豊臣秀吉",
+  "R139": "豊臣秀吉",
+  "R140": "豊臣秀吉",
+  "R141": "幕藩体制",
+  "R142": "南蛮文化",
+  "R144": "豊臣秀吉",
+  "R147": "桃山文化",
+  "R148": "桃山文化",
+  "R149": "桃山文化",
+  "R150": "桃山文化",
+  "R152": "幕藩体制",
+  "R159": "幕藩体制",
+  "R160": "幕藩体制",
+  "R161": "幕藩体制",
+  "R162": "幕藩体制",
+  "R167": "鎖国と海外交流",
+  "R171": "鎖国と海外交流",
+  "R172": "鎖国と海外交流",
+  "R174": "鎖国と海外交流",
+  "R176": "鎖国と海外交流",
+  "R188": "江戸の政治改革",
+  "R191": "幕藩体制",
+  "R192": "幕藩体制",
+  "R194": "元禄文化",
+  "R196": "化政文化",
+  "R198": "元禄文化",
+  "R200": "元禄文化",
+  "R202": "江戸の政治改革",
+  "R206": "江戸の政治改革",
+  "R208": "江戸の政治改革",
+  "R213": "江戸の学問",
+  "R214": "江戸の学問",
+  "R215": "江戸の学問",
+  "R216": "江戸の学問",
+  "R217": "江戸の学問",
+  "R218": "江戸の学問",
+  "R219": "江戸の学問",
+  "R221": "化政文化",
+  "R222": "化政文化",
+  "R223": "化政文化",
+  "R225": "鎖国と海外交流",
+  "R230": "江戸の政治改革",
+  "R231": "鎖国と海外交流"
+};
+function cleanupRows(scope, items, selectedIds=[]){
+  const selected=new Set(selectedIds);
+  return items.filter(it=>/^R/.test(it.id) && (scope==='all' ||
+    (scope==='basic' && Object.hasOwn(CLEANUP_BASIC,it.id)) ||
+    (scope==='advanced' && !Object.hasOwn(CLEANUP_BASIC,it.id)) ||
+    (scope==='selected' && selected.has(it.id))));
+}
+function createCleanup(rows){ return { rows:rows.slice(), ids:new Set(rows.map(it=>it.id)), seen:new Set(), recent:new Map(), ended:false }; }
+function cleanupRead(state, raw, now=Date.now()){
+  if(state.ended) return 'ended';
+  const previous=state.recent.get(raw);
+  if(previous!==undefined && now-previous<3000) return 'ignored';
+  state.recent.set(raw,now);
+  const o=payloadToObj(raw);
+  if(o.kind!=='card') return 'invalid';
+  if(!state.ids.has(o.val)) return 'outside';
+  if(state.seen.has(o.val)) return 'duplicate';
+  state.seen.add(o.val); return 'new';
+}
+function cleanupMissing(state){ return state.rows.filter(it=>!state.seen.has(it.id)); }
+function cleanupSorted(rows){ return rows.slice().sort((a,b)=>KARUTA_RUBY.kana(a.title).localeCompare(KARUTA_RUBY.kana(b.title),'ja')); }
+/* CLEANUP-CORE-END */
+
 /* CORE-END */
 
 let BY={english:[], history:[], other:[]};   // 教科ごとの教材
@@ -1506,6 +1675,8 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   b.classList.add('active');
   document.querySelectorAll('.box').forEach(x=>x.style.display='none');
   document.getElementById('tab-'+b.dataset.tab).style.display='block';
+  stopCam(); cleanupPhotoToken++;
+  if(b.dataset.tab==='cleanup' && !cleanupState) resetCleanup();
   if(b.dataset.tab!=='game'){ leaveGame(); }
   if(b.dataset.tab!=='study'){ stopSpeak(); clearStudyTimer(); if($('#studyAuto').checked) setStudyPaused(true); }
 });
@@ -1591,6 +1762,7 @@ function enterSubject(subject){
   document.querySelector('.tab[data-tab="game"]').click();
 }
 function goHome(){
+  cleanupPhotoToken++;
   leaveGame();
   stopSpeak();
   clearStudyTimer();
@@ -1763,44 +1935,55 @@ function unlockAudio(){
 
 /* ====== QR読み取り（ZXing） ====== */
 let stream=null, reader=null, currentSID=null;
-const video=$('#video'), statusEl=$('#camStatus'), LAST_SCAN={text:'',ts:0};
-
-async function startCam(){
+let video=$('#video'), statusEl=$('#camStatus'), cameraToken=0;
+const LAST_SCAN={text:'',ts:0};
+async function startCam(cleanup=false){
+  stopCam(); const token=cameraToken;
+  video=$(cleanup?'#cleanupVideo':'#video'); statusEl=$(cleanup?'#cleanupCamStatus':'#camStatus');
+  const targetVideo=video;
   try{
-    stopCam();
     statusEl.textContent='起動中...';
     const devices=await navigator.mediaDevices.enumerateDevices();
+    if(token!==cameraToken) return;
     const cams=devices.filter(d=>d.kind==='videoinput');
     const constraints=cams.length>1?{video:{deviceId:{exact:cams[cams.length-1].deviceId}}}:{video:{facingMode:'environment'}};
-    stream=await navigator.mediaDevices.getUserMedia(constraints);
-    video.srcObject=stream; video.setAttribute('playsinline',true); await video.play();
+    const acquired=await navigator.mediaDevices.getUserMedia(constraints);
+    if(token!==cameraToken){ acquired.getTracks().forEach(t=>t.stop()); return; }
+    stream=acquired; targetVideo.srcObject=stream; targetVideo.setAttribute('playsinline',true); await targetVideo.play();
+    if(token!==cameraToken) return;
     reader=new ZXing.BrowserQRCodeReader();
     statusEl.textContent='カメラ稼働中（QRをかざしてください）';
-    decodeLoop();
-  }catch(e){ statusEl.textContent='開始失敗: '+e.message; }
+    decodeLoop(token);
+  }catch(e){
+    if(token!==cameraToken) return;
+    stopCam();
+    statusEl.textContent=cleanup?'カメラが使えません。許可されていない場合は、おとなの人に相談してください。「アルバムから読む」「写真を撮って読む」か「手でチェックする」を使えます。':'開始失敗: '+e.message;
+  }
 }
 function stopCam(){
+  cameraToken++;
   if(reader){reader.reset(); reader=null;}
   if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null;}
+  video.srcObject=null;
+  LAST_SCAN.text=''; LAST_SCAN.ts=0;
   statusEl.textContent='カメラ停止中';
 }
-async function decodeLoop(){
-  if(!reader) return;
+async function decodeLoop(token=cameraToken){
+  if(!reader || token!==cameraToken) return;
   try{
-    const res=await reader.decodeOnceFromVideoDevice(undefined, video);
+    // 開いているストリームで繰り返し読む。カメラを再取得しない。
+    const res=await reader.decodeOnce(video);
+    if(token!==cameraToken) return;
     if(res && res.text){
       const now=Date.now();
-      const held = (LAST_SCAN.text===res.text && (now-LAST_SCAN.ts)<1500);   // かざし続けている間は同じ札とみなす
+      const held=(LAST_SCAN.text===res.text && now-LAST_SCAN.ts<1500);
       LAST_SCAN.ts=now;
-      if(!held){
-        LAST_SCAN.text=res.text;
-        onScan(res.text);
-      }
-      decodeLoop();
+      if(!held){ LAST_SCAN.text=res.text; onScan(res.text); }
     }
-  }catch(e){ setTimeout(decodeLoop,300); }
+    if(token===cameraToken) setTimeout(()=>decodeLoop(token),100);
+  }catch(e){ if(token===cameraToken) setTimeout(()=>decodeLoop(token),300); }
 }
-$('#camStart').onclick=startCam;
+$('#camStart').onclick=()=>startCam();
 $('#camStop').onclick=stopCam;
 
 $('#manualBtn').onclick=()=>{ const v=$('#manual').value.trim(); if(v) onScan(v); $('#manual').value=''; };
@@ -1849,6 +2032,7 @@ function renderReg(lastName, lastId, dup){
   box.appendChild(sub);
 }
 function onScan(raw){
+  if($('#tab-cleanup').style.display==='block'){ readCleanup(raw); return; }
   const o=payloadToObj(raw);
 
   // set:MENU_ID（メニューをQuickに適用）
@@ -1956,12 +2140,6 @@ function onScan(raw){
   playBeep(false);
 }
 
-/* ====== まとめて撮影して登録 ====== */
-(function(){
-  const panel=$('#bulkPanel'); let busy=false, stopFlag=false, last=null, shownKey='';
-  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
-  function button(label, fn, cls){ const b=el('button','btn '+(cls||''),label); b.onclick=fn; return b; }
-  function say(text, cls){ panel.textContent=''; panel.appendChild(el('div','bulk-msg '+(cls||''),text)); }
   const MAX_PIXELS=80e6;
 
   async function toImageData(file){
@@ -1984,6 +2162,86 @@ function onScan(raw){
     }
   }
 
+
+/* CLEANUP-UI-START */
+let cleanupState=null, cleanupPhotoToken=0;
+function cleanupCard(it, manual){
+  const row=document.createElement(manual?'label':'div'); row.className='cleanup-card';
+  if(manual){
+    const check=document.createElement('input'); check.type='checkbox'; check.checked=cleanupState.seen.has(it.id); check.disabled=cleanupState.ended;
+    check.onchange=()=>{ if(cleanupState.ended) return; if(check.checked) cleanupState.seen.add(it.id); else cleanupState.seen.delete(it.id); cleanupState.recent.clear(); cleanupCount(); };
+    row.appendChild(check);
+  }
+  const img=document.createElement('img'); img.src=it.img; img.alt=''; img.loading='lazy'; row.appendChild(img);
+  const text=document.createElement('span');
+  // 結果のカード名は表示設定にかかわらずふりがなを付ける。
+  KARUTA_RUBY.split(it.title).forEach(([word,kana])=>{
+    if(!kana){ text.append(word); return; }
+    const ruby=document.createElement('ruby'), rt=document.createElement('rt'); rt.textContent=kana; ruby.append(word,rt); text.appendChild(ruby);
+  });
+  const category=document.createElement('small'); category.textContent='新しい区分：'+(CLEANUP_BASIC[it.id]||'未設定（発展編）'); text.appendChild(category); row.appendChild(text); return row;
+}
+function cleanupCount(){ $('#cleanupCount').textContent='読めた '+cleanupState.seen.size+' / '+cleanupState.rows.length+' 枚（手でチェックした分もふくむ）'; }
+function cleanupList(){ const box=$('#cleanupList'); box.textContent=''; cleanupSorted(cleanupState.rows).forEach(it=>box.appendChild(cleanupCard(it,true))); }
+function resetCleanup(){
+  stopCam(); cleanupPhotoToken++;
+  const scope=$('#cleanupScope').value;
+  cleanupState=createCleanup(cleanupRows(scope,ITEMS,[...QUICK_SET]));
+  $('#cleanupScopeNote').textContent=scope==='selected'?'メニューやカード選択で、いま選んでいるQuickの歴史カードを確認します。範囲はこのチェックの間、固定です。':'歴史カードだけを確認します。';
+  $('#cleanupLast').textContent=cleanupState.rows.length?'カードを読んでください。':'歴史カードが選ばれていません。メニューでセットを選んでください。';
+  $('#cleanupLast').style.background=''; $('#cleanupResult').textContent='';
+  $('#cleanupPhotoStatus').textContent='写真は何回でも足せます。読めなかったカードは、撮り直すか手でチェックしてください。';
+  ['cleanupStart','cleanupAlbum','cleanupPhoto','cleanupFinish'].forEach(id=>$('#'+id).disabled=!cleanupState.rows.length);
+  cleanupCount(); cleanupList();
+}
+function readCleanup(raw){
+  if(!cleanupState) return;
+  const result=cleanupRead(cleanupState,raw);
+  if(result==='ignored'||result==='ended') return;
+  const o=payloadToObj(raw), it=ITEMS.find(x=>x.id===o.val), name=it?it.title:'知らないカード';
+  $('#cleanupLast').textContent=result==='new'?'読めました：'+name:result==='duplicate'?'もう読んでいます：'+name:result==='outside'?'この箱のカードではありません：'+name:'カードのQRを読んでください。';
+  $('#cleanupLast').style.background=result==='new'?'#dcfce7':'#fff1cc';
+  if(result==='new'){ playBeep(true); cleanupCount(); cleanupList(); }
+}
+function finishCleanup(){
+  if(!cleanupState || !cleanupState.rows.length) return;
+  stopCam(); cleanupPhotoToken++; cleanupState.ended=true;
+  ['cleanupStart','cleanupAlbum','cleanupPhoto','cleanupFinish'].forEach(id=>$('#'+id).disabled=true);
+  const box=$('#cleanupResult'), missing=cleanupSorted(cleanupMissing(cleanupState)); box.textContent='';
+  const title=document.createElement('h3'); title.textContent=missing.length?'足りないカード '+missing.length+'枚':'ぜんぶそろっています'; box.appendChild(title);
+  missing.forEach(it=>box.appendChild(cleanupCard(it,false))); cleanupList();
+  $('#cleanupPhotoStatus').textContent='チェックを終わりました。もう一度調べるときは「最初からやり直す」を押してください。';
+}
+async function cleanupPhotos(files){
+  if(!cleanupState || cleanupState.ended) return;
+  stopCam(); const token=++cleanupPhotoToken;
+  let found=0, failures=0;
+  for(const file of files){
+    if(token!==cleanupPhotoToken) return;
+    try{
+      $('#cleanupPhotoStatus').textContent='写真を読み取り中…';
+      const img=await toImageData(file);
+      if(token!==cleanupPhotoToken) return;
+      const texts=await MultiScan.findCodes(ZXing,img,{shouldStop:()=>token!==cleanupPhotoToken});
+      if(token!==cleanupPhotoToken) return;
+      texts.forEach(readCleanup); found+=texts.length;
+    }catch(e){ failures++; }
+  }
+  if(token===cleanupPhotoToken) $('#cleanupPhotoStatus').textContent='写真で見つかったQR '+found+'個。'+(failures?'読めない写真がありました。':'')+'写真はさらに足せます。枚数を確かめ、足りない分は撮り直すか手でチェックしてください。';
+}
+$('#cleanupScope').onchange=resetCleanup;
+$('#cleanupReset').onclick=resetCleanup;
+$('#cleanupFinish').onclick=finishCleanup;
+$('#cleanupStart').onclick=()=>{ if(cleanupState && !cleanupState.ended && cleanupState.rows.length) startCam(true); };
+$('#cleanupStop').onclick=stopCam;
+['cleanupAlbum','cleanupPhoto'].forEach(id=>$('#'+id).onchange=e=>{ const files=Array.from(e.target.files||[]); e.target.value=''; cleanupPhotos(files); });
+/* CLEANUP-UI-END */
+/* ====== まとめて撮影して登録 ====== */
+(function(){
+  const panel=$('#bulkPanel'); let busy=false, stopFlag=false, last=null, shownKey='';
+  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+  function button(label, fn, cls){ const b=el('button','btn '+(cls||''),label); b.onclick=fn; return b; }
+  function say(text, cls){ panel.textContent=''; panel.appendChild(el('div','bulk-msg '+(cls||''),text)); }
   /* 読めたQRの文字を、いまの状態（プレイヤー・登録済み）で分類する */
   function classify(texts, sid){
     const ids=[], other=[]; texts.forEach(t=>{ const o=payloadToObj(t); if(o.kind==='card') ids.push(o.val); else other.push(t); });
