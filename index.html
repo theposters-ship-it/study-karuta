@@ -429,7 +429,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v51（ゲームのような選び方にしました）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v52（発展編をえらべなくし、あつめる入口を追加）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -445,7 +445,7 @@ details.more summary{min-height:48px;padding:12px 0;}
   <div id="journeySummary" class="ui-yomi"></div>
   <div id="journeyChoices" class="journey-tiles ui-yomi"></div>
   <div id="journeyPages"></div>
-  <p id="journeyNotice" role="status"></p>
+  <p id="journeyNotice" class="ui-yomi" role="status"></p>
   <button type="button" id="teacherEntry" class="btn">先生の部屋</button>
 </section>
 <div class="hide-when-focus">
@@ -497,6 +497,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 <!-- ①カード受付 -->
 <div id="tab-kiosk" class="box" style="display:none;">
   <h2 class="ui-yomi">📷 カメラでカードをあつめよう</h2><p class="screen-lead ui-yomi">「カメラで読む」をおして、カードのQRをうつそう。</p>
+  <p class="ui-yomi">あつめたカードは「あそぶ」「おぼえる」の「いまのセット」からえらべます。歴史では標準編だけをつかいます。</p>
   <div style="display:flex; gap:16px; flex-wrap:wrap;">
     <div>
       <div class="row">
@@ -1667,6 +1668,7 @@ function showStudy(){
 $('#studyStart').onclick=()=>{
   const scope=fillScopes($('#studyScope'));
   let ids=scope ? scope.ids.slice() : [];
+  if(typeof journey !== 'undefined') ids=journeyChildIds(ids);
   if($('#studyOnlyNg').checked) ids=studyUnknown(ids, loadRecord());
   if(!ids.length){ resetStudy(); $('#studyMsg').textContent='出すカードがありません。「まだ覚えていないカードだけ」を外すか、ほかのカードを選んでください。'; return; }
   studyMap=new Map(studyRows(currentSubject, ITEMS).map(r=>[r.id, r]));
@@ -2646,7 +2648,8 @@ function baseIdsByScope(){
   else if(scope==='all') ids=ITEMS.map(x=>x.id);
   else ids=getUnionIds();
   const own = subjectIdSet();
-  return uniq(ids).filter(id => own.has(id));
+  const selected=uniq(ids).filter(id => own.has(id));
+  return typeof journey !== 'undefined' ? journeyChildIds(selected) : selected;
 }
 function filterByLevels(ids){
   const levels=getSelectedLevels();
@@ -3037,6 +3040,7 @@ function startMatchGame(){
   if(others.length < need){
     const used = new Set(others.map(it=>it.id));
     const extra = (BY[currentSubject]||[]).filter(it=>{
+      if(typeof journey !== 'undefined' && !journeyChildIds([it.id]).length)return false;
       const value = String(it[key]||'').trim();
       return value && value!==targetValue && !used.has(it.id);
     });
@@ -3229,10 +3233,15 @@ document.body.addEventListener('click', ()=>{ try{ speechSynthesis.cancel(); }ca
 <script>
 /* JOURNEY-START: 既存ID・開始処理・保存APIを使う選択画面 */
 const journey={step:'home',activity:'game',edition:'quick',era:'',kind:'karuta',page:0,busy:false,trail:[]};
+// 登録済みのQuickは残し、子どもの歴史の出題だけを標準編に限定する。
+function journeyChildIds(ids){
+  return currentSubject==='history' && !$('#app').classList.contains('teacher-room')
+    ? ids.filter(id=>Object.hasOwn(CLEANUP_BASIC,id)) : ids;
+}
 function journeyRows(){
   const rows=journey.activity==='cleanup' ? BY.history : (BY[currentSubject]||[]);
   const selected=new Set(journey.activity==='cleanup' ? [...QUICK_SET] : quickInSubject());
-  return rows.filter(it=>(journey.edition==='quick' ? selected.has(it.id) :
+  return rows.filter(it=>(journey.activity==='cleanup'||currentSubject!=='history'||Object.hasOwn(CLEANUP_BASIC,it.id)) && (journey.edition==='quick' ? selected.has(it.id) :
     journey.edition==='basic' ? Object.hasOwn(CLEANUP_BASIC,it.id) :
     journey.edition==='advanced' ? !Object.hasOwn(CLEANUP_BASIC,it.id) : true) && (!journey.era || it.era===journey.era));
 }
@@ -3242,6 +3251,14 @@ function journeyStop(){
 function journeyHome(){
   journeyStop(); journey.trail=[]; journey.step='home'; journey.page=0;
   $('#app').classList.remove('teacher-room'); journeyRender();
+}
+function journeyCollect(){
+  journeyStop();journey.step='collect';journey.activity='collect';
+  $('#journey').hidden=true;$('#teacherEntry').hidden=true;
+  $('#journeyNow').textContent='あつめる';
+  document.querySelector('.tab[data-tab="kiosk"]').click();
+  // 前回のプレイヤー指定を解除し、カードをQuickへ登録する。
+  $('#switchPlayer').click();updateQuickCount();yomiAll();$('#journeyBack').focus();
 }
 function journeyGo(step){journey.trail.push(journey.step);journey.step=step;journey.page=0;journeyRender();}
 function journeyButton(icon,label,note,action){
@@ -3265,11 +3282,12 @@ function journeyRender(){
   $('#journeyTitle').textContent=titles[step];
   if(step==='home'){
     [['🎴','あそぶ','みんなでチャレンジ','game'],['🌱','おぼえる','ひとりでチャレンジ','study'],['📦','かたづけ','カードをそろえよう','cleanup']].forEach(([icon,label,note,a])=>journeyButton(icon,label,note,()=>{journey.activity=a;journey.era='';journeyGo('cards');}));
+    journeyButton('📷','あつめる','カードをカメラで読む',journeyCollect);
   }else if(step==='cards'){
     const history=currentSubject==='history'||journey.activity==='cleanup';
     if(journey.activity==='cleanup' && currentSubject!=='history')$('#journeyNotice').textContent='かたづけチェックは歴史カード用です。';
-    const choices=history ? [['🌟','標準編','basic'],['🚀','発展編','advanced'],['🎒','いまのセット','quick']] : [['🌟','ぜんぶ','all'],['🎒','いまのセット','quick']];
-    choices.forEach(([icon,label,edition])=>journeyButton(icon,label,'',()=>{journey.edition=edition;journey.era='';journeyGo('range');}));
+    const choices=history ? [['🌟','標準編','basic'],...(journey.activity==='cleanup' ? [['🚀','発展編','advanced']] : []),['🎒','いまのセット','quick']] : [['🌟','ぜんぶ','all'],['🎒','いまのセット','quick']];
+    choices.forEach(([icon,label,edition])=>journeyButton(icon,label,edition==='quick'?'あつめたカードもここから':'',()=>{journey.edition=edition;journey.era='';journeyGo('range');}));
   }else if(step==='range'){
     journey.era='';
     const rows=journeyRows(),eras=[...new Set(rows.map(it=>it.era).filter(Boolean))];
@@ -3297,6 +3315,11 @@ function journeyRender(){
     $('#journeySummary').textContent=({basic:'標準編',advanced:'発展編',quick:'いまのセット',all:'ぜんぶ'})[journey.edition]+' ／ '+(journey.era||'ぜんぶ')+' ／ '+journeyRows().length+'枚 ／ '+labels[journey.kind];
     const b=journeyButton('✨','はじめる！','',journeyLaunch);b.id='journeyLaunch';b.disabled=!journeyRows().length;
   }
+  if(currentSubject==='history' && ['game','study'].includes(journey.activity) && ['cards','range','kind','ready'].includes(step)){
+    $('#journeyNotice').textContent += ' あそぶ・おぼえるでは標準編だけをつかいます。あつめたカードは「いまのセット」からえらべます。';
+    if(journey.edition==='quick' && quickInSubject().some(id=>!Object.hasOwn(CLEANUP_BASIC,id)))
+      $('#journeyNotice').textContent += ' いまのセットにある発展編は出しません。発展編の登録はそのまま残ります。';
+  }
   yomiAll();
   $('#journeyChoices').getAnimations?.().forEach(animation=>{animation.cancel();animation.play();});
   $('#journeyChoices button:not(:disabled)')?.focus();
@@ -3308,7 +3331,8 @@ async function journeyLaunch(){
   try{
     // 範囲選択を従来の「いまのセット」へ反映。他教科の選択は保持する。
     if(journey.activity!=='cleanup' && (journey.edition!=='quick'||journey.era)){
-      QUICK_SET=new Set((await gs('replaceQuickSubject',[...subjectIdSet()],ids)).map(String));
+      const keepAdvanced=journey.edition==='quick' && currentSubject==='history' ? quickInSubject().filter(id=>!Object.hasOwn(CLEANUP_BASIC,id)) : [];
+      QUICK_SET=new Set((await gs('replaceQuickSubject',[...subjectIdSet()],ids.concat(keepAdvanced))).map(String));
       selectedMenuId=null;selectedMenuGameMode=null;$('#selectedMenu').textContent='未選択';updateQuickCount();
     }
     $('#journey').hidden=true;journey.step='running';
@@ -3333,6 +3357,7 @@ async function journeyLaunch(){
 $('#journeyBack').onclick=()=>{
   if(journey.busy)return;playBeep(true);
   if($('#app').classList.contains('teacher-room'))return journeyHome();
+  if(journey.step==='collect')return journeyHome();
   if(journey.step==='running'){
     if(!confirm('選ぶ画面にもどりますか？'))return;
     journeyStop();journey.step='ready';journeyRender();return;
