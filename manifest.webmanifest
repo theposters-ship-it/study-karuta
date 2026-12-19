@@ -1,6 +1,6 @@
 {
-  "name": "学習カルタ",
-  "short_name": "学習カルタ",
+  "name": "学びバトル 歴史編",
+  "short_name": "まなバト",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",

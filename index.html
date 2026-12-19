@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>学習カルタ</title>
+<title>学びバトル</title>
 <style>
   :root{ --muted:#666; --line:#ddd; --card:#f9f9f9; --bar:#dbeafe; --barfg:#3b82f6; }
   body { font-family: system-ui, Meiryo, sans-serif; margin: 16px; }
@@ -449,12 +449,26 @@ details.more summary{min-height:48px;padding:12px 0;}
   html.playing #endControls .btn{min-height:44px;padding:6px 10px;}
   @media(max-width:420px){html.playing .hud .fab{flex-basis:85px;}html.playing #journeyBack{font-size:18px;}}
 }
+/* v58: 長文とflexの最小幅による横はみ出しを防ぐ */
+@media screen{
+  html.playing #app,html.playing #tab-game,html.playing .stage,html.playing #gameContent,
+  html.playing .game-content-inner,html.playing #gameStatus,html.playing #gameStatus>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  #matchPanel,#matchPanel .panel,#matchPanel .row>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  #matchGrid{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));}
+  #matchGrid .cardBtn,#matchPanel button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  html.game-hint #tab-game,html.game-hint #gameStatus,html.game-hint .menu-chip{display:none !important;}
+  html.game-hint #tab-hint{min-height:0;overflow:auto;}
+  #gameHintReturn{display:none;}
+  html.game-hint #gameHintReturn{display:inline-block;}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
 <script src="data.js"></script>
 <script src="yomi.js"></script>
 <script src="backend.js"></script>
+<script src="core.js"></script>
+<link rel="stylesheet" href="game_karuta.css">
 <script src="multiscan.js"></script>
 <script>
   /* ネットがなくても開けるようにする（https か localhost のときだけ） */
@@ -467,14 +481,13 @@ details.more summary{min-height:48px;padding:12px 0;}
 <!-- ===== ホーム（教科の選択） ===== -->
 <div id="home">
   <div class="home-mark" aria-hidden="true">🎴</div>
-  <h1>学習カルタ</h1>
+  <h1>学びバトル</h1>
   <div class="home-lead">どの教科であそぶ？</div>
   <div class="home-buttons">
     <button class="home-btn english" id="goEnglish" disabled><span class="home-emoji" aria-hidden="true">🔤</span>英語<small id="homeEnCount">読み込み中…</small></button>
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v56（ゲームの画面を1画面に収めました）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -483,7 +496,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 </div>
 
 <div id="app" style="display:none;">
-<div id="journeyBar"><button type="button" class="btn" id="journeyBack">← もどる</button>    <div id="gameStatus" style="margin-top:8px;" class="row">
+<div id="journeyBar"><button type="button" class="btn" id="journeyBack">← 戻る</button>    <div id="gameStatus" style="margin-top:8px;" class="row">
       <div>残り：<b id="left">0</b></div>
       <div id="qidWrap">現在ID：<span id="qid" class="pill">—</span></div>
       <div id="roundInfo" class="pill">—</div>
@@ -495,12 +508,13 @@ details.more summary{min-height:48px;padding:12px 0;}
   <div id="journeyChoices" class="journey-tiles ui-yomi"></div>
   <div id="journeyPages"></div>
   <p id="journeyNotice" class="ui-yomi" role="status"></p>
-  <button type="button" id="teacherEntry" class="btn">先生の部屋</button>
+  <button type="button" id="v59-homeHint" class="btn" aria-label="ヒントシート">ヒント</button>
+  <button type="button" id="teacherEntry" class="btn">先生・保護者の方へ</button>
 </section>
 <div class="hide-when-focus">
   <div class="topbar">
     <div class="brand">
-      <h1>学習カルタ</h1>
+      <h1>学びバトル</h1>
       <span class="pill" id="subjectChip">英語</span>
       <button class="btn" id="homeBtn">🏠 ホーム</button>
       <button class="btn" id="soundBtn" aria-pressed="false">🔊 音あり</button>
@@ -528,6 +542,8 @@ details.more summary{min-height:48px;padding:12px 0;}
 
 <!-- 0️⃣メニュー -->
 <div id="tab-menu" class="box">
+  <small id="appVersion" class="teacher-only">版 v66</small>
+  <details id="development" class="teacher-only"><summary>開発中の機能</summary><p>教材全体：歴史217枚（通常カルタ126枚）。保留中の設計・試作は保存しています。</p><button class="btn" onclick="KarutaGame.openDevelopment()">並び替え・区分／時代の仲間集め</button><button class="btn" onclick="document.getElementById('developmentNote').textContent='先生1台＋班の同期は準備中です'">グループ対抗戦</button><p id="developmentNote">絵カルタ・区分／時代6ゲーム・年号3ゲーム・先生の全端末操作・授業コース・動画導入：開発保留</p></details>
   <h2 class="ui-yomi">🎴 つかうカードをえらぼう</h2><p class="screen-lead ui-yomi">カードをえらんだら「ゲーム」へすすもう。</p>
   <div class="row">
     <button id="reloadMenus" class="btn">🔄 メニューをよみなおす</button>
@@ -546,7 +562,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 <!-- ①カード受付 -->
 <div id="tab-kiosk" class="box" style="display:none;">
   <h2 class="ui-yomi">📷 カメラでカードをあつめよう</h2><p class="screen-lead ui-yomi">「カメラで読む」をおして、カードのQRをうつそう。</p>
-  <p class="ui-yomi">あつめたカードは「あそぶ」「おぼえる」の「いまのセット」からえらべます。歴史では標準編だけをつかいます。</p>
+  <p class="ui-yomi">登録したカードは、あそぶ前に「いまのセットを読む」でえらべます。</p>
   <div style="display:flex; gap:16px; flex-wrap:wrap;">
     <div>
       <div class="row">
@@ -556,15 +572,15 @@ details.more summary{min-height:48px;padding:12px 0;}
       </div>
       <video id="video" autoplay muted playsinline></video>
       <div style="margin-top:6px;">
-        手入力 <input id="manual" placeholder="set:UNIT1 / p:SID001 / kg:W001">
+        <span class="teacher-only">コードの入力例：set:UNIT1 / p:SID001 / kg:W001</span>カードのコード <input id="manual" placeholder="カードのコードを入力">
         <button id="manualBtn" class="btn">読み取り</button>
       </div>
     </div>
 
     <div style="flex:1; min-width:260px;">
-      <div>（A）カードのQRを読む → つかうカードに追加</div>
-      <div>（B）人のQR → カードのQRの順に読むと、その人の手札に追加</div>
-      <div>（C）セットのQRを読む → つかうカードをセットに入れかえ</div>
+      <div>カードのQRを読むと、つかうカードに追加します。</div>
+      <div class="teacher-only">（B）人のQR → カードのQRの順に読むと、その人の手札に追加</div>
+      <div class="teacher-only">（C）セットのQRを読む → つかうカードをセットに入れかえ</div>
 
       <div style="margin-top:8px;">
         現在のプレイヤー：<span id="currentPlayer" class="pill">未選択</span>
@@ -574,7 +590,7 @@ details.more summary{min-height:48px;padding:12px 0;}
       <div style="margin-top:8px;">
         <button id="showQuick" class="btn">あつめたカードを見る</button>
         <button id="clearQuick" class="btn">あつめたカードをはずす</button>
-        <button id="showHand" class="btn">このプレイヤー手札</button>
+        <button id="showHand" class="btn teacher-only">このプレイヤー手札</button>
       </div>
 
       <div class="bulk-box">
@@ -688,10 +704,10 @@ details.more summary{min-height:48px;padding:12px 0;}
         区分：
         <select id="matchKey">
           <option value="era">時代</option>
-          <option value="group">まとまり</option>
+          <option value="group">新しい区分</option>
           <option value="region">地域</option>
         </select>
-        選択肢枚数：
+        画面の選択肢枚数（正解は全枚）：
         <input id="matchN" type="number" min="6" max="16" step="1" value="10" style="width:90px;">
       </div>
       <div class="smallmuted" style="margin-top:6px;">
@@ -745,7 +761,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <div id="matchPanel" class="panel" style="display:none;">
       <div class="row" style="justify-content:space-between;">
         <div style="font-weight:950;">② 同じ区分を選ぶ</div>
-        <div class="smallmuted">同じ区分のカードをすべて選んで判定</div>
+        <div class="smallmuted">お題に合う紙のカードを机から集めよう。QRをカメラで読むと枚数を数えます。画面の選択でも答えられます。</div>
       </div>
 
       <div class="panel" style="background:#fafafa;">
@@ -755,6 +771,9 @@ details.more summary{min-height:48px;padding:12px 0;}
 
       <div class="panel">
         <div class="smallmuted">選択肢（複数選択）</div>
+        <button type="button" id="matchRead">カメラでカードを読む</button><button type="button" id="matchStop">カメラを止める</button>
+        <video id="matchVideo" muted playsinline hidden style="width:160px;max-height:100px;"></video>
+        <div id="matchCamStatus" role="status"></div><div id="matchCount" aria-live="polite"></div>
         <div id="matchGrid" class="grid" style="margin-top:8px;"></div>
       </div>
 
@@ -783,6 +802,7 @@ details.more summary{min-height:48px;padding:12px 0;}
         <button id="matchClear" class="btn">🧹 選択解除</button>
         <button id="matchCheck" class="btn primary">✅ こたえあわせ</button>
         <button id="matchNextRound" class="btn primary" style="display:none;">➡ つぎの問題</button>
+        <button id="matchFinish" class="btn">終了・結果を見る</button>
       </div>
     <div id="endControls">
       <button class="btn" id="retryGame">🔁 やり直し</button>
@@ -798,6 +818,7 @@ details.more summary{min-height:48px;padding:12px 0;}
   <button type="button" class="fab yomi-btn">表示：ふりがな</button>
   <button class="fab" id="setFab" style="display:none;">⚙ 設定</button>
   <!-- 共通 -->
+  <button class="fab" id="gameHint">📝 ヒント</button>
   <button class="fab" id="exitFab">⬅ 戻る</button>
 </div>
     </div>
@@ -817,6 +838,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 <div id="tab-hint" class="box" style="display:none;">
   <div class="row no-print">
     <h2 style="margin:0;">④ ヒントシート</h2>
+    <button id="gameHintReturn" class="btn">同じ問題にもどる</button>
     <button id="hintPrint" class="btn" disabled>🖨 A4で印刷</button>
   </div>
   <div class="row no-print" style="margin-top:8px;">
@@ -1237,6 +1259,7 @@ function hintRows(subject, ids, items){
         era: s(it.era),
         region: s(it.region),
         group: s(it.group),
+        kubun: subject === 'history' && Object.hasOwn(CLEANUP_BASIC,it.id) ? classification(it,'kubun') : '',
         pos: label[code] || '',
         posCode: code,
         level: s(it.level),
@@ -1251,7 +1274,7 @@ function hintColumns(subject, rows){
   const all = [
     ['ID','id'], [en ? '単語' : '用語','term'], ['読み','reading'], [en ? '意味' : '答え','meaning'],
     ['問題文','question'], ['年号','year'], ['時代','era'], ['地域','region'],
-    [en ? '関連語' : '関連','group'], ['品詞','pos'], ['レベル','level'], ['画像','image']
+    [en ? '関連語' : '関連(旧)','group'], ['新しい区分','kubun'], ['品詞','pos'], ['レベル','level'], ['画像','image']
   ];
   return all.filter(c => c[1] === 'id' || c[1] === 'term' || (rows || []).some(r => r[c[1]]));
 }
@@ -1270,9 +1293,10 @@ function studyScopes(rows, quickIds){
   const add = (value, label, ids) => { if (ids.length) list.push({ value:value, label:label + '（' + ids.length + '枚）', ids:ids }); };
   add('quick', '選んだカード', rows.filter(r => quick.has(r.id)).map(r => r.id));
   add('all', 'ぜんぶ', rows.map(r => r.id));
-  [['era', '時代'], ['group', 'まとまり']].forEach(k => {
-    [...new Set(rows.map(r => r[k[0]]).filter(Boolean))].forEach(v => {
-      const ids = rows.filter(r => r[k[0]] === v).map(r => r.id);
+  [['era', '時代'], ['group', '区分']].forEach(k => {
+    const value=r=>k[0]==='group' ? (r.kubun||r.group) : r[k[0]];
+    [...new Set(rows.map(value).filter(Boolean))].forEach(v => {
+      const ids = rows.filter(r => value(r) === v).map(r => r.id);
       if (ids.length > 1) add(k[0] + ':' + v, k[1] + '：' + v, ids);
     });
   });
@@ -1286,6 +1310,16 @@ function studyNext(queue, ok){
 }
 /* 「まだ覚えていない」= 最後に「覚えた」と答えていない札 */
 function studyUnknown(ids, record){ return ids.filter(id => !(record && record[id] === 'ok')); }
+// 今回の範囲は保存せず、終了・開始失敗時に破棄する。
+let sessionIds=null;
+function sessionScope(ids){ return sessionIds===null ? ids : sessionIds.slice(); }
+function getKubun(id, item){
+  const row=item || (typeof ITEMS!=='undefined' ? ITEMS.find(it=>it.id===id) : null);
+  return Object.hasOwn(CLEANUP_BASIC,id) ? CLEANUP_BASIC[id] : String((row||{}).group||'').trim();
+}
+function classification(item,key){
+  return key==='group'||key==='kubun' ? getKubun(item.id,item) : String(item[key]||'').trim();
+}
 /* CLEANUP-CORE-START */
 // basic126_v10.csv由来のIDと新しい区分。カード番号は持たない。
 const CLEANUP_BASIC = {
@@ -1523,7 +1557,7 @@ function renderHint(){
   const memo=document.querySelector('input[name="hintForm"]:checked').value==='memo';
   $('#memoScopeWrap').style.display = memo ? '' : 'none';
   if(memo){ renderMemo(box); return; }
-  const rows=hintRows(currentSubject, quickInSubject(), ITEMS);
+  const rows=hintRows(currentSubject, gameHintIds(), ITEMS);
   const head=document.createElement('div'); head.className='hint-head';
   const title=document.createElement('b'); title.textContent='ヒントシート（'+SUBJECT_LABEL[currentSubject]+'）';
   const meta=document.createElement('span'); meta.textContent=rows.length+'枚　'+new Date().toLocaleDateString('ja-JP');
@@ -1620,7 +1654,7 @@ $('#pickCancel').onclick=closePicker;
 
 /* 出題範囲の一覧を作り直す。選んでいた範囲が残っていれば、そのまま */
 function fillScopes(sel){
-  const scopes=studyScopes(studyRows(currentSubject, ITEMS), quickInSubject());
+  const scopes=(typeof activeGameIds!=='undefined' && activeGameIds!==null) ? [{value:'quick',label:'今回の範囲（'+activeGameIds.length+'枚）',ids:gameHintIds()}] : sessionIds===null ? studyScopes(studyRows(currentSubject, ITEMS),quickInSubject()) : [{value:'quick',label:'今回の範囲（'+sessionIds.length+'枚）',ids:sessionScope([])}];
   const keep=sel.value;
   sel.textContent='';
   scopes.forEach(s=>sel.add(new Option(s.label, s.value)));
@@ -1733,7 +1767,7 @@ function showStudy(){
 }
 $('#studyStart').onclick=()=>{
   const scope=fillScopes($('#studyScope'));
-  let ids=scope ? scope.ids.slice() : [];
+  let ids=typeof sessionScope==='function' ? sessionScope(scope ? scope.ids.slice() : []) : (scope ? scope.ids.slice() : []);
   if(typeof journey !== 'undefined') ids=journeyChildIds(ids);
   if($('#studyOnlyNg').checked) ids=studyUnknown(ids, loadRecord());
   if(!ids.length){ resetStudy(); $('#studyMsg').textContent='出すカードがありません。「まだ覚えていないカードだけ」を外すか、ほかのカードを選んでください。'; return; }
@@ -1843,6 +1877,13 @@ YOMI_BOXES.forEach(box=>yomiWatch.observe(box, { childList:true, subtree:true, c
 renderYomiBtns(); yomiAll();
 
 /* ====== タブ ====== */
+let gameHintOpen=false;
+function gameHintIds(){
+  if(typeof activeGameIds!=='undefined' && activeGameIds!==null) return activeGameIds.slice();
+  return typeof journeyChildIds==='function' ? journeyChildIds(sessionScope(quickInSubject())) : sessionScope(quickInSubject());
+}
+$('#gameHintReturn').onclick=()=>document.querySelector('.tab[data-tab="game"]').click();
+$('#gameHint').onclick=()=>document.querySelector('.tab[data-tab="hint"]').click();
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   b.classList.add('active');
@@ -1850,7 +1891,13 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.getElementById('tab-'+b.dataset.tab).style.display='block';
   stopCam(); cleanupPhotoToken++;
   if(b.dataset.tab==='cleanup' && !cleanupState) resetCleanup();
-  if(b.dataset.tab!=='game'){ leaveGame(); }
+  if(b.dataset.tab==='hint' && playing){
+    gameHintOpen=true;
+    document.documentElement.classList.add('game-hint');
+  }else if(b.dataset.tab==='game'){
+    gameHintOpen=false;
+    document.documentElement.classList.remove('game-hint');
+  }else{ leaveGame(); }
   if(b.dataset.tab!=='study'){ stopSpeak(); clearStudyTimer(); if($('#studyAuto').checked) setStudyPaused(true); }
 });
 
@@ -1886,7 +1933,7 @@ async function loadAll(){
     BY=splitBySubject(ITEMS);
     loaded=true;
     $('#homeEnCount').textContent=BY.english.length+'枚';
-    $('#homeHiCount').textContent=BY.history.length+'枚';
+    $('#homeHiCount').textContent='通常カルタ126枚';
     if(BY.other.length) warn.push('教科が分からないカードが'+BY.other.length+'枚');
     $('#homeStatus').textContent = warn.length ? '読み込み完了（注意: '+warn.join('、')+'）' : '読み込み完了';
     $('#status').textContent = warn.length ? '注意: '+warn.join('、') : 'OK';
@@ -2111,9 +2158,9 @@ let stream=null, reader=null, currentSID=null;
 let video=$('#video'), statusEl=$('#camStatus'), cameraToken=0;
 const LAST_SCAN={text:'',ts:0};
 async function startCam(cleanup=false){
-  const paper=cleanup==='paper';
+  const paper=cleanup==='paper',match=cleanup==='match';
   stopCam(); const token=cameraToken;
-  video=$(paper?'#paperVideo':cleanup?'#cleanupVideo':'#video'); statusEl=$(paper?'#paperCamStatus':cleanup?'#cleanupCamStatus':'#camStatus');
+  video=$(match?'#matchVideo':paper?'#paperVideo':cleanup?'#cleanupVideo':'#video'); statusEl=$(match?'#matchCamStatus':paper?'#paperCamStatus':cleanup?'#cleanupCamStatus':'#camStatus');
   const targetVideo=video;
   try{
     statusEl.textContent='起動中...';
@@ -2132,7 +2179,7 @@ async function startCam(cleanup=false){
     if(token!==cameraToken) return;
     stopCam();
     if(paper){ $('#paperScreen').hidden=false; $('#paperVideo').hidden=true; }
-    statusEl.textContent=paper?'カメラが使えません。カメラの許可をおとなの人と確認してください。「カルタ（画面だけ）に切りかえる」か「つぎへ」で続けられます。':cleanup?'カメラが使えません。許可されていない場合は、おとなの人に相談してください。「アルバムから読む」「写真を撮って読む」か「手でチェックする」を使えます。':'開始失敗: '+e.message;
+    statusEl.textContent=match?'カメラが使えません。画面のカードを選んで続けられます。':paper?'カメラが使えません。カメラの許可をおとなの人と確認してください。「カルタ（画面だけ）に切りかえる」か「つぎへ」で続けられます。':cleanup?'カメラが使えません。許可されていない場合は、おとなの人に相談してください。「アルバムから読む」「写真を撮って読む」か「手でチェックする」を使えます。':'開始失敗: '+e.message;
   }
 }
 function stopCam(){
@@ -2164,7 +2211,7 @@ $('#camStop').onclick=stopCam;
 $('#manualBtn').onclick=()=>{ const v=$('#manual').value.trim(); if(v) onScan(v); $('#manual').value=''; };
 $('#switchPlayer').onclick=()=>{currentSID=null;REG.added=0;$('#currentPlayer').textContent='未選択';renderReg();};
 
-$('#showQuick').onclick=()=>alert('Quick:\n'+[...QUICK_SET].join(', '));
+$('#showQuick').onclick=()=>alert([...QUICK_SET].map(id=>ITEMS.find(it=>it.id===id)?.title||'カード').join('、'));
 $('#clearQuick').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
 $('#showHand').onclick=()=>{ if(!currentSID) return alert('先に p:SID をスキャン'); alert(currentSID+': '+(HANDS[currentSID]||[]).join(',')); };
 
@@ -2201,12 +2248,13 @@ function renderReg(lastName, lastId, dup){
   sub.textContent='今回 '+REG.added+' 枚ふえました';
   if(lastName){
     const last=document.createElement('span'); last.className='reg-last';
-    last.textContent='　／　'+(dup?'登録済み：':'最後：')+lastName+'（'+lastId+'）';
+    last.textContent='　／　'+(dup?'登録済み：':'最後：')+lastName;
     sub.appendChild(last);
   }
   box.appendChild(sub);
 }
 function onScan(raw){
+  if(typeof matchState!=='undefined' && matchState && $('#matchPanel').style.display==='block'){ readMatch(raw); return; }
   if(typeof paperState!=='undefined' && paperState){ readPaper(raw); return; }
   if($('#tab-cleanup').style.display==='block'){ readCleanup(raw); return; }
   const o=payloadToObj(raw);
@@ -2254,7 +2302,7 @@ function onScan(raw){
     const id = o.val;
     const item = ITEMS.find(x=>x.id===id);
     if(!item){
-      $('#kioskStatus').textContent='未登録:'+id;
+      $('#kioskStatus').textContent='このカードはアプリに登録されていません。';
       playBeep(false);
       return;
     }
@@ -2265,7 +2313,7 @@ function onScan(raw){
     // A：クイック（QuickStoreに永続追加）
     if(!currentSID){
       if(QUICK_SET.has(id)){
-        $('#kioskStatus').textContent=`すでに登録済み: ${name}（${id}）`;
+        $('#kioskStatus').textContent=`すでに登録済み: ${name}`;
         renderReg(name, id, true); playDup();
         return;
       }
@@ -2276,12 +2324,12 @@ function onScan(raw){
         updateQuickCount();
         preferQuickScope();
         REG.added++;
-        $('#kioskStatus').textContent=`Quick追加:${id}（${QUICK_SET.size}件）`;
+        $('#kioskStatus').textContent=`登録しました（${QUICK_SET.size}枚）`;
         renderReg(name, id, false); flashReg('ok');
         playBeep(true);                          // 保存できてから鳴らす
       }).withFailureHandler(e=>{
         REG_PENDING.delete(key);
-        $('#kioskStatus').textContent='Quick追加エラー: '+(e.message||e);
+        $('#kioskStatus').textContent='登録できませんでした: '+(e.message||e);
         playBeep(false);
       }).addQuick(id);
       return;
@@ -2312,7 +2360,7 @@ function onScan(raw){
     return;
   }
 
-  $('#kioskStatus').textContent='不明なコード:'+raw;
+  $('#kioskStatus').textContent='カードのQRを読んでください。';
   playBeep(false);
 }
 
@@ -2355,7 +2403,7 @@ function cleanupCard(it, manual){
     if(!kana){ text.append(word); return; }
     const ruby=document.createElement('ruby'), rt=document.createElement('rt'); rt.textContent=kana; ruby.append(word,rt); text.appendChild(ruby);
   });
-  const category=document.createElement('small'); category.textContent='新しい区分：'+(CLEANUP_BASIC[it.id]||'未設定（発展編）'); text.appendChild(category); row.appendChild(text); return row;
+  const category=document.createElement('small'); category.textContent='仲間：'+(CLEANUP_BASIC[it.id]||'未設定（発展編）'); text.appendChild(category); row.appendChild(text); return row;
 }
 function cleanupCount(){ $('#cleanupCount').textContent='読めた '+cleanupState.seen.size+' / '+cleanupState.rows.length+' 枚（手でチェックした分もふくむ）'; }
 function cleanupList(){ const box=$('#cleanupList'); box.textContent=''; cleanupSorted(cleanupState.rows).forEach(it=>box.appendChild(cleanupCard(it,true))); }
@@ -2363,7 +2411,7 @@ function resetCleanup(){
   stopCam(); cleanupPhotoToken++;
   const scope=$('#cleanupScope').value;
   cleanupState=createCleanup(cleanupRows(scope,ITEMS,[...QUICK_SET]));
-  $('#cleanupScopeNote').textContent=scope==='selected'?'メニューやカード選択で、いま選んでいるQuickの歴史カードを確認します。範囲はこのチェックの間、固定です。':'歴史カードだけを確認します。';
+  $('#cleanupScopeNote').textContent=scope==='selected'?'選んだ歴史カードを確認します。':'歴史カードだけを確認します。';
   $('#cleanupLast').textContent=cleanupState.rows.length?'カードを読んでください。':'歴史カードが選ばれていません。メニューでセットを選んでください。';
   $('#cleanupLast').style.background=''; $('#cleanupResult').textContent='';
   $('#cleanupPhotoStatus').textContent='写真は何回でも足せます。読めなかったカードは、撮り直すか手でチェックしてください。';
@@ -2459,14 +2507,14 @@ $('#cleanupStop').onclick=stopCam;
       playBeep(false); return;
     }
     panel.appendChild(el('div','bulk-title','見つかったカード　'+c.known.length+' 枚'));
-    panel.appendChild(el('div','bulk-tip',(sid? sid+' の手札に' : 'Quick に')+'登録します。写したカードの枚数と合っているか、確かめてください。'));
+    panel.appendChild(el('div','bulk-tip',(sid? sid+' の手札に' : 'いまのセットに')+'登録します。写したカードの枚数と合っているか、確かめてください。'));
     const group=(label, list, cls)=>{
       if(!list.length) return;
       const g=el('div','bulk-group '+cls); g.appendChild(el('b','',label+'：'+list.length+'枚'));
-      const chips=el('div','bulk-chips'); list.forEach(id=>chips.appendChild(el('span','bulk-chip',nameOf(id)+'（'+id+'）'))); g.appendChild(chips); panel.appendChild(g);
+      const chips=el('div','bulk-chips'); list.forEach(id=>chips.appendChild(el('span','bulk-chip',nameOf(id)))); g.appendChild(chips); panel.appendChild(g);
     };
     group('新しく登録', c.fresh, 'ok'); group('すでに登録済み', c.already, 'dup');
-    if(c.unknown.length){ const g=el('div','bulk-group bad'); g.appendChild(el('b','','アプリにないカード：'+c.unknown.length+'枚（'+c.unknown.join('、')+'）')); panel.appendChild(g); }
+    if(c.unknown.length){ const g=el('div','bulk-group bad'); g.appendChild(el('b','','アプリにないカード：'+c.unknown.length+'枚')); panel.appendChild(g); }
     if(c.other.length) panel.appendChild(el('div','bulk-tip','カード以外のQRが '+c.other.length+' 個ありました（登録しません）。'));
     const row=el('div','row'); row.style.marginTop='8px';
     const reg=button('✅ '+c.fresh.length+'枚を登録する', registerBulk, 'primary');
@@ -2711,6 +2759,7 @@ function getUnionIds(){
   return [...set];
 }
 function baseIdsByScope(){
+  if(typeof sessionIds!=='undefined' && sessionIds!==null) return sessionScope([]);
   const scope=document.querySelector('input[name="scope"]:checked').value;
   let ids=[];
   if(scope==='quick') ids=[...QUICK_SET];
@@ -2764,6 +2813,8 @@ function scheduleAuto(){
   autoTimer = setInterval(()=>tickAuto(sec), 100);
 }
 function tickAuto(totalSec){
+  // 自動送りは制限時間ではない。同じ問題に戻れるようヒント中は保留する。
+  if(typeof gameHintOpen!=='undefined' && gameHintOpen){autoDeadline=Date.now()+totalSec*1000;return;}
   const leftMs = Math.max(0, autoDeadline - Date.now());
   const left = leftMs/1000;
   const ratio = Math.max(0, Math.min(1, 1 - left/totalSec));
@@ -2945,14 +2996,15 @@ function showQ(it){
     return;
   }
 
-  // 画像→答え
+  // 画像→答え：タイトル・番号・出典は答え合わせまで保留する。
+  $('#qid').textContent='';
+  document.documentElement.classList.add('hide-answer');
   $('#answerBox').textContent='';
   $('#prompt').textContent='';
   const my = ++qToken;
   loadImageDelayed($('#img'), it.img, (reveal)=>{
     if(my!==qToken) return;
-    $('#prompt').textContent = it.title || '—';
-    if(typeof reveal==='function'){ reveal(); setImageCredit($('#imgCredit'), imageCredit(it)); }
+    if(typeof reveal==='function') reveal();
     scheduleAuto();
     $('#left').textContent=deckArr.length;
     pushRecent(it.id);
@@ -2990,7 +3042,12 @@ $('#revealFab').onclick=()=>{
   }
   else if(m==='en2ja') ans = currentQ.answer || '';
   else if(m==='ja2en') ans = currentQ.title || '';
-  else ans = currentQ.answer || '';
+  else {
+    document.documentElement.classList.remove('hide-answer');
+    $('#qid').textContent=currentQ.id;
+    setImageCredit($('#imgCredit'), imageCredit(currentQ));
+    ans=[currentQ.title,currentQ.id,currentQ.year,currentQ.answer].filter(Boolean).join(' ／ ');
+  }
   $('#answerBox').textContent = ans || '(未設定)';
 };
 $('#reReadFab').onclick=()=>{
@@ -3020,6 +3077,21 @@ function parseYear(y){
   if(!Number.isFinite(n)) return NaN;
   return isBC ? -Math.abs(n) : n;
 }
+function yearInterval(y){
+  const s=String(y||'').trim();
+  const m=s.match(/^(紀元前|BC\s*)?(\d+)(?:年)?(?:[〜～~–—-](\d+))?(?:年)?(?:ごろ|頃)?$/i);
+  if(!m) return null;
+  const sign=m[1]?-1:1, a=sign*Number(m[2]), b=m[3]?sign*Number(m[3]):a;
+  return {start:Math.min(a,b),end:Math.max(a,b)};
+}
+function unambiguousSortPool(items,n){
+  // 終了年順で、期間の重ならない組合せを最大枚数確保する。
+  const rows=fisherYatesShuffle(items.map(it=>({it,range:yearInterval(it.year)})).filter(x=>x.range));
+  rows.sort((a,b)=>a.range.end-b.range.end);
+  const chosen=[];let end=-Infinity;
+  for(const row of rows){if(row.range.start>end){chosen.push(row.it);end=row.range.end;}}
+  return fisherYatesShuffle(chosen).slice(0,n);
+}
 function startSortGame(){
   hideAllGamePanels();
   $('html').classList.add('compact-game');
@@ -3031,16 +3103,15 @@ function startSortGame(){
 
   // 対象カード（levelフィルタは使う：社会でも使いやすい）
   let ids = filterByLevels(baseIdsByScope());
-  // yearが取れるカードを優先
-  const withYear = ids.map(id=>ITEMS.find(x=>x.id===id)).filter(it=>it && Number.isFinite(parseYear(it.year)));
-  if(withYear.length < n){
-    $('#sortResult').textContent = '年号が入っているカードが足りません';
+  const pool = unambiguousSortPool(ids.map(id=>ITEMS.find(x=>x.id===id)).filter(Boolean),n);
+  if(pool.length < n){
+    $('#sortPool').innerHTML='';$('#sortPick').innerHTML='';
+    $('#sortNextRound').style.display='none';
+    $('#sortResult').textContent = '同年・不明年・期間の重なりを除くとカードが足りません。枚数か範囲を変更してください。';
     sortState=null;
     return;
   }
 
-  fisherYatesShuffle(withYear);
-  const pool = withYear.slice(0, n);
   const correctOrder = [...pool].sort((a,b)=>{
     const ya=parseYear(a.year), yb=parseYear(b.year);
     return asc ? (ya-yb) : (yb-ya);
@@ -3133,6 +3204,9 @@ $('#sortNextRound').onclick=()=>{
 /* ====== ②同じ区分を選ぶ（era/group/region） ====== */
 let matchState=null; // {key, targetValue, options:[item], correctSet:Set(id), selected:Set(id)}
 function startMatchGame(){
+  if(typeof stopCam==='function') stopCam();
+  $('#matchVideo').hidden=true;
+  $('#matchCount').textContent='';
   hideAllGamePanels();
   $('html').classList.add('compact-game');
   $('#matchPanel').style.display='block';
@@ -3145,7 +3219,7 @@ function startMatchGame(){
   $('#matchPrompt').textContent='—';
   $('#matchNextRound').style.display='none';
   const key = $('#matchKey').value; // era/group/region
-  const label = {era:'時代', group:'まとまり', region:'地域'}[key];
+  const label = {era:'時代', group:'区分', region:'地域'}[key];
   const n = Math.max(6, Math.min(16, Number($('#matchN').value||10)));
 
   // 対象カード（levelフィルタも使う）
@@ -3153,7 +3227,7 @@ function startMatchGame(){
   const items = ids.map(id=>ITEMS.find(x=>x.id===id)).filter(Boolean);
 
   // キーが入ってるカードだけ
-  const okItems = items.filter(it=>String(it[key]||'').trim());
+  const okItems = items.filter(it=>classification(it,key));
   if(okItems.length < 2){
     $('#matchResult').textContent = `${label}が入っているカードが足りません`;
     matchState=null;
@@ -3163,7 +3237,7 @@ function startMatchGame(){
   // まず target を決める（同じ値が複数あるものを優先）
   const buckets = new Map(); // value -> items
   okItems.forEach(it=>{
-    const v=String(it[key]||'').trim();
+    const v=classification(it,key);
     if(!buckets.has(v)) buckets.set(v, []);
     buckets.get(v).push(it);
   });
@@ -3176,34 +3250,17 @@ function startMatchGame(){
   fisherYatesShuffle(candidates);
   const [targetValue, sameArr] = candidates[0];
 
-  // 正解をいくつ入れるか（最低2、最大 half）
-  const maxCorrect = Math.max(2, Math.min(sameArr.length, Math.floor(n/2)));
-  fisherYatesShuffle(sameArr);
-  const correct = sameArr.slice(0, maxCorrect);
-
-  // 不正解（他の区分）
-  const others = okItems.filter(it=>String(it[key]||'').trim()!==targetValue);
-  fisherYatesShuffle(others);
-  const need = n - correct.length;
-  if(others.length < need){
-    const used = new Set(others.map(it=>it.id));
-    const extra = (BY[currentSubject]||[]).filter(it=>{
-      if(typeof journey !== 'undefined' && !journeyChildIds([it.id]).length)return false;
-      const value = String(it[key]||'').trim();
-      return value && value!==targetValue && !used.has(it.id);
-    });
-    fisherYatesShuffle(extra);
-    others.push(...extra.slice(0, need - others.length));
-  }
-  const wrong = others.slice(0, need);
-  if(!wrong.length){
-    $('#matchResult').textContent = `ちがう${label}のカードがないため、この問題は始められません`;
-    return;
-  }
+  // 今回の範囲と分類の積集合をすべて正解にする。
+  const correct = sameArr.slice();
+  const others = fisherYatesShuffle(okItems.filter(it=>classification(it,key)!==targetValue));
+  const wrong = others.slice(0, Math.max(0,n-correct.length));
 
   const options = fisherYatesShuffle([...correct, ...wrong]);
+  $('#matchCamStatus').textContent = options.length<n || !wrong.length
+    ? '開始前の案内：この範囲では誤答候補が足りません。範囲を広げず'+options.length+'枚で遊びます'+(!wrong.length?'（すべて正解のカードです）':'')+'。' : '';
+  if($('#matchCamStatus').textContent && typeof alert==='function') alert($('#matchCamStatus').textContent);
   const correctSet = new Set(correct.map(it=>it.id));
-  matchState = { key, targetValue, options, correctSet, selected:new Set(), scored:false };
+  matchState = { key, targetValue, options, scopeSet:new Set(ids), correctSet, selected:new Set(), scored:false };
 
   $('#prompt').textContent = key==='era'
     ? `${targetValue}のカードをぜんぶ選ぼう`
@@ -3224,12 +3281,14 @@ function renderMatchUI(){
   grid.innerHTML='';
   if(!matchState) return;
 
+  $('#matchCount').textContent='集めたカード：'+matchState.selected.size+'枚';
   matchState.options.forEach(it=>{
     const id = it.id;
     const btn = document.createElement('button');
     btn.className = 'cardBtn' + (matchState.selected.has(id) ? ' selected' : '');
     btn.innerHTML = `<div>${escapeHtml(it.title||it.id)}</div>`;
     btn.onclick=()=>{
+      if(matchState.finished) return;
       if(matchState.selected.has(id)) matchState.selected.delete(id);
       else matchState.selected.add(id);
       renderMatchUI();
@@ -3239,15 +3298,27 @@ function renderMatchUI(){
   });
 }
 
+function readMatch(raw){
+  if(!matchState || matchState.finished) return;
+  const m=/^kg:([A-Za-z0-9_-]+)$/.exec(String(raw).trim());
+  if(!m || !matchState.scopeSet.has(m[1])){ $('#matchCamStatus').textContent='今回の範囲のカードではありません'; return; }
+  const id=m[1];
+  if(matchState.selected.has(id)){ $('#matchCamStatus').textContent='このカードは数えました'; return; }
+  matchState.selected.add(id);
+  $('#matchCamStatus').textContent='読めました';
+  renderMatchUI();
+}
+$('#matchRead').onclick=()=>{ if(matchState && !matchState.finished){ $('#matchVideo').hidden=false; startCam('match'); } };
+$('#matchStop').onclick=()=>{ stopCam(); $('#matchVideo').hidden=true; };
 $('#matchClear').onclick=()=>{
-  if(!matchState) return;
+  if(!matchState || matchState.finished) return;
   matchState.selected.clear();
   renderMatchUI();
   $('#matchResult').textContent='—';
   $('#matchNextRound').style.display='none';
 };
 $('#matchCheck').onclick=()=>{
-  if(!matchState) return;
+  if(!matchState || matchState.finished) return;
   const sel = matchState.selected;
   const correctSet = matchState.correctSet;
 
@@ -3267,7 +3338,17 @@ $('#matchCheck').onclick=()=>{
   $('#matchNextRound').style.display='inline-block';
 };
 $('#matchNextRound').onclick=()=>{
+  if(matchState && matchState.finished) return;
   startMatchGame();
+};
+$('#matchFinish').onclick=()=>{
+  if(!matchState || matchState.finished) return;
+  matchState.finished=true;
+  stopCam();$('#matchVideo').hidden=true;
+  const correct=[...matchState.selected].filter(id=>matchState.correctSet.has(id)).length;
+  $('#matchResult').textContent='おしまい！ 最後のお題で集めたカード：'+matchState.selected.size+'枚（お題に合うカード：'+correct+'枚）。共通ポイント：'+$('#commonPt').textContent;
+  $('#matchNextRound').style.display='none';
+  $('#endControls').style.display='block';
 };
 
 /* ====== 共通：ポイント ====== */
@@ -3282,6 +3363,7 @@ function setFocus(on){
   focusToggle.textContent = on ? '□ 解除' : '☰ メニュー';
 }
 // retry=true は「やり直し」: 直前と同じカードをもう一度（重複防止の影響を受けない）
+let activeGameIds=null;
 function startGame(retry){
   const kind = document.querySelector('input[name="gameKind"]:checked')?.value || 'karuta';
   const again = retry && lastIds.length ? lastIds.slice() : null;
@@ -3294,6 +3376,7 @@ function startGame(retry){
       alert('出題対象が0件です。条件を見直してください。');
       return;
     }
+    activeGameIds=ids.slice();
     lastIds = ids.slice();
     setFocus(true);
     setPlaying('karuta');
@@ -3316,11 +3399,12 @@ function startGame(retry){
 
   setFocus(true);
   setPlaying(kind);
+  activeGameIds=filterByLevels(baseIdsByScope());
   if(kind==='sort'){
     $('#setInfo').textContent = `並び替え：${$('#sortN').value}枚/ラウンド`;
     startSortGame();
   }else{
-    $('#setInfo').textContent = `同じ区分：${$('#matchN').value}枚`;
+    $('#setInfo').textContent = 'なかまあつめ：お題に合う紙のカードを机から集めよう';
     startMatchGame();
   }
 }
@@ -3328,6 +3412,10 @@ $('#startGame').onclick=()=>startGame(false);
 
 /* ====== 戻る（途中でもOK） ====== */
 function resetGameUI(){
+  activeGameIds=null;
+  if(typeof gameHintOpen!=='undefined') gameHintOpen=false;
+  document.documentElement.classList.remove('game-hint');
+  if(typeof matchState!=='undefined' && matchState && typeof stopCam==='function') stopCam();
   if(paperState) cancelPaperRead();
   paperState=null; $('#paperPanel').hidden=true;
   document.documentElement.classList.remove('paper-game');
@@ -3355,6 +3443,7 @@ function leaveGame(){
   setFocus(false);
 }
 function backToMenu(){
+  sessionIds=null;
   leaveGame();
   document.querySelector('.tab[data-tab="game"]').click();
 }
@@ -3403,6 +3492,8 @@ function journeyRows(){
     journey.edition==='advanced' ? !Object.hasOwn(CLEANUP_BASIC,it.id) : true) && (!journey.era || it.era===journey.era));
 }
 function journeyStop(){
+  $('#app').classList.remove('v59-history-home');
+  sessionIds=null;
   leaveGame(); stopSpeak(); clearStudyTimer(); stopCam(); cleanupPhotoToken++;
 }
 function journeyHome(){
@@ -3420,46 +3511,63 @@ function journeyCollect(){
 function journeyGo(step){journey.trail.push(journey.step);journey.step=step;journey.page=0;journeyRender();}
 function journeyButton(icon,label,note,action){
   const b=document.createElement('button');b.type='button';b.className='journey-tile';
-  const symbol=document.createElement('span');symbol.className='symbol';symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');
+  const symbol=document.createElement('span');symbol.className='symbol';if(typeof window!=='undefined'&&window.KarutaIcon63)symbol.innerHTML=window.KarutaIcon63(icon);else symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');
   const title=document.createElement('span');title.textContent=label;
+  if(label==='一人で遊ぶ'||label==='みんなで遊ぶ')title.classList.add('v66-mainLabel');
+  const lines={};
+  if(lines[label]){title.textContent='';lines[label].forEach((line,i)=>{if(i)title.append(document.createElement('br'));const part=document.createElement('span');part.textContent=line;title.append(part);});}
   const small=document.createElement('small');small.textContent=note;
-  b.append(symbol,title,small);b.onclick=()=>{if(journey.busy)return;playBeep(true);action();};
+  if(typeof window!=='undefined'&&window.KarutaRuby63){if(lines[label]){title.innerHTML=lines[label].map(line=>'<span class="yk" data-o="'+line+'">'+window.KarutaRuby63(line)+'</span>').join('<br>');}else{title.innerHTML=window.KarutaRuby63(label);title.className='yk';title.dataset.o=label;}}b.append(symbol,title,small);b.onclick=()=>{if(journey.busy)return;playBeep(true);action();};
+  if(label==='一人で遊ぶ'||label==='みんなで遊ぶ'){
+    title.classList.add('v66-mainLabel');
+    if(typeof window!=='undefined'&&window.KarutaRuby63)title.innerHTML='<span>'+window.KarutaRuby63(label.replace('遊ぶ',''))+'</span><span>'+window.KarutaRuby63('遊ぶ')+'</span>';
+  }
   $('#journeyChoices').appendChild(b);return b;
 }
 function journeyRender(){
   document.querySelectorAll('#app>.box').forEach(e=>e.style.display='none');
   $('#journey').hidden=false;$('#journeyBar').hidden=false;
+  $('#journeyChoices').classList.toggle('v59-home',journey.step==='home'&&currentSubject==='history');
+  $('#app').classList.toggle('v59-history-home',journey.step==='home'&&currentSubject==='history');
+  $('#v59-homeHint').hidden=true;
   $('#journeyChoices').textContent='';$('#journeyPages').textContent='';$('#journeySummary').textContent='';$('#journeyNotice').textContent='';
   $('#teacherEntry').hidden=journey.step!=='home';
   const step=journey.step,number={home:1,cards:2,kind:3,ready:4}[step]||1;
+  $('#app').classList.toggle('v61-cleanup-route',journey.activity==='cleanup'&&step!=='home');
   $('#journeyDots').textContent='●'.repeat(number)+'○'.repeat(4-number);
   $('#journeyDots').setAttribute('aria-label',number+' / 4');
-  $('#journeyNow').textContent=step==='home'?'':({game:'あそぶ',study:'おぼえる',cleanup:'かたづけ'})[journey.activity];
-  const titles={home:'なにをする？',cards:'どのカード？',kind:journey.activity==='study'?'どうやっておぼえる？':journey.activity==='cleanup'?'どうやってたしかめる？':'どうやってあそぶ？',ready:'じゅんびはいい？'};
-  $('#journeyTitle').textContent=titles[step];
+  $('#journeyNow').textContent=step==='home'?'':({game:'遊ぶ',study:'覚える',cleanup:'片づけ'})[journey.activity];
+  const titles={home:'歴史カルタ',cards:'どのカード？',kind:journey.activity==='study'?'覚え方を選ぶ':journey.activity==='cleanup'?'確認方法を選ぶ':'遊び方を選ぶ',ready:'準備の確認'};
+  $('#journeyTitle').textContent=titles[step];if(typeof window!=='undefined'&&window.KarutaRuby63&&step==='home')$('#journeyTitle').innerHTML='<span class="v65-formal">学びバトル</span><strong class="v65-logo">まなバト</strong><span class="v65-subtitle">― <ruby>歴史編<rt>れきしへん</rt></ruby> ―</span>';
   if(step==='home'){
-    [['🎴','あそぶ','みんなでチャレンジ','game'],['🌱','おぼえる','ひとりでチャレンジ','study'],['📦','かたづけ','カードをそろえよう','cleanup']].forEach(([icon,label,note,a])=>journeyButton(icon,label,note,()=>{journey.activity=a;journey.era='';journeyGo('cards');}));
-    journeyButton('📷','あつめる','カードをカメラで読む',journeyCollect);
+    if(currentSubject==='history'){
+      journeyButton('👤','一人で遊ぶ','',()=>window.KarutaGame.open('solo'));
+      journeyButton('👥','みんなで遊ぶ','',()=>window.KarutaGame.open('group'));
+    }else journeyButton('🎴','遊ぶ','',()=>{journey.activity='game';journeyGo('cards');});
+    journeyButton('book','一人で覚える','',()=>{journey.activity='study';journey.era='';journeyGo('cards');});
+    journeyButton('📷','カード登録','',journeyCollect);
+    if(currentSubject==='history')journeyButton('idea','ヒントシート','',()=>window.KarutaGame.openHints());
+    journeyButton('📦','片付け','',()=>{journey.activity='cleanup';journey.era='';journeyGo('cards');});
   }else if(step==='cards'){
     const history=currentSubject==='history'||journey.activity==='cleanup';
-    if(journey.activity==='cleanup' && currentSubject!=='history')$('#journeyNotice').textContent='かたづけチェックは歴史カード用です。';
-    const choices=history ? [['🌟','標準編','basic'],['🎒','いまのセット','quick']] : [['🌟','ぜんぶ','all'],['🎒','いまのセット','quick']];
+    if(journey.activity==='cleanup' && currentSubject!=='history')$('#journeyNotice').textContent='片づけチェックは歴史カード用です。';
+    const choices=history ? [['🌟','すべてのカード','basic'],['🎒','いまのセット','quick']] : [['🌟','ぜんぶ','all'],['🎒','いまのセット','quick']];
     choices.forEach(([icon,label,edition])=>journeyButton(icon,label,edition==='quick'?'あつめたカードもここから':'',()=>{journey.edition=edition;journey.era='';journeyGo('kind');}));
-    if(history){
+    if(history && $('#app').classList.contains('teacher-room')){
       const b=journeyButton('🚧','発展編（開発中）','開発中',()=>{});b.disabled=true;b.setAttribute('aria-disabled','true');
     }
   }else if(step==='kind'){
-    const choices=journey.activity==='game' ? [['📷','カルタ（紙のカードをつかう）','とったカードのQRをよもう','paper'],['🎴','カルタ（画面だけ）','よみふだをきこう','karuta'],['⏳','ならびかえ','ふるい順にならべよう','sort'],['🧩','なかまあつめ','おなじ区分をえらぼう','match']] :
-      journey.activity==='study' ? [['🌱','ぜんぶおぼえる','こたえを見てたしかめよう','study'],['🌟','もういちど','まだおぼえていないカード','unknown']] :
+    const choices=journey.activity==='game' ? [['📷','カルタ（紙のカードをつかう）','とったカードのQRをよもう','paper'],['🎴','カルタ（画面だけ）','よみふだをきこう','karuta'],['⏳','ならびかえ','ふるい順にならべよう','sort'],['🧩','区分でなかまあつめ（新しい区分）','お題に合う紙のカードを机から集めよう','match'],['🕰️','時代でなかまあつめ（ERA）','お題の時代の紙のカードを机から集めよう','matchEra']] :
+      journey.activity==='study' ? [['🌱','ぜんぶ覚える','こたえを見てたしかめよう','study'],['🌟','もういちど','まだおぼえていないカード','unknown']] :
       [['📷','カメラ','QRをよもう','camera'],['🖼️','写真','まとめてよもう','photo'],['✋','手でチェック','カードを見てえらぼう','manual']];
     choices.forEach(([icon,label,note,kind])=>journeyButton(icon,label,note,()=>{journey.kind=kind;journeyGo('ready');}));
   }else if(step==='ready'){
-    const labels={paper:'カルタ（紙のカードをつかう）',karuta:'カルタ（画面だけ）',sort:'ならびかえ',match:'なかまあつめ',study:'ぜんぶおぼえる',unknown:'もういちど',camera:'カメラ',photo:'写真',manual:'手でチェック'};
-    $('#journeySummary').textContent=({basic:'標準編',advanced:'発展編',quick:'いまのセット',all:'ぜんぶ'})[journey.edition]+' ／ '+(journey.era||'ぜんぶ')+' ／ '+journeyRows().length+'枚 ／ '+labels[journey.kind];
+    const labels={paper:'カルタ（紙のカードをつかう）',karuta:'カルタ（画面だけ）',sort:'ならびかえ',match:'区分でなかまあつめ（新しい区分）',matchEra:'時代でなかまあつめ（ERA）',study:'ぜんぶ覚える',unknown:'もういちど',camera:'カメラ',photo:'写真',manual:'手でチェック'};
+    $('#journeySummary').textContent='使うカード '+journeyRows().length+'枚 ／ '+labels[journey.kind];
     const b=journeyButton('✨','はじめる！','',journeyLaunch);b.id='journeyLaunch';b.disabled=!journeyRows().length;
   }
   if(currentSubject==='history' && ['game','study'].includes(journey.activity) && ['cards','kind','ready'].includes(step)){
-    $('#journeyNotice').textContent += ' あそぶ・おぼえるでは標準編だけをつかいます。あつめたカードは「いまのセット」からえらべます。';
+    $('#journeyNotice').textContent += ' 登録したカードは「いまのセット」からえらべます。';
     if(journey.edition==='quick' && quickInSubject().some(id=>!Object.hasOwn(CLEANUP_BASIC,id)))
       $('#journeyNotice').textContent += ' いまのセットにある発展編は出しません。発展編の登録はそのまま残ります。';
   }
@@ -3468,23 +3576,19 @@ function journeyRender(){
   $('#journeyChoices button:not(:disabled)')?.focus();
 }
 async function journeyLaunch(){
-  if(journey.busy)return;
+  if(journey.busy || journey.step==='running')return;
   const ids=journeyRows().map(it=>it.id);if(!ids.length)return;
   journey.busy=true;$('#journeyLaunch').disabled=true;$('#journeyBack').disabled=true;
   try{
-    // 範囲選択を従来の「いまのセット」へ反映。他教科の選択は保持する。
-    if(journey.activity!=='cleanup' && (journey.edition!=='quick'||journey.era)){
-      const keepAdvanced=journey.edition==='quick' && currentSubject==='history' ? quickInSubject().filter(id=>!Object.hasOwn(CLEANUP_BASIC,id)) : [];
-      QUICK_SET=new Set((await gs('replaceQuickSubject',[...subjectIdSet()],ids.concat(keepAdvanced))).map(String));
-      selectedMenuId=null;selectedMenuGameMode=null;$('#selectedMenu').textContent='未選択';updateQuickCount();
-    }
+    sessionIds=journey.activity==='cleanup' ? null : ids.slice();
     $('#journey').hidden=true;journey.step='running';
     document.querySelector('.tab[data-tab="'+journey.activity+'"]').click();
     if(journey.activity==='game'){
       document.querySelector('input[name="scope"][value="quick"]').checked=true;
-      document.querySelector('input[name="gameKind"][value="'+journey.kind+'"]').checked=true;
+      document.querySelector('input[name="gameKind"][value="'+(journey.kind==='matchEra'?'match':journey.kind)+'"]').checked=true;
+      if(journey.kind==='match'||journey.kind==='matchEra') $('#matchKey').value=journey.kind==='matchEra'?'era':'group';
       updateGameKindUI();startGame(false);
-      if(!playing){journey.step='ready';journeyRender();}
+      if(!playing){sessionIds=null;journey.step='ready';journeyRender();}
     }else if(journey.activity==='study'){
       prepStudy();$('#studyScope').value='quick';$('#studyOnlyNg').checked=journey.kind==='unknown';$('#studyStart').click();
     }else{
@@ -3543,6 +3647,42 @@ $('#cleanupReset').onclick=()=>resetCleanup();
 // 自動送り中の一時停止は、子どもの画面でも常に操作できる。
 $('#studyMsg').before($('#studyPause'),$('#studyCount'));
 /* JOURNEY-END */
+// The used set is passed in memory; the registered set is never overwritten.
+let v60CleanupSet=null;
+const resetCleanupV60=resetCleanup;
+resetCleanup=function(){
+ resetCleanupV60();if(!v60CleanupSet)return;
+ cleanupState=createCleanup(ITEMS.filter(c=>v60CleanupSet.ids.includes(c.id)));
+ $('#cleanupScope').disabled=true;
+ $('#cleanupScopeNote').textContent=v60CleanupSet.name+'：'+cleanupState.rows.length+'枚（ゲームで使ったカード）';
+ ['cleanupStart','cleanupAlbum','cleanupPhoto','cleanupFinish'].forEach(id=>$('#'+id).disabled=!cleanupState.rows.length);
+ cleanupCount();cleanupList();
+};
+const journeyHomeV60=journeyHome;
+journeyHome=function(){v60CleanupSet=null;$('#cleanupScope').disabled=false;journeyHomeV60();};
+window.KarutaCleanup=function(used){
+ journeyStop();v60CleanupSet={name:used.name,ids:used.ids.slice()};journey.activity='cleanup';journey.kind='manual';journey.step='running';journey.era='';
+ $('#journey').hidden=true;$('#journeyNow').textContent='かたづけ';document.querySelector('.tab[data-tab="cleanup"]').click();
+ resetCleanup();$('#cleanupManual').open=true;
+};
+const cleanupBackV60=$('#journeyBack').onclick;
+$('#journeyBack').onclick=()=>{if(v60CleanupSet){if(confirm('かたづけを終了してホームへ戻りますか？'))journeyHome();return;}cleanupBackV60();};
 </script>
+<div id="v59-root" hidden><button id="v59-exit" aria-label="歴史のホームへ">ホーム</button><section id="v59-setup" hidden><div id="v59-setupContent"><h1>カードと遊び方</h1><button id="v59-homeButton">歴史のホームへ</button>
+<label id="v59-developmentKind" hidden>ゲーム <select id="v59-gameKind"><option value="karuta">カルタ（紙・画面）</option><option value="sort">ならびかえ（順番タップ）</option><option value="match">区分でなかまあつめ</option><option value="matchEra">時代でなかまあつめ</option></select></label>
+<div id="v59-groupOptions" hidden><label>紙のカルタ <select id="v59-groupMode"><option value="qr">QRで正誤と音だけ</option><option value="progress">カメラなし：出題と進行のみ</option></select></label></div><p id="v59-modeLabel"></p>
+<fieldset id="v59-soloOptions"><legend>ひとりの遊び方</legend><label>カード <select id="v59-playMode"><option value="screen">紙なし：画面の4択</option><option value="qr">紙あり：QR自動採点</option><option value="self">紙あり：自己採点</option><option value="practice">紙あり：点数なし練習</option></select></label></fieldset>
+<div id="v59-presentationWrap"><label>出題の読み上げ <select id="v59-presentation"><option value="both">音声と文字の両方</option><option value="text">文字のみ</option><option value="audio">音声のみ</option></select></label></div>
+<details><summary>カードを選ぶ <strong id="v59-count"></strong></summary><button id="v59-allCards">すべてのカードに戻す</button><p>区分の中・時代の中は「どれか」、区分と時代の間は「両方」に合うカード。未選択はすべてです。</p><fieldset><legend>仲間で選ぶ</legend><div id="v59-categories" class="checks"></div></fieldset><fieldset><legend>時代（複数選択）</legend><div id="v59-eras" class="checks"></div></fieldset><details><summary>個別に外す・戻す</summary><div id="v59-cardList" class="checks"></div></details></details>
+<details><summary>セットを保存・編集・複製</summary><label>保存したセット <select id="v59-savedSets"><option value="">新しいセット</option></select></label><button id="v59-loadSet">読み込んで編集</button><label>セット名 <input id="v59-setName" maxlength="60" placeholder="例：飛鳥のカルタ"></label><button id="v59-saveSet">保存（読み込んだセットは更新）</button><button id="v59-duplicateSet">別名で複製</button><button id="v59-quickSet">いまのセットを読む</button><p id="v59-saveStatus" role="status"></p></details>
+<details id="v59-advanced"><summary>詳細選ぶ</summary><label>出題のしかた <select id="v59-method"><option value="review">復習（まちがい・パスをもう一度）</option><option value="once">取り切り（一度ずつ）</option></select></label><label>ゲーム全体の時間 <select id="v59-totalLimit"><option value="0">無制限</option><option value="180">3分</option><option value="300">5分</option><option value="600">10分</option><option value="900">15分</option></select></label><label>問題の進め方 <select id="v59-advance"><option value="manual">自分で次へ</option><option value="auto">自動で次へ</option></select></label><label>出題数 <select id="v59-questionCount"><option>5</option><option selected>10</option><option>20</option><option>30</option><option value="all">全問</option></select></label><label hidden>遊ぶ速さ <select id="v59-timing"><option value="normal">通常（時間制限なし）</option><option value="attack">タイムアタック</option></select></label><label>1問の時間 <select id="v59-timeLimit"><option value="0">無制限</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>60</option></select> 秒</label><label><input id="v59-sound" type="checkbox" checked>音（読み上げ・効果音）</label><label>読み上げ速度 <select id="v59-rate"><option value="0.7">ゆっくり</option><option value="0.9" selected>ふつう</option><option value="1.1">はやめ</option></select></label></details>
+<div class="rule"><h2>はじめる前に</h2><p id="v59-rules"></p></div></div><div id="v59-setupActions"><p id="v59-startNotice" role="status"></p><button id="v59-start" class="primary">この設定で遊ぶ</button><button id="v59-setupHint">ヒントシート</button></div></section>
+<section id="v59-game" hidden><div class="actions"><strong id="v59-progress"></strong><span id="v59-clock" role="timer"></span><span id="v59-score"></span><span id="v59-verified" hidden></span><button id="v59-gameHint" aria-label="ヒントシート">ヒント</button><label><input type="checkbox" id="v59-gameSound" checked>音</label></div><p id="v59-feedback" role="status" aria-live="polite"></p><div id="v59-gameContent"><p id="v59-pausedNotice" hidden role="status">一時停止中。ヒントを見ても時計は止まったままです。</p><h1>カルタ</h1><p id="v59-question" class="question"></p><p id="v59-speechStatus" role="status"></p>
+<div id="v59-paperControls"><button id="v59-cameraStart">カメラでQRを読む</button><button id="v59-cameraStop">カメラなしで進める</button><video id="v59-video" playsinline muted hidden></video><p id="v59-cameraStatus" role="status"></p><button id="v59-reveal">答えを見る</button><div id="v59-selfGrade" hidden><button id="v59-selfCorrect">正解</button><button id="v59-selfWrong">不正解</button></div></div>
+<article id="v59-answer" hidden></article></div><div id="v59-choices" class="choices"></div><div id="v59-controls" class="actions"><button id="v59-repeat">もう一度読む</button><button id="v59-pause">一時停止</button><button id="v59-pass">パス</button><button id="v59-next" class="primary">次の問題へ</button><button id="v59-finish">ゲーム終了</button></div></section>
+<section id="v59-result" hidden><div class="celebration" aria-hidden="true"></div><h1>今回の結果</h1><p id="v59-resultText"></p><p id="v59-usedSet"></p><div class="resultActions"><button id="v59-again" class="primary">もう一度遊ぶ</button><button id="v59-retryMissed">間違えた問題に再挑戦</button><button id="v59-cleanup">片づけ</button><button id="v59-resultHome">ホームへ戻る</button></div></section>
+<section id="v59-hints" hidden><div class="actions noPrint"><button id="v59-closeHint" aria-label="元の画面に戻る">戻る</button><button id="v59-printHint" aria-label="このヒントを印刷">印刷</button><span id="v59-hintClock"></span></div><h1>ヒントシート</h1><p>何度見ても減点なし。ゲーム中の時計は進みます。</p><p id="v59-hintCount"></p><div id="v59-hintRows"></div></section>
+</div>
+<script src="game_karuta.js"></script>
 </body>
 </html>

@@ -1,0 +1,1090 @@
+/* v59: 新しい画面だけに適用。旧印刷・ゲームのスタイルは保持する。 */
+#v59-root[hidden],#v59-root [hidden]{display:none!important}
+#v59-root{box-sizing:border-box;max-width:1050px;margin:auto;padding:12px 20px;color:#382d29;background:white;font-size:17px;line-height:1.6}
+#v59-root *{box-sizing:border-box;min-width:0}
+#v59-root h1{font-size:1.5rem;margin:8px 0}
+#v59-root h2{font-size:1.15rem;margin:6px 0}
+#v59-root button,#v59-root select,#v59-root input{font:inherit;max-width:100%}
+#v59-root button,#v59-root select,#v59-root input:not([type]){border:2px solid #ceb4a8;border-radius:18px;padding:9px 14px;background:white;color:#713417}
+#v59-root button{cursor:pointer;min-height:46px;margin:4px;box-shadow:0 3px 0 #cba989}
+#v59-root button:focus-visible,#v59-root summary:focus-visible{outline:3px solid #934b36;outline-offset:3px}
+#v59-root button:disabled{opacity:.5;cursor:default}
+#v59-root .primary{background:#934b36;color:white}
+#v59-root .optionTiles{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#v59-root .optionTiles button{background:#fff7ed;border-radius:20px;min-width:64px}
+#v59-root #v59-soloOptions>label{display:block}
+#v59-root #v59-soloOptions .optionTiles{display:grid;grid-template-columns:1fr 1fr}
+#v59-root #v59-soloOptions .optionTiles button{min-height:64px;padding:8px;font-size:16px}
+#v59-root .optionTiles button[aria-pressed=true]{background:#934b36;color:white;border-color:#713417;box-shadow:inset 0 0 0 2px white}
+#v59-root #v59-sound,#v59-root #v59-gameSound{appearance:none;width:42px;height:24px;border-radius:20px;background:#aaa;vertical-align:middle;position:relative;cursor:pointer;margin-right:8px}
+#v59-root #v59-sound:checked,#v59-root #v59-gameSound:checked{background:#934b36}
+#v59-root #v59-sound:after,#v59-root #v59-gameSound:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white}
+#v59-root #v59-sound:checked:after,#v59-root #v59-gameSound:checked:after{left:21px}
+#v59-root input:focus-visible{outline:3px solid #934b36;outline-offset:3px}
+#v59-root #v59-setup{display:flex;flex-direction:column;overflow:hidden}
+#v59-setupContent{flex:1;min-height:0;overflow:auto}
+#v59-setupActions{flex:none;background:white;border-top:1px solid #e5d8d0}
+#v59-root #v59-controls{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-top:1px solid #e5d8d0;background:white}
+#v59-root #v59-controls button{margin:2px;padding:8px 4px}
+#v59-root #v59-feedback:empty{display:none}
+#v59-root #v59-feedback{flex:none;text-align:center;border-radius:16px}
+#v59-root #v59-feedback.correct{font-size:32px;animation:answerGlow .65s ease-out}
+#v59-root #v59-feedback.wrong{border:2px solid #932b23;background:#fff0ed}
+#v59-root .celebration{font-size:54px;text-align:center;animation:answerGlow .8s ease-out}
+#v59-root .resultActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v59-root #v59-result{display:flex;flex-direction:column;overflow:hidden}
+#v59-root #v59-resultText{flex:1;min-height:0;overflow:auto;margin:4px 0}
+#v59-root #v59-usedSet{flex:none;max-height:3.2em;overflow:auto;overflow-wrap:anywhere;margin:4px 0}
+#v59-root .resultActions,#v59-root .celebration,#v59-root #v59-result h1{flex:none}
+@keyframes answerGlow{0%{box-shadow:0 0 0 7px #ffd477;transform:scale(.98)}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#v59-root *,#journeyChoices *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){#v59-root #v59-controls{grid-template-columns:repeat(3,minmax(0,1fr))}#v59-root #v59-controls button{font-size:14px;min-height:38px}}
+@media(max-height:500px){
+ #v59-root{padding:3px 8px!important;font-size:14px}
+ #v59-root button{min-height:32px;padding:3px 7px;margin:2px}
+ #v59-root #v59-controls button{min-height:32px;padding:3px}
+ #v59-root #v59-game>.actions{gap:3px;font-size:12px;line-height:1.3}
+ #v59-root #v59-feedback.correct{font-size:24px;margin:2px}
+ #v59-root .celebration{font-size:28px}
+ #v59-root h1{font-size:20px;margin:2px}
+ #v59-root .resultActions{gap:2px}
+ #app.v59-history-home #journeyDots,#app.v59-history-home #journeyChoices small{display:none}
+ #app.v59-history-home #journeyTitle{font-size:20px;margin:2px}
+ #journeyChoices.v59-home .journey-tile,#journeyChoices.v59-home .journey-tile:nth-child(-n+2){min-height:48px;padding:3px;font-size:17px}
+ #journeyChoices.v59-home .symbol{font-size:20px}
+}
+#v59-root label{display:inline-block;margin:5px}
+#v59-root fieldset,#v59-root details{border:1px solid #e5d8d0;border-radius:16px;padding:10px;margin:10px 0}
+#v59-root summary{cursor:pointer;font-weight:bold}
+#v59-root .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));max-height:260px;overflow:auto}
+#v59-root .checks input{width:20px;height:20px;accent-color:#934b36}
+#v59-root .rule{border-left:4px solid #934b36;padding:8px 12px;background:#fcf7f3}
+#v59-root .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#v59-root .question{font-size:clamp(20px,3vw,30px);padding:14px;background:#fcf7f3;border-radius:18px;margin:8px 0;overflow-wrap:anywhere}
+#v59-root .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v59-root .choices button{min-height:80px;background:#fff8db;font-weight:bold;font-size:1.2rem}
+#v59-root .correct{color:#195b38;background:#e7f6ec}
+#v59-root .wrong,#v59-startNotice{color:#932b23}
+#v59-root #v59-feedback{font-size:1.3rem;font-weight:bold;margin:6px 0}
+#v59-root #v59-answer{border:2px solid #ceb4a8;border-radius:16px;padding:10px}
+#v59-root img{max-width:100%;max-height:250px;object-fit:contain}
+#v59-root video{width:100%;max-width:300px;max-height:160px}
+#v59-root .hintRow{display:grid;grid-template-columns:240px 1fr;gap:16px;border-bottom:1px solid #d8c7bc;padding:16px 0;break-inside:avoid}
+#v59-root .hintRow img{width:100%}
+#v59-root #v59-next{position:sticky;bottom:6px;z-index:2}
+#v59-root #v59-homeButton{display:none}
+html.v59-active,html.v59-active body{height:100%;height:100dvh;overflow:hidden}
+html.v59-active body{margin:0;padding:0;min-height:0;background:white}
+html.v59-active #v59-root{height:100%;overflow:hidden;padding-bottom:12px;display:flex;flex-direction:column}
+#v59-root>button{align-self:flex-start;flex:none}
+#v59-root>section{min-height:0;overflow:auto;flex:1}
+#v59-root #v59-game{display:flex;flex-direction:column;overflow:hidden}
+#v59-root #v59-gameContent{flex:1;min-height:0;overflow:auto}
+#v59-root #v59-game>.actions,#v59-root #v59-next{flex:none}
+html.v59-active #autoFab,html.v59-active #exitFab,html.v59-active #setFab,html.v59-active #muteFab{display:none!important}
+html.v59-group .common-inline{display:none!important}
+
+.teacher-only{display:none} .teacher-room .teacher-only{display:block}
+@media screen{body{background:white}#app.v59-history-home #gameStatus{display:none}#app.v59-history-home #teacherEntry{display:inline-block;margin:8px 4px}}
+#appVersion{float:right;font-size:12px;color:#75665e}
+@media screen{
+ #app.v59-history-home:not(.teacher-room)>.hide-when-focus{display:none}
+ #app.v59-history-home #journey{margin-bottom:0;padding:8px}
+ #journeyChoices.v59-home{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:6px}
+ #journeyChoices.v59-home .journey-tile{grid-column:span 2;min-height:84px;padding:8px;font-size:20px;border-radius:24px}
+ #journeyChoices.v59-home .journey-tile:nth-child(-n+2){grid-column:span 3;min-height:135px;background:#fff4e9;font-size:clamp(20px,3vw,30px)}
+ #journeyChoices.v59-home .symbol{font-size:30px;margin:0 4px}
+ #journeyChoices.v59-home small{font-size:14px}
+ #app.v59-history-home #journeyNotice:empty{display:none}
+ #v59-homeHint[hidden]{display:none}
+}
+@media(max-width:600px){
+ #v59-root{padding:8px 10px;font-size:16px}
+ #v59-root .hintRow{grid-template-columns:1fr}
+ #v59-root .choices{gap:5px}
+ #journeyChoices.v59-home{gap:6px}
+ #journeyChoices.v59-home .journey-tile{font-size:16px;padding:4px;min-height:68px}
+ #journeyChoices.v59-home .journey-tile:nth-child(-n+2){min-height:100px;font-size:19px}
+ #journeyChoices.v59-home .symbol{font-size:24px}
+}
+@media print{
+ #v59-root{display:none}
+ html.v59-hints body>*:not(#v59-root){display:none!important}
+ html.v59-hints,html.v59-hints body{height:auto!important;overflow:visible!important}
+ html.v59-hints #v59-root{display:block!important;height:auto;overflow:visible;max-width:none;padding:0}
+ html.v59-hints #v59-hints{overflow:visible}
+ html.v59-hints #v59-root>button,html.v59-hints #v59-root>section:not(#v59-hints),#v59-root .noPrint{display:none!important}
+ #v59-root .hintRow{grid-template-columns:55mm 1fr;font-size:11pt;gap:6mm;padding:6mm 0}
+ #v59-root .hintRow img{max-height:55mm}
+}
+
+/* Keep the main controls visible even on short landscape screens. */
+@media screen and (max-height:500px){
+ #app.v59-history-home #journeyBar{margin:0 auto;gap:2px}
+ #app.v59-history-home #journeyBack{font-size:16px;min-width:0;padding:3px 10px;min-height:32px}
+ #app.v59-history-home #journey{margin:0 auto}
+ #app.v59-history-home #journeyChoices .journey-tile{line-height:1.2;box-shadow:0 3px 0 #cba989;min-height:48px}
+ #journeyChoices.v59-home .journey-tile,#journeyChoices.v59-home .journey-tile:nth-child(-n+2){min-height:46px;padding:3px;font-size:16px}
+ #journeyChoices.v59-home .symbol{font-size:20px}
+ #app.v59-history-home #journeyChoices{gap:4px;padding:2px}
+ #app.v59-history-home #journey{padding:2px}
+ #app.v59-history-home #teacherEntry,#app.v59-history-home #v59-homeHint{padding:4px 8px;margin:2px;font-size:13px}
+}
+#app:not(.teacher-room) #qidWrap{display:none}
+#app:not(.teacher-room) #cleanupScopeNote{display:block}
+@media screen and (max-height:500px){#v59-root #v59-gameContent>h1{display:none}#v59-root #v59-feedback{font-size:18px;line-height:1.3;margin:3px 0}#v59-root #v59-controls button{font-size:12px;white-space:nowrap}}
+#v59-root #v59-hints{display:flex;flex-direction:column;overflow:hidden}
+#v59-hintRows{min-height:0;overflow:auto;flex:1}
+#v59-root #v59-hints>.actions{flex:none}
+@media print{html.v59-hints #v59-hints{display:block!important}html.v59-hints #v59-hintRows{overflow:visible}}
+
+#journeyChoices.v59-home .journey-tile>span:not(.symbol){display:inline-block;vertical-align:middle}
+#journeyChoices.v59-home .journey-tile>span:not(.symbol)>span{white-space:nowrap}
+#v59-root #v59-answer{animation:answerGlow .65s ease-out}
+@media(prefers-reduced-motion:reduce){#v59-root #v59-answer{animation:none}}
+
+/* v61: child-facing switch tiles; teacher controls and print keep their own layout. */
+@media screen {
+ #v59-root button{width:144px;min-height:80px;margin:4px;padding:6px;border-radius:20px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+ #v59-root .tileIcon{display:block;font-size:22px;line-height:1.1;margin-bottom:4px}
+ #v59-root #v59-exit,#v59-root #v59-gameHint,#v59-root #v59-closeHint,#v59-root #v59-printHint{width:112px;height:56px;min-height:56px;font-size:14px;padding:3px 6px;border-radius:18px}
+ #v59-root #v59-exit{margin-top:0}
+ #v59-root #v59-controls{grid-template-columns:repeat(5,minmax(0,160px));justify-content:center;gap:6px;padding:6px 0}
+ #v59-root #v59-controls button{width:100%;height:80px;min-height:80px;margin:0;padding:4px;white-space:normal;font-size:14px}
+ #v59-root #v59-next{position:static;background:#934b36;color:white;border-color:#713417}
+ #v59-root .choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:800px;margin:0 auto;gap:8px}
+ #v59-root .choices button{width:100%;height:auto;min-height:96px;aspect-ratio:2 / 1;margin:0;padding:10px;border-radius:22px}
+ #v59-root .optionTiles,#v59-root #v59-soloOptions .optionTiles{display:grid;grid-template-columns:repeat(auto-fit,144px);gap:8px}
+ #v59-root .optionTiles button,#v59-root #v59-soloOptions .optionTiles button{width:144px;height:104px;min-height:104px;margin:0;padding:6px;font-size:16px}
+ #v59-root #v59-soloOptions>label,#v59-root #v59-advanced>label,#v59-root #v59-groupOptions>label{display:block}
+ #v59-root #v59-setupActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 0}
+ #v59-root #v59-startNotice{width:100%;margin:0}
+ #v59-root #v59-startNotice:empty{display:none}
+ #v59-root #v59-start{width:min(192px,48%);min-height:104px;margin:0;font-size:17px}
+ #v59-root #v59-setupHint{width:144px;height:80px;margin:0}
+ #v59-root .resultActions{grid-template-columns:repeat(2,minmax(0,192px));justify-content:center;gap:8px}
+ #v59-root .resultActions button{width:100%;height:104px;margin:0;font-size:16px}
+ #v59-root #v59-sound,#v59-root #v59-gameSound{appearance:none;width:48px;height:48px;flex:none;margin:0 6px 0 0;border:2px solid #ceb4a8;border-radius:16px;box-shadow:0 3px 0 #cba989}
+ #v59-root #v59-sound:after,#v59-root #v59-gameSound:after{content:'♪';background:transparent;left:12px;top:8px;width:auto;height:auto;color:white;font-size:22px}
+ #v59-root label:has(>#v59-sound){display:flex!important;align-items:center;width:144px;min-height:96px;padding:6px;border:2px solid #ceb4a8;border-radius:20px;background:#fff7ed}
+ #v59-root label:has(>#v59-gameSound){display:flex;align-items:center;margin:0}
+ #v59-root summary{min-height:48px;padding:10px 4px}
+ #v59-root .checks label{min-height:48px}
+ #app:not(.teacher-room) #journeyBack,#app:not(.teacher-room) #v59-homeHint,#app:not(.teacher-room) #teacherEntry{box-sizing:border-box;min-width:0;width:112px;min-height:56px;height:56px;padding:4px 6px;border-radius:18px;font-size:14px;white-space:normal;line-height:1.3}
+ #app:not(.teacher-room) #v59-homeHint:before{content:'▤';display:block;font-size:20px}
+ #app:not(.teacher-room) #teacherEntry{width:120px;height:64px}
+ #app:not(.teacher-room) #journeyChoices{max-width:720px;margin:auto}
+ #app:not(.teacher-room) #journeyChoices.v59-home .journey-tile{aspect-ratio:1.8;min-height:96px;line-height:1.3}
+ #app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){min-height:120px}
+ #app:not(.teacher-room) #tab-cleanup button{min-width:48px;min-height:80px;width:144px;max-width:100%;border-radius:20px;white-space:normal;padding:6px}
+}
+@media screen and (max-width:600px){
+ #v59-root #v59-controls{grid-template-columns:repeat(3,minmax(0,160px))}
+ #v59-root #v59-game>.actions{gap:4px;font-size:13px;line-height:1.3}
+ #v59-root #v59-gameContent>h1{margin:0;font-size:20px}
+ #v59-root #v59-soloOptions{padding:6px;margin:6px 0}
+ #v59-root .optionTiles,#v59-root #v59-soloOptions .optionTiles{grid-template-columns:repeat(2, minmax(0,144px))}
+ #v59-root .optionTiles button,#v59-root #v59-soloOptions .optionTiles button{width:100%}
+ #app:not(.teacher-room) #journeyChoices.v59-home .journey-tile{font-size:14px;min-height:96px}
+ #app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){font-size:19px}
+}
+@media screen {
+ #app:not(.teacher-room) #journeyChoices .journey-tile{min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+ #app:not(.teacher-room) #journeyChoices .journey-tile>span:not(.symbol)>span{white-space:normal}
+}
+@media screen {#app:not(.teacher-room) #journeyChoices.v59-home .journey-tile{width:100%;aspect-ratio:auto}#app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:180px}#app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:120px}}
+@media screen and (max-width:600px){#app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:120px}#app:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:100px}}
+@media screen {
+ #app.v59-history-home:not(.teacher-room) #journeyChoices{max-width:600px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:144px;min-height:144px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:100px}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{margin:6px 0}
+ #app.v59-history-home:not(.teacher-room) #journeyBar{margin:4px auto}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices small{margin-top:4px}
+}
+@media screen and (max-width:600px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:120px;min-height:120px}}
+@media screen {#app:not(.teacher-room) #soundBtn{box-sizing:border-box;width:112px;min-width:48px;height:56px;min-height:56px;padding:4px;border-radius:18px;font-size:14px;white-space:normal}}
+@media screen {
+ #v59-root #v59-choices{flex:none;width:100%;max-width:min(600px,calc(100dvh - 220px));padding:4px 0}
+ #v59-root #v59-choices:empty{display:none}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:120px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices .journey-tile{width:100%;min-width:0;min-height:160px;padding:8px;font-size:20px;border-radius:24px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices .symbol{font-size:30px}
+}
+@media screen and (max-width:600px){
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices .journey-tile{font-size:18px}
+ #v59-root #v59-game>.actions:first-child{display:grid;grid-template-columns:auto auto 1fr}
+ #v59-root #v59-game>.actions #v59-gameHint{grid-column:1 / 3}
+ #v59-root #v59-game>.actions label{grid-column:3}
+}
+@media screen {#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){font-size:clamp(19px,2.3vw,24px);line-height:1.2}}
+/* v62: bounded screens with explicit pages, never a nested scrolling panel. */
+@media screen {
+ html.v59-active #v59-root{max-width:1100px;padding:6px 12px;gap:4px}
+ #v59-root>section,#v59-root #v59-setupContent,#v59-root #v59-gameContent,#v59-root #v59-resultText,#v59-root #v59-usedSet,#v59-root #v59-hintRows,#v59-root .checks{overflow:visible;max-height:none}
+ #v59-root button{min-height:48px;min-width:48px}
+ #v59-root #v59-setupContent{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+ #v59-root #v59-soloOptions,#v59-root #v59-groupOptions{border:0;padding:0;margin:0}
+ #v59-root #v59-soloOptions>legend{display:none}
+ #v59-root #v59-soloOptions>label,#v59-root #v59-groupOptions>label{font-size:0;margin:0}
+ #v59-root #v59-soloOptions .optionTiles,#v59-root #v59-groupOptions .optionTiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+ #v59-root #v59-groupOptions .optionTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{width:100%;height:112px;min-height:80px;font-size:17px}
+ #v59-root .v62-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #v59-root .v62-dashboard button{width:100%;height:96px;margin:0;font-size:17px}
+ #v59-root .v62-policy{font-size:14px;margin:4px 0;text-align:center}
+ #v59-root #v59-setupActions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:6px 0}
+ #v59-root #v59-setupActions button{width:100%;height:80px;min-height:80px;margin:0}
+ #v59-root #v59-startNotice{grid-column:1/-1;font-size:14px}
+ #v59-root .v62-page{display:flex;flex-direction:column;gap:8px}
+ #v59-root .v62-pageHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+ #v59-root .v62-pageHead button{width:100px;height:56px;min-height:56px;margin:0;font-size:14px}
+ #v59-root .v62-pageHead h1{font-size:22px;margin:0}
+ #v59-root .v62-pageBody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+ #v59-root .v62-pageBody fieldset,#v59-root .v62-pageBody details{margin:0;padding:6px}
+ #v59-root .v62-pageBody summary{display:none}
+ #v59-root .v62-pageBody .checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #v59-root .v62-pageBody .checks label{display:flex;align-items:center;border:2px solid #ceb4a8;border-radius:18px;padding:6px;margin:0;min-height:64px;background:#fff7ed}
+ #v59-root .v62-pageBody .checks input{flex:none;width:24px;height:24px}
+ #v59-root .v62-pageBody .optionTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #v59-root .v62-pageBody .optionTiles button{width:100%;height:80px;min-height:64px}
+ #v59-root .v62-pageNav{display:flex;justify-content:center;align-items:center;gap:12px;flex:none;font-size:14px}
+ #v59-root .v62-pageNav button{width:104px;height:56px;min-height:56px;margin:0;font-size:14px}
+ #v59-root .v62-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}
+ #v59-root .v62-tabs button{width:100%;height:64px;min-height:48px;margin:0}
+ #v59-root .v62-tabs [aria-pressed=true]{background:#934b36;color:white}
+ #v59-root .v62-cardTop{display:flex;gap:8px;align-items:center}
+ #v59-root #v59-allCards{width:96px;height:72px;min-height:48px;margin:0;font-size:13px}
+ #v59-root .v62-setPanel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+ #v59-root .v62-setPanel>label{width:100%;margin:0}
+ #v59-root .v62-setPanel button{height:80px;min-height:64px;font-size:14px}
+ #v59-root #v59-setName{height:48px;width:100%}
+ #v59-root .v62-dialog{width:min(900px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:12px;border:2px solid #ceb4a8;border-radius:24px;color:#382d29;overflow:visible;background:white}
+ #v59-root .v62-dialog::backdrop{background:#382d2970}
+ #v59-root .v62-dialog p{margin:6px 0}
+ #v59-root .v62-detail{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+ #v59-root .v62-detail figure{margin:0}
+ #v59-root .v62-detail img{max-height:45dvh;width:100%}
+ #v59-root .v62-detail .image-credit{font-size:10px;overflow-wrap:anywhere}
+ #v59-root #v59-game>.actions:first-child{display:flex;gap:8px;font-size:14px;min-height:48px;flex-wrap:nowrap}
+ #v59-root #v59-gameHint{margin-left:auto}
+ #v59-root #v59-gameContent{display:flex;flex-direction:column;justify-content:center;gap:4px}
+ #v59-root #v59-gameContent>h1{display:none}
+ #v59-root .question{padding:6px 10px;margin:0;line-height:1.5}
+ #v59-root #v59-speechStatus:empty{display:none}
+ #v59-root #v59-speechStatus{font-size:12px;margin:0}
+ #v59-root #v59-choices{max-width:800px;margin:0 auto;padding:0;gap:6px}
+ #v59-root #v59-choices button{aspect-ratio:auto;min-height:64px;height:72px;padding:4px;font-size:18px}
+ #v59-root #v59-answer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;animation:none}
+ #v59-root #v59-answer h2{font-size:18px;margin:0}
+ #v59-root #v59-answer p{font-size:14px;margin:0}
+ #v59-root #v62-answerDetail{width:88px;min-width:88px;height:56px;min-height:56px;font-size:14px;margin:0}
+ #v59-root #v59-controls{grid-template-columns:repeat(5,minmax(0,140px));gap:5px;padding:4px 0}
+ #v59-root #v59-controls button{height:64px;min-height:64px;font-size:13px}
+ #v59-root #v59-feedback{font-size:20px;line-height:1.4;margin:2px 0}
+ #v59-root #v59-paperControls{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+ #v59-root #v59-paperControls button{width:112px;height:64px;min-height:48px;margin:0;font-size:13px}
+ #v59-root #v59-cameraStatus{font-size:13px;flex:1;margin:0;min-width:120px}
+ #v59-root #v59-selfGrade{display:flex;gap:4px}
+ #v59-root #v59-result{justify-content:center;gap:8px}
+ #v59-root #v59-resultText{flex:none}
+ #v59-root #v59-usedSet{overflow-wrap:anywhere}
+ #v59-root .celebration{font-size:32px}
+ #v59-root .resultActions button{height:80px;min-height:64px}
+ #v59-root #v59-hints{gap:5px}
+ #v59-root #v59-hints>h1,#v59-root #v59-hints>p{margin:0;font-size:14px}
+ #v59-root #v59-hintRows{display:flex;align-items:center}
+ #v59-root .hintRow{width:100%;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0;border:0}
+ #v59-root .hintRow p{font-size:14px;margin:4px 0}
+ #v59-root .hintRow img{max-height:35dvh}
+ #v59-root .hintRow .image-credit{font-size:10px;overflow-wrap:anywhere}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:120px;min-height:100px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:96px;min-height:80px}
+}
+@media screen and (max-width:600px){
+ #v59-root #v59-soloOptions .optionTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #v59-root #v59-soloOptions .optionTiles button{height:88px;min-height:80px;font-size:16px}
+ #v59-root .v62-dashboard{gap:6px}
+ #v59-root .v62-dashboard button{height:80px;font-size:14px}
+ #v59-root #v59-setupActions{grid-template-columns:1fr 1fr}
+ #v59-root #v59-start{grid-column:1/-1}
+ #v59-root #v59-setupActions button{height:64px;min-height:64px;font-size:14px}
+ #v59-root #v59-controls{grid-template-columns:repeat(3,1fr)}
+ #v59-root #v59-controls button{height:48px;min-height:48px;font-size:12px}
+ #v59-root #v59-controls .tileIcon{display:inline;font-size:16px;margin-right:3px}
+ #v59-root #v59-game>.actions:first-child{gap:4px;font-size:12px;flex-wrap:wrap}
+ #v59-root #v59-gameSound{width:48px;height:48px}
+ #v59-root #v59-gameHint{width:72px;height:48px;min-height:48px;margin:0}
+ #v59-root #v59-choices button{font-size:16px;height:64px}
+ #v59-root .v62-detail{grid-template-columns:1fr;font-size:14px}
+ #v59-root .v62-detail img{max-height:25dvh}
+ #v59-root .hintRow{grid-template-columns:1fr}
+ #v59-root .hintRow img{max-height:25dvh}
+ #v59-root .hintRow h2{font-size:18px}
+}
+@media screen and (max-height:500px){
+ html.v59-active #v59-root{padding:3px 8px}
+ #v59-root #v59-exit{height:48px;min-height:48px;width:96px}
+ #v59-root #v59-setup{display:grid;grid-template-columns:1fr 160px;gap:10px}
+ #v59-root #v59-setupContent{gap:5px}
+ #v59-root #v59-soloOptions .optionTiles{gap:5px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:88px;min-height:64px;font-size:14px}
+ #v59-root .v62-dashboard button{height:64px;font-size:14px}
+ #v59-root .v62-policy{font-size:12px;margin:0}
+ #v59-root #v59-setupActions{display:flex;flex-direction:column;justify-content:center;gap:5px;border:0}
+ #v59-root #v59-setupActions button{height:64px;min-height:48px;font-size:14px}
+ #v59-root #v59-setupActions #v59-start{height:88px}
+ #v59-root .v62-page{gap:4px;display:grid;grid-template-columns:110px 1fr;grid-template-rows:1fr 56px}
+ #v59-root .v62-pageHead{flex-direction:column;justify-content:flex-start;gap:8px}
+ #v59-root .v62-pageHead h1{font-size:18px}
+ #v59-root .v62-pageBody{gap:3px}
+ #v59-root .v62-pageNav{grid-column:1/-1}
+ #v59-root .v62-pageBody .checks label{min-height:56px;font-size:14px}
+ #v59-root .v62-pageBody .optionTiles{grid-template-columns:repeat(4,1fr);gap:5px}
+ #v59-root .v62-pageBody .optionTiles button{height:88px;font-size:14px}
+ #v59-root .v62-tabs button,#v59-root #v59-allCards{height:48px;font-size:12px}
+ #v59-root .v62-tabs .tileIcon{display:inline;font-size:14px}
+ #v59-root #v59-game{position:relative}
+ #v59-root #v59-gameContent{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:4px 8px}
+ #v59-root #v59-question{grid-column:1;grid-row:1 / 4}
+ #v59-root #v59-choices,#v59-root #v59-paperControls{grid-column:2;grid-row:1}
+ #v59-root #v59-answer{grid-column:2;grid-row:2}
+ #v59-root #v59-speechStatus{grid-column:1;grid-row:4}
+ #v59-root #v59-choices button{height:48px;min-height:48px;font-size:14px}
+ #v59-root #v59-controls button{height:48px;min-height:48px;font-size:12px}
+ #v59-root #v59-controls .tileIcon{display:inline;font-size:16px;margin-right:3px}
+ #v59-root #v59-game>.actions:first-child{height:48px;font-size:12px}
+ #v59-root #v59-gameHint{height:48px;min-height:48px}
+ #v59-root #v59-feedback{position:absolute;top:-49px;left:110px;right:0;font-size:18px}
+ #v59-root #v59-answer h2{font-size:16px}
+ #v59-root #v59-answer p{font-size:12px}
+ #v59-root #v59-paperControls button{height:48px;width:94px;font-size:12px}
+ #v59-root #v59-cameraStatus{font-size:11px}
+ #v59-root #v59-result{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:5px 12px}
+ #v59-root .resultActions{grid-column:2;grid-row:1 / 5}
+ #v59-root .resultActions button{height:80px}
+ #v59-root #v59-hints{display:grid;grid-template-columns:150px 1fr;grid-template-rows:auto auto auto 1fr 56px}
+ #v59-root #v59-hints>.actions{flex-wrap:nowrap;gap:4px}
+ #v59-root #v59-closeHint,#v59-root #v59-printHint{width:70px;height:48px;min-height:48px}
+ #v59-root #v59-hintRows{grid-column:2;grid-row:1 / 5}
+ #v59-root .hintRow{grid-template-columns:1fr 1fr}
+ #v59-root .hintRow p{font-size:12px}
+ #v59-root .hintRow img{max-height:140px}
+ #v59-root .v62-detail img{max-height:180px}
+ #v59-root .v62-detail{font-size:14px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices{max-width:640px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:72px;min-height:64px;font-size:19px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:64px;min-height:64px;font-size:15px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyChoices .journey-tile{height:96px;min-height:96px;font-size:16px}
+}
+@media screen {
+ body:has(#app.v59-history-home:not(.teacher-room)),body:has(#app.v61-cleanup-route:not(.teacher-room)){box-sizing:border-box;min-height:0;margin:0;padding:8px;height:100dvh}
+ #app.v61-cleanup-route:not(.teacher-room)>.hide-when-focus{display:none}
+ #app.v61-cleanup-route:not(.teacher-room) #journey{margin:0 auto;padding:4px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyBar{margin:0 auto}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyTitle{font-size:28px;margin:6px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeySummary{font-size:18px;margin:4px}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyLaunch{min-width:0}
+ #app.v61-cleanup-route:not(.teacher-room) #journeyNotice:empty{display:none}
+}
+@media screen {
+ #app #teacherEntry[hidden],#app .v62-cleanupBody [hidden]{display:none!important}
+ body:has(#app.v62-cleanup:not(.teacher-room)){margin:0;padding:6px;min-height:0;height:100dvh;box-sizing:border-box}
+ #app.v62-cleanup:not(.teacher-room){height:100%;display:flex;flex-direction:column}
+ #app.v62-cleanup>.hide-when-focus{display:none}
+ #app.v62-cleanup #journeyBar{margin:0 auto;padding:0;flex:none;width:100%}
+ #app.v62-cleanup #tab-cleanup{display:flex!important;flex-direction:column;gap:5px;flex:1;min-height:0;margin:0;padding:6px;border:0}
+ #app.v62-cleanup #cleanupCount{font-size:16px!important;line-height:1.4}
+ #app.v62-cleanup #cleanupScopeNote{font-size:12px;margin:0}
+ #app.v62-cleanup #cleanupLast{font-size:12px;padding:0!important;margin:0}
+ #app.v62-cleanup .v62-cleanupBody{min-height:0;flex:1;display:flex;align-items:center;justify-content:center}
+ #app.v62-cleanup .v62-cleanupBody>div,#app.v62-cleanup .v62-cleanupBody>details{width:100%}
+ #app.v62-cleanup #cleanupManual>summary,#app.v62-cleanup #cleanupPhotos>summary,#app.v62-cleanup #cleanupManual>p{display:none}
+ #app.v62-cleanup #cleanupList{max-height:none;overflow:visible}
+ #app.v62-cleanup #cleanupList,#app.v62-cleanup #cleanupResult{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #app.v62-cleanup #cleanupResult h3{grid-column:1/-1;margin:0;font-size:16px}
+ #app.v62-cleanup .cleanup-card{min-height:72px;padding:4px;margin:0;font-size:14px}
+ #app.v62-cleanup .cleanup-card img{width:56px;height:56px}
+ #app.v62-cleanup .cleanup-card input{min-width:24px;min-height:24px}
+ #app.v62-cleanup .cleanup-card small{font-size:12px}
+ #app.v62-cleanup .v62-cleanupTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ #app.v62-cleanup button{font:inherit;color:#713417;border:2px solid #ceb4a8;background:white;min-width:48px;border-radius:18px}
+ #app.v62-cleanup #tab-cleanup button{width:100%;height:56px;min-height:48px;font-size:14px;margin:0;padding:3px}
+ #app.v62-cleanup .tileIcon{display:block;font-size:18px;line-height:1.1}
+ #app.v62-cleanup [aria-pressed=true]{background:#934b36;color:white}
+ #app.v62-cleanup .v62-cleanupFooter{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px;width:100%;margin:0 auto}
+ #app.v62-cleanup .v62-pageNav{display:flex;justify-content:center;align-items:center;gap:10px;font-size:14px}
+ #app.v62-cleanup #tab-cleanup .v62-pageNav button{width:104px}
+ #app.v62-cleanup #cleanupVideo{max-height:100px;height:100px;width:140px}
+ #app.v62-cleanup .v62-cleanupCamera{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ #app.v62-cleanup .v62-cleanupCamera .row{flex:1;display:grid;grid-template-columns:1fr 1fr}
+ #app.v62-cleanup #cleanupCamStatus,#app.v62-cleanup #cleanupPhotoStatus{font-size:13px;margin:0}
+ #app.v62-cleanup #cleanupPhotos input{max-width:100%;font-size:12px}
+ #app:not(.v62-cleanup) .v62-cleanupTabs,#app:not(.v62-cleanup) #tab-cleanup>.v62-pageNav{display:none}
+}
+@media screen and (max-width:600px){
+ #app.v62-cleanup #cleanupList,#app.v62-cleanup #cleanupResult{grid-template-columns:1fr}
+}
+@media screen and (max-height:500px){
+ #app.v62-cleanup #tab-cleanup{display:grid!important;grid-template-columns:190px 1fr;grid-template-rows:auto auto 1fr auto;gap:4px 8px}
+ #app.v62-cleanup #cleanupCount{grid-column:1;grid-row:1;font-size:13px!important}
+ #app.v62-cleanup #cleanupScopeNote{grid-column:1;grid-row:2}
+ #app.v62-cleanup #cleanupLast{grid-column:1;grid-row:3}
+ #app.v62-cleanup .v62-cleanupTabs{grid-column:2;grid-row:1 / 3}
+ #app.v62-cleanup .v62-cleanupBody{grid-column:2;grid-row:3}
+ #app.v62-cleanup .v62-cleanupFooter{grid-column:1;grid-row:4}
+ #app.v62-cleanup .v62-pageNav{grid-column:2;grid-row:4}
+}
+@media print { html.v59-hints #v59-root #v59-hintRows>.hintRow[hidden]{display:grid!important} }
+@media screen {
+ #v59-root #v59-answer{line-height:1.35}
+ #v59-root #v59-answer h2{line-height:1.4}
+ /* Keep ruby glyph sizes from v61 even when surrounding control labels are compact. */
+ #v59-root #v59-choices rt{font-size:9.6px}
+ #v59-root #v59-answer h2 rt{font-size:9.2px}
+ #v59-root #v59-answer p rt{font-size:8.5px}
+}
+@media screen and (max-width:600px){#v59-root #v59-answer p rt{font-size:8px}}
+@media screen and (max-height:500px){#v59-root #v59-answer p rt{font-size:7px}}
+@media screen {#v59-root .v62-nowrap{white-space:nowrap}}
+@media screen and (max-height:500px){
+ #v59-root #v59-game{overflow:visible}
+ #v59-root button .tileIcon{font-size:18px;line-height:1;margin-bottom:0}
+ #v59-root #v59-hints>.actions{flex-wrap:wrap}
+ #v59-root #v59-hints>.actions button{flex:none}
+ #v59-root #v59-hintClock{width:100%;font-size:12px}
+}
+@media screen and (max-height:500px){
+ #v59-root #v59-hints{position:relative}
+ #v59-root #v59-hints>.actions{flex-wrap:nowrap}
+ #v59-root #v59-hintClock{position:absolute;right:0;top:0;width:auto}
+ #v59-root #v59-pausedNotice{position:absolute;top:-49px;left:110px;right:0;font-size:14px;margin:0}
+ #v59-root #v59-game:has(#v59-pausedNotice:not([hidden])) #v59-feedback{visibility:hidden}
+}
+/* v63: restrained learning-tool palette, shared icon geometry and ruby rhythm. */
+.v63-icon{width:24px;height:24px;display:inline-block;vertical-align:middle;flex:none}
+.v63-character[hidden]{display:none!important}
+.v63-character{object-fit:contain;pointer-events:none;width:72px;height:88px}
+html.v63-noRuby #v59-root rt,html.v63-noRuby #journey rt{display:none}
+@media screen{
+ #v59-root{position:relative;color:#40342f}
+ #v59-root #v63-yomi{position:absolute;right:12px;top:6px;width:128px;height:56px;min-height:56px;margin:0;font-size:14px;box-shadow:none}
+ #v59-root button{box-shadow:0 2px 0 #ddcfc6;transition:background .15s;border-color:#d5c3b9;line-height:1.6}
+ #v59-root button .tileIcon{line-height:1;margin:0 0 4px}
+ #v59-root ruby{ruby-position:over}
+ #v59-root rt{font-size:.5em}
+ #v59-root #v59-setup{position:relative;gap:12px;justify-content:center;padding:12px 0}
+ #v59-root #v59-setupContent{flex:none;gap:18px;justify-content:flex-start}
+ #v59-root #v59-modeLabel{font-weight:700;font-size:26px;margin:0;line-height:1.6}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:174px;position:relative;background:#fff;border:2px solid #d5c3b9;color:#713e2c;padding:12px;font-size:19px}
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:52px;height:52px;margin-bottom:14px}
+ #v59-root .optionTiles button[aria-pressed=true]{border:3px solid #934b36!important;background:#f8eee7!important;color:#713e2c;box-shadow:none}
+ #v59-root .optionTiles button[aria-pressed=true]:after{content:'';position:absolute;right:12px;top:10px;width:10px;height:6px;border-left:3px solid #934b36;border-bottom:3px solid #934b36;transform:rotate(-45deg)}
+ #v59-root .optionTiles button{position:relative}
+ #v59-root .v62-dashboard button{background:#faf8f6;box-shadow:none;height:90px}
+ #v59-root .v62-policy{color:#786a62;line-height:1.6}
+ #v59-root #v59-setupActions{grid-template-columns:minmax(0,240px) repeat(2,minmax(0,160px));justify-content:center;border:0}
+ #v59-root #v59-setupActions button{height:96px;line-height:1.6}
+ #v59-root #v59-start{font-size:20px}
+ #v59-root #v59-start .v63-startSub{display:block;font-size:14px;white-space:normal}
+ #v59-root #v59-start .tileIcon{display:none}
+ #v59-root .choices button{background:#fffaf0;border-color:#dfceb1}
+ #v59-root #v59-feedback.correct{display:flex;align-items:center;justify-content:center;gap:12px;background:transparent;color:#42745c;font-size:24px;animation:none}
+ #v59-root #v59-feedback.correct .v63-icon{width:64px;height:64px;stroke-width:2.2}
+ #v59-root #v59-feedback.wrong{background:#faf5ee;color:#76543e;border:0;padding:8px;font-size:18px;line-height:1.8}
+ #v59-root #v59-answer{background:#faf8f5;border:0;padding:12px 18px;gap:14px}
+ #v59-root #v59-answer h2{font-size:clamp(24px,2.6vw,34px);line-height:1.65}
+ #v59-root #v59-answer h2 rt{font-size:.5em}
+ #v59-root #v59-answer p{font-size:17px;line-height:1.7}
+ #v59-root #v59-answer p rt{font-size:.5em}
+ #v59-root .v63-answerImage{margin:0;flex:0 1 210px;text-align:center}
+ #v59-root .v63-answerImage img{height:110px;width:100%;object-fit:contain}
+ #v59-root .v63-answerImage .image-credit{font-size:10px!important;line-height:1.2;max-width:210px;overflow-wrap:anywhere}
+ #v59-root #v59-game.v63-settled #v59-controls{grid-template-columns:180px 140px}
+ #v59-root #v59-game.v63-settled #v59-controls button{height:80px;font-size:18px}
+ #v59-root #v59-game.v63-settled #v59-choices{display:none}
+ #v59-root #v59-game.v63-settled #v59-speechStatus{display:none}
+ #v59-root #v59-game.v63-settled #v59-gameContent{gap:16px}
+ #v59-root #v59-result{text-align:center;gap:14px}
+ #v59-root #v59-result h1{font-size:28px;font-weight:600}
+ #v59-root #v59-resultText{display:flex;flex-direction:column;align-items:center;gap:12px;line-height:1.7}
+ #v59-root .v63-resultLabel{font-size:18px;color:#786a62}
+ #v59-root .v63-resultNumber{font-size:72px;font-weight:600;line-height:1.1;color:#713e2c;display:flex;align-items:center;gap:14px}
+ #v59-root .v63-resultNumber .v63-icon{color:#42745c;width:54px;height:54px}
+ #v59-root .v63-resultNumber small{font-size:24px;color:#786a62}
+ #v59-root #v59-usedSet{font-size:14px;color:#786a62}
+ #v59-root .resultActions button{height:100px;line-height:1.7}
+ #v59-root .celebration:empty,#v59-root .celebration:not(:has(img:not([hidden]))){display:none}
+ #v59-root .v63-character[data-place=question],#v59-root .v63-character[data-place=group]{position:absolute;top:0;right:160px;width:44px;height:52px}
+ #v59-root .v63-character[data-place=question]{top:6px}
+ #v59-root #v59-game.v63-settled>.v63-character{display:none}
+ #journey{position:relative}
+ #journey>.v63-character{position:absolute;right:0;top:0;width:54px;height:64px}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{font-size:32px;color:#713e2c;font-weight:600;margin:12px 0 24px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{background:#faf8f6;color:#713e2c;border:2px solid #d5c3b9;box-shadow:0 3px 0 #e4d9d2;line-height:1.7}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(2){background:#f0f7f8;border-color:#bfd5da}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile .symbol{display:block;margin:0 0 8px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .v63-icon{width:32px;height:32px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:160px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices small{color:#786a62;font-weight:400;margin:4px 0 0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:focus{transform:none;outline:3px solid #934b36;outline-offset:3px}
+ .v63-confetti{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+ .v63-confetti i{position:absolute;left:var(--x);top:-20px;width:7px;height:12px;border-radius:2px;background:var(--c);animation:v63-fall 1s var(--d) ease-out both}
+ @keyframes v63-fall{from{opacity:0;transform:translateY(5vh) rotate(0)}20%{opacity:.85}to{opacity:0;transform:translateY(70vh) rotate(var(--r))}}
+}
+@media screen and (max-width:600px){
+ #v59-root #v59-setup{gap:8px;padding:8px 0}
+ #v59-root #v59-setupContent{gap:12px}
+ #v59-root #v59-modeLabel{font-size:22px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:116px;font-size:16px;padding:6px}
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:36px;height:36px;margin-bottom:6px}
+ #v59-root .v62-dashboard button{height:76px}
+ #v59-root .v62-policy{font-size:12px;margin:0}
+ #v59-root #v59-setupActions{grid-template-columns:1.4fr 1fr 1fr;gap:6px}
+ #v59-root #v59-setupActions button{height:88px;font-size:14px}
+ #v59-root #v59-start{font-size:18px}
+ #v59-root #v59-start .v63-startSub{font-size:12px}
+ #v59-root #v59-answer{padding:10px;flex-wrap:wrap;gap:6px}
+ #v59-root #v59-answer>div{flex:1;min-width:190px}
+ #v59-root #v59-answer h2{font-size:25px}
+ #v59-root #v59-answer p{font-size:16px}
+ #v59-root .v63-answerImage{display:none}
+ #v59-root #v59-game.v63-settled #v59-controls{grid-template-columns:1.25fr 1fr}
+ #v59-root #v59-game.v63-settled #v59-controls button{height:80px}
+ #v59-root #v59-game.v63-settled #v59-gameContent{gap:12px}
+ #v59-root #v59-feedback.wrong{font-size:16px}
+ #v59-root #v59-result{gap:10px}
+ #v59-root #v59-result h1{font-size:24px}
+ #v59-root .v63-resultNumber{font-size:60px}
+ #v59-root .resultActions button{height:96px}
+ #v59-root .v63-character[data-place=answer]{width:38px;height:48px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:160px;font-size:20px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:116px;font-size:15px}
+}
+@media screen and (max-height:500px){
+ #v59-root #v63-yomi{height:48px;min-height:48px;font-size:12px}
+ #v59-root #v59-setup{gap:4px;padding:0}
+ #v59-root #v59-setupContent{gap:4px}
+ #v59-root #v59-modeLabel{font-size:16px;margin:0}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:76px;min-height:64px;font-size:14px;padding:3px}
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:24px;height:24px;margin:0}
+ #v59-root .v62-dashboard button{height:56px;font-size:13px}
+ #v59-root .v62-policy{font-size:12px;margin:0}
+ #v59-root #v59-setupActions{padding:0;gap:4px}
+ #v59-root #v59-setupActions button{height:56px;min-height:48px;font-size:12px}
+ #v59-root #v59-start .v63-startSub{font-size:11px}
+ #v59-root #v59-start{font-size:15px}
+ #v59-root #v59-answer{padding:4px 10px;flex-wrap:nowrap}
+ #v59-root #v59-answer h2{font-size:21px;line-height:1.5}
+ #v59-root #v59-answer p{font-size:14px;line-height:1.5}
+ #v59-root .v63-answerImage{display:none}
+ #v59-root #v59-feedback.correct{font-size:18px;gap:8px}
+ #v59-root #v59-feedback.correct .v63-icon{width:32px;height:32px}
+ #v59-root #v59-feedback.wrong{font-size:14px;padding:0;line-height:1.6}
+ #v59-root #v59-game.v63-settled #v59-gameContent{gap:4px}
+ #v59-root #v59-game.v63-settled #v59-controls{grid-template-columns:140px 120px}
+ #v59-root #v59-game.v63-settled #v59-controls button{height:56px;min-height:48px;font-size:14px}
+ #v59-root #v59-result{gap:3px}
+ #v59-root #v59-result h1{font-size:18px;margin:0}
+ #v59-root #v59-resultText{gap:3px;font-size:13px;margin:0}
+ #v59-root .v63-resultLabel{font-size:14px}
+ #v59-root .v63-resultNumber{font-size:38px}
+ #v59-root .v63-resultNumber .v63-icon{width:28px;height:28px}
+ #v59-root .v63-resultNumber small{font-size:18px}
+ #v59-root .resultActions{grid-template-columns:repeat(4,1fr)}
+ #v59-root .resultActions button{height:72px;font-size:13px}
+ #v59-root .celebration{display:none}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{font-size:22px;margin:4px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:80px;min-height:72px;font-size:18px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:70px;min-height:64px;font-size:14px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile .symbol{margin:0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .v63-icon{width:24px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){.v63-confetti{display:none}}
+@media screen and (min-width:601px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:120px}}
+@media screen {#app.v59-history-home:not(.teacher-room) #journeyDots{display:none}}
+@media screen{
+ #v59-root #v59-exit,#v59-root #v59-gameHint,#v59-root #v62-answerDetail,#v59-root .v62-pageHead button,#v59-root .v62-pageNav button{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.5}
+ #v59-root #v59-exit .tileIcon,#v59-root #v59-gameHint .tileIcon,#v59-root #v62-answerDetail .tileIcon,#v59-root .v62-pageHead .tileIcon,#v59-root .v62-pageNav .tileIcon{margin:0}
+ #v59-root #v59-exit .v63-icon,#v59-root #v59-gameHint .v63-icon,#v59-root #v62-answerDetail .v63-icon,#v59-root .v62-pageHead .v63-icon,#v59-root .v62-pageNav .v63-icon{width:20px;height:20px}
+}
+@media screen{
+ #v59-root #v59-start{grid-column:auto}
+ #v59-root .v63-character[data-place=solo]{position:absolute;top:0;right:160px;width:44px;height:52px}
+ #v59-root #v59-setup[data-players=solo] [data-place=group],#v59-root #v59-setup[data-players=group] [data-place=solo]{display:none}
+ #app [data-place=cleanup]{position:absolute;right:16px;top:8px;width:40px;height:48px}
+ #app.v59-history-home:not(.teacher-room) #v59-homeHint:before{display:none}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root #v59-setup{justify-content:flex-start;padding-top:12px}
+ #v59-root #v59-setupContent{gap:16px}
+ #v59-root #v59-soloOptions .optionTiles button{height:128px}
+ #v59-root #v59-gameHint{width:72px;gap:3px;font-size:12px}
+ #v59-root #v59-gameHint .v63-icon{width:16px;height:16px}
+ #v59-root #v59-gameHint .tileIcon{flex:none}
+ #v59-root #v59-gameHint>span:last-child{white-space:nowrap}
+}
+@media screen and (min-height:501px) and (max-height:650px){
+ #v59-root #v59-setup{gap:6px;padding:0}
+ #v59-root #v59-setupContent{gap:8px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:104px}
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:32px;height:32px;margin-bottom:4px}
+ #v59-root #v59-modeLabel{font-size:20px}
+ #v59-root .v62-dashboard button{height:64px}
+}
+@media screen{
+ #v59-root label:has(>#v59-sound),#v59-root label:has(>#v59-gameSound){position:relative}
+ #v59-root #v59-sound:after,#v59-root #v59-gameSound:after{display:none}
+ #v59-root .v63-soundIcon{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:white;line-height:1}
+ #v59-root label:has(>#v59-sound) .v63-soundIcon{left:18px}
+}
+@media screen{
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{line-height:1.45}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home small{line-height:1.4}
+}
+@media screen and (min-width:601px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:128px}}
+@media screen{#v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{right:8px}}
+@media screen and (max-height:500px){
+ #v59-root .v62-dashboard .v63-icon{width:20px;height:20px}
+ #v59-root .v62-dashboard button .tileIcon{margin:0}
+}
+@media screen and (max-height:500px){#v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:96px}}
+@media screen and (max-height:500px){
+ #v59-root #v59-paperControls button{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.5}
+ #v59-root #v59-paperControls button .tileIcon{display:inline-flex;margin:0;flex:none}
+ #v59-root #v59-paperControls button .v63-icon{width:18px;height:18px}
+ #v59-root .resultActions button{line-height:1.4}
+ #v59-root .resultActions .v63-icon{width:18px;height:18px}
+ #v59-root .resultActions button .tileIcon{margin:0}
+}
+@media screen and (max-height:500px){#v59-root .resultActions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-height:501px){
+ #v59-root #v59-choices{max-width:680px;gap:8px}
+ #v59-root #v59-choices button{height:96px;font-size:22px}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root #v59-choices button{height:76px;font-size:18px}
+ #v59-root #v59-groupOptions .optionTiles button{height:174px}
+}
+@media screen and (max-width:600px) and (min-height:501px) and (max-height:650px){#v59-root #v59-groupOptions .optionTiles button{height:140px}}
+@media screen and (max-height:500px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:88px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:80px}
+}
+@media screen{#v59-root .v63-character[data-place=question]{position:fixed;left:calc(50% - 22px);right:auto;top:6px}}
+/* v64: official artwork occupies reserved space, never the learning controls. */
+@media screen {
+ #app .v63-character,#v59-root .v63-character{width:auto!important;height:auto!important;max-width:112px;max-height:128px;object-fit:contain;flex:none;animation:none;transition:none}
+ #journey>.v63-character{top:0;right:8px;max-height:72px;max-width:52px}
+ #journey #journeyTitle{margin-right:64px!important}
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{top:0;right:8px;max-height:64px;max-width:46px}
+ #v59-root #v59-modeLabel{margin-right:56px}
+ #v59-root .v63-character[data-place=question]{top:6px;left:calc(50% - 18px);max-height:48px;max-width:36px}
+ #v59-root .v63-character[data-place=answer]{max-height:88px;max-width:62px}
+ #v59-root .celebration{line-height:0;animation:none}
+ #v59-root .v63-character[data-place=result]{max-height:96px;max-width:68px}
+ #v59-root #v59-resultHome{display:flex;align-items:center;justify-content:center;gap:8px}
+ #v59-root .v63-character[data-place=goodbye]{max-height:40px;max-width:29px}
+ #v59-root .v63-character[data-place=hint]{max-height:56px;max-width:40px;vertical-align:middle;margin-left:16px}
+ #v59-root #v59-closeHint,#v59-root #v59-printHint{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.5}
+ #v59-root #v59-closeHint .tileIcon,#v59-root #v59-printHint .tileIcon{margin:0;display:flex}
+ #v59-root #v59-closeHint .v63-icon,#v59-root #v59-printHint .v63-icon{width:20px;height:20px}
+ #app #tab-study{position:relative}
+ #app .v63-character[data-place=study]{position:absolute;top:6px;right:16px;max-height:64px;max-width:46px}
+}
+@media screen and (max-width:600px) {
+ #journey>.v63-character{max-height:52px;max-width:37px}
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{max-height:48px;max-width:34px}
+ #v59-root .v63-character[data-place=answer]{max-height:56px;max-width:40px}
+ #v59-root .v63-character[data-place=result]{max-height:60px;max-width:43px}
+ #v59-root .v63-character[data-place=hint]{max-height:40px;max-width:29px}
+ #app .v63-character[data-place=study]{max-height:52px;max-width:37px}
+}
+@media screen and (max-height:500px){#app .v63-character,#v59-root .v63-character{display:none!important}}
+@media screen and (max-height:640px){#v59-root .celebration{display:none}}
+@media print{.v63-character{display:none!important}}
+@media(prefers-reduced-motion:reduce){.v63-character,#v59-root .celebration{animation:none!important;transition:none!important}}
+@media screen {
+ html:has(#app:not(.teacher-room) #tab-study[style*="block"]),html:has(#app:not(.teacher-room) #tab-study[style*="block"]) body{height:100%;min-height:0;margin:0;overflow:hidden}
+ #app:not(.teacher-room):has(#tab-study[style*="block"]){height:100dvh;min-height:0;padding:72px 16px 12px;box-sizing:border-box;display:flex!important;flex-direction:column}
+ #app:not(.teacher-room):has(#tab-study[style*="block"]) .brand{display:none}
+ #app:not(.teacher-room):has(#tab-study[style*="block"]) #journeyBar{position:absolute;top:8px;left:16px;right:16px;margin:0;padding:0;height:56px}
+ #app:not(.teacher-room) #tab-study{flex:1;min-height:0;margin:0;padding:12px 20px;border:1px solid #d5c3b9;border-radius:18px}
+ #app:not(.teacher-room) #studyStage{margin:0;height:100%;position:relative}
+ #app:not(.teacher-room) #studyLeft{height:60px;display:flex;align-items:center;justify-content:center;color:#786a62}
+ #app:not(.teacher-room) #studyQ{font-size:clamp(20px,2.4vw,30px);line-height:1.8;border:1px solid #d5c3b9;border-radius:14px;background:#faf8f6;padding:16px;font-weight:600}
+ #app:not(.teacher-room) .study-buttons{gap:12px}
+ #app:not(.teacher-room) .study-buttons button{width:170px;height:80px;background:#faf8f6;color:#713e2c;border:1px solid #d5c3b9;border-radius:16px;font-size:17px;box-shadow:0 2px 0 #ddcfc6}
+ #app:not(.teacher-room) #studyA{font-size:26px;margin:8px 0}
+ #app:not(.teacher-room) #studySub{font-size:16px;margin:4px 0}
+ #app:not(.teacher-room) .study-buttons rt{font-size:.5em}
+ html.v63-noRuby #app #tab-study rt{display:none}
+ #app:not(.teacher-room) .study-buttons .v63-icon{width:20px;height:20px}
+ #app:not(.teacher-room) #studyImg{max-height:120px;margin-top:8px}
+ #app:not(.teacher-room) #studyMsg:empty{display:none}
+}
+@media screen and (max-width:600px){
+ #app:not(.teacher-room):has(#tab-study[style*="block"]){padding:72px 10px 10px}
+ #app:not(.teacher-room) #tab-study{padding:8px 12px}
+ #app:not(.teacher-room) #studyQ{font-size:20px;padding:10px}
+ #app:not(.teacher-room) .study-buttons{flex-wrap:nowrap;gap:8px}
+ #app:not(.teacher-room) .study-buttons button{width:calc(50% - 4px);min-width:0;height:80px;font-size:15px;padding:6px}
+ #app:not(.teacher-room) #studyImg{display:none!important}
+}
+@media screen and (max-height:500px){
+ #app:not(.teacher-room):has(#tab-study[style*="block"]){padding-top:62px}
+ #app:not(.teacher-room) #studyLeft{height:24px;font-size:13px}
+ #app:not(.teacher-room) #studyQ{font-size:20px;padding:6px;line-height:1.6}
+ #app:not(.teacher-room) .study-buttons{margin-top:8px}
+ #app:not(.teacher-room) .study-buttons button{height:56px;font-size:14px}
+ #app:not(.teacher-room) #studyImg{display:none!important}
+}
+/* v65 — warm paper, restrained asanoha lines and live typography. */
+@media screen{
+ :root{--v65-brown:#63230d;--v65-gold:#d7a51d;--v65-paper:#fffaf4}
+ body:has(#app.v59-history-home),html.v59-active body{background-color:var(--v65-paper);background-image:repeating-linear-gradient(30deg,transparent 0 59px,#d6ab7e12 60px,transparent 61px 120px),repeating-linear-gradient(150deg,transparent 0 59px,#d6ab7e12 60px,transparent 61px 120px),repeating-linear-gradient(90deg,transparent 0 103px,#d6ab7e12 104px,transparent 105px 208px)}
+ html.v59-active,html.v59-active body,html.v59-active #v59-root,#v59-root #v59-setup,#v59-root #v59-game,#v59-root #v59-result{overflow:visible}
+ #v59-root{color:var(--v65-brown);background:transparent}
+ #v59-root button,#app.v59-history-home:not(.teacher-room) button{color:var(--v65-brown);border-color:#e8cbb8;background:#fffdfa;box-shadow:0 3px 0 #cbb09a40}
+ #v59-root button.primary{background:linear-gradient(#ba5933,#9d391a);color:white;border-color:#d68d6a}
+ #v59-root .optionTiles button[aria-pressed=true]{background:#fff0e5;color:var(--v65-brown);border:3px solid #dc7856;box-shadow:inset 0 0 0 2px white}
+ #v59-root .optionTiles button[aria-pressed=true]:after{background:#df7856;color:white}
+ #v59-root .v65-brand{position:absolute;top:12px;left:190px;right:190px;text-align:center;font-size:23px;font-weight:800;color:var(--v65-brown);line-height:1.4}
+ #v59-root #v59-exit,#v63-yomi{border-color:#85a5b8}
+ #app.v59-history-home:not(.teacher-room){max-width:1180px}
+ #app.v59-history-home:not(.teacher-room) #journey{position:relative;padding:0 12px;margin:0 auto}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{margin:0 auto 20px!important;color:var(--v65-brown);text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+ .v65-formal{font-size:26px;letter-spacing:.3em;font-weight:800}
+ .v65-logo{font-family:'Yu Mincho','MS Mincho',serif;font-size:86px;font-weight:1000;letter-spacing:.02em;position:relative;padding:0 18px 8px}
+ .v65-logo:after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;border-bottom:5px solid var(--v65-gold);border-radius:50%;transform:rotate(-1deg)}
+ .v65-subtitle{font-size:28px;margin-top:12px}
+ #app.v59-history-home:not(.teacher-room) #journey>.v63-character{position:absolute;left:9%;right:auto;top:5px;max-height:190px;max-width:140px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:none;padding:0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{grid-column:span 1;height:116px;min-height:80px;font-size:23px;padding:12px;border-radius:24px;line-height:1.5}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){grid-column:span 2;height:140px;font-size:32px;background:#ffede3;border:3px solid #de8160;display:flex;align-items:center;justify-content:center;gap:20px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(2){background:#e9f9f7;border-color:#54b5b4}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .symbol{display:block;margin:0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .v63-icon{height:40px;width:40px}
+ #app.v59-history-home:not(.teacher-room) #teacherEntry{background:transparent;border:0;box-shadow:none;text-decoration:underline;font-size:18px;min-height:48px;margin:10px auto 0}
+ #v59-root #v59-modeLabel{font-size:40px;text-align:center;margin:10px 0 28px;line-height:1.6}
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{top:10px;left:8%;right:auto;max-height:115px;max-width:82px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:160px;font-size:22px;line-height:1.5}
+ #v59-root #v59-setupContent{gap:16px}
+ #v59-root #v59-setupHint{background:#ecfaf8;border-color:#76bdb9}
+ #v59-root #v59-gameContent{position:relative;gap:16px}
+ #v59-root .v63-character[data-place=question]{position:absolute;top:18px;left:12px;max-height:110px;max-width:80px}
+ #v59-root #v59-question{font-size:30px;line-height:1.8;padding:20px 24px 20px 110px;background:#fff3df;border:0;border-radius:28px}
+ #v59-root #v59-choices{max-width:none;gap:14px}
+ #v59-root #v59-choices button{font-size:28px;height:112px;background:#fffefd;border:2px solid #e8cbb8;border-radius:24px;line-height:1.7}
+ #v59-root #v59-controls{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;width:100%;background:transparent;border:0;gap:12px}
+ #v59-root #v59-controls button{font-size:18px;height:70px;line-height:1.5}
+ #v59-root #v59-game.v63-settled #v59-gameContent{justify-content:center;gap:10px}
+ #v59-root #v59-game.v63-settled [data-place=question]{display:none}
+ #v59-root #v59-game.v63-settled #v59-controls{grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px;align-self:center}
+ #v59-root #v59-feedback{position:static;font-size:36px;background:none;border:0;color:var(--v65-brown);padding:10px;line-height:1.6}
+ #v59-root #v59-feedback.correct{font-size:48px}
+ #v59-root #v59-feedback.correct .v63-icon{height:65px;width:65px;color:#ed4535;stroke-width:2.4}
+ #v59-root #v59-feedback.wrong{color:#237b78}
+ #v59-root #v59-answer{position:relative;padding:24px 100px 24px 120px;min-height:200px;text-align:center;background:#fffaf2;border-color:#e4c3aa;border-radius:28px}
+ #v59-root #v59-answer>div{width:100%}
+ #v59-root #v59-answer h2{font-size:40px;line-height:1.8}
+ #v59-root #v59-answer p{font-size:22px;line-height:1.8}
+ #v59-root .v63-character[data-place=answer]{position:absolute;left:14px;max-height:140px;max-width:100px}
+ #v59-root #v62-answerDetail{position:absolute;right:8px;bottom:10px}
+ #v59-root #v59-result{display:grid;grid-template-columns:32% 1fr;grid-template-rows:auto 1fr auto auto;gap:16px;align-content:center;align-items:center}
+ #v59-root #v59-result h1{grid-column:1/-1;text-align:center;font-size:38px}
+ #v59-root .celebration{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:12px}
+ #v59-root .v63-character[data-place=result]{max-height:270px;max-width:200px}
+ #v59-root #v59-resultText{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:24px;text-align:center}
+ #v59-root .v63-resultNumber{display:block;font-size:38px;line-height:2;background:white;border:2px solid #efd4c4;border-radius:28px;padding:20px 10px}
+ #v59-root .v63-resultNumber em{font-style:normal;color:#e84032;border:5px solid #ed4b3c;border-radius:48% 52% 46% 54%;display:inline-block;padding:0 10px;font-size:1.5em;line-height:1.2}
+ #v59-root .v65-time{display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px}
+ #v59-root .v65-time svg{height:32px;width:32px}
+ #v59-root #v59-usedSet{grid-column:1/-1;text-align:center}
+ #v59-root .resultActions{grid-column:1/-1;grid-row:4;display:flex;gap:12px}
+ #v59-root .resultActions button{flex:1;font-size:18px;height:84px;line-height:1.5}
+ #v59-root .v65-special{max-width:100%;max-height:300px;width:auto;height:auto}
+ .v65-specialLabel{background:#c99a14;color:white;border-radius:24px;padding:12px;font-weight:bold;font-size:20px;line-height:1.2}
+ html.v63-noRuby .v65-subtitle rt{display:none}
+}
+@media screen and (max-width:800px) and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journey>.v63-character{left:0;max-height:110px;max-width:80px}
+ .v65-logo{font-size:62px}.v65-formal{font-size:20px}.v65-subtitle{font-size:22px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{font-size:18px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){font-size:23px;gap:10px}
+ #v59-root #v59-result{grid-template-columns:26% 1fr}
+ #v59-root .v63-resultNumber{font-size:27px}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root .v65-brand{position:static;font-size:19px;order:-1;height:30px;flex:none;margin-bottom:4px}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{margin-bottom:14px!important;padding-left:50px}
+ .v65-logo{font-size:48px;padding-bottom:5px}.v65-formal{font-size:16px}.v65-subtitle{font-size:20px;margin-top:10px}
+ #app.v59-history-home:not(.teacher-room) #journey>.v63-character{max-height:90px;max-width:65px;top:22px;left:0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{grid-column:span 1;height:86px;min-height:80px;font-size:17px;padding:6px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){grid-column:span 1;height:100px;min-height:100px;font-size:20px;display:flex;flex-direction:column;gap:2px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .v63-icon{height:26px;width:26px}
+ #app.v59-history-home:not(.teacher-room) #teacherEntry{font-size:16px;margin-top:4px}
+ #v59-root #v59-modeLabel{font-size:26px;margin:0 0 12px;padding:0 30px}
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{max-height:58px;max-width:42px;left:0;top:12px}
+ #v59-root #v59-setup{padding:0;gap:4px}
+ #v59-root #v59-setupContent{gap:10px;justify-content:center}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:104px;font-size:17px;min-height:80px}
+ #v59-root .v62-dashboard button{height:64px;font-size:14px}
+ #v59-root .v62-policy{font-size:13px;line-height:1.5}
+ #v59-root #v59-setupActions{grid-template-columns:1fr 1fr;gap:6px}
+ #v59-root #v59-start{grid-column:1/-1}
+ #v59-root #v59-setupActions button{height:56px;min-height:56px;font-size:16px}
+ #v59-root #v59-gameContent{gap:10px}
+ #v59-root #v59-question{font-size:22px;line-height:1.7;padding:12px 12px 12px 50px}
+ #v59-root .v63-character[data-place=question]{left:0;top:20px;max-height:65px;max-width:46px}
+ #v59-root #v59-choices{gap:8px}
+ #v59-root #v59-choices button{height:92px;font-size:20px;line-height:1.7}
+ #v59-root #v59-controls{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #v59-root #v59-controls button{height:54px;min-height:48px;font-size:14px}
+ #v59-root #v59-feedback,#v59-root #v59-feedback.correct{font-size:28px;padding:4px;line-height:1.6}
+ #v59-root #v59-feedback.correct .v63-icon{width:36px;height:36px}
+ #v59-root #v59-answer{padding:12px 10px 66px;min-height:180px}
+ #v59-root #v59-answer h2{font-size:28px;line-height:1.7}
+ #v59-root #v59-answer p{font-size:18px;line-height:1.7}
+ #v59-root .v63-character[data-place=answer]{left:12px;bottom:6px;max-height:56px;max-width:40px}
+ #v59-root #v59-result{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;gap:8px}
+ #v59-root #v59-result h1{font-size:28px;margin:4px}
+ #v59-root .celebration{grid-column:1;grid-row:2}
+ #v59-root .v63-character[data-place=result]{max-height:100px;max-width:72px}
+ #v59-root #v59-resultText{grid-column:1;grid-row:3;gap:8px}
+ #v59-root .v63-resultLabel{font-size:14px}
+ #v59-root .v63-resultNumber{font-size:25px;padding:10px;line-height:1.7}
+ #v59-root .v65-time{font-size:18px}
+ #v59-root #v59-usedSet{grid-row:4;font-size:12px}
+ #v59-root .resultActions{grid-row:5;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #v59-root .resultActions button{height:64px;font-size:15px;margin:0}
+ #v59-root .v65-special{max-height:120px}.v65-specialLabel{font-size:14px;padding:6px}
+}
+@media screen and (max-height:500px){
+ #v59-root .v65-brand{top:10px;font-size:18px;left:140px;right:160px}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{margin:0 0 8px!important;display:flex;flex-direction:row;justify-content:center;gap:16px}
+ .v65-logo{font-size:36px;padding:0 6px 4px}.v65-formal{font-size:16px;letter-spacing:.1em}.v65-subtitle{font-size:18px;margin:0}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home{gap:8px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{height:76px;min-height:64px;font-size:17px;padding:4px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:80px;min-height:72px;font-size:22px;gap:12px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .v63-icon{width:24px;height:24px}
+ #app.v59-history-home:not(.teacher-room) #teacherEntry{margin:0;font-size:15px}
+ #v59-root #v59-modeLabel{font-size:24px;margin:0;line-height:1.5}
+ #v59-root #v59-setupContent{gap:6px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:96px;font-size:14px}
+ #v59-root #v59-gameContent{gap:6px}
+ #v59-root #v59-question{padding:8px;font-size:20px;line-height:1.7}
+ #v59-root #v59-choices{gap:6px}
+ #v59-root #v59-choices button{height:64px;font-size:18px;line-height:1.7}
+ #v59-root #v59-controls{gap:6px}
+ #v59-root #v59-controls button{height:48px;font-size:14px}
+ #v59-root #v59-game.v63-settled #v59-gameContent{display:block}
+ #v59-root #v59-feedback,#v59-root #v59-feedback.correct{position:static;font-size:24px;padding:0;line-height:1.4}
+ #v59-root #v59-feedback.correct .v63-icon{width:30px;height:30px}
+ #v59-root #v59-answer{min-height:0;padding:6px 100px 6px 8px}
+ #v59-root #v59-answer h2{font-size:25px;line-height:1.5}
+ #v59-root #v59-answer p{font-size:17px;line-height:1.5}
+ #v59-root #v59-result{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:6px}
+ #v59-root #v59-result h1{grid-column:1;grid-row:1;font-size:26px;margin:0}
+ #v59-root #v59-resultText{grid-column:1;grid-row:2;gap:6px}
+ #v59-root .v63-resultNumber{font-size:23px;padding:4px}
+ #v59-root .v65-time{font-size:18px}
+ #v59-root #v59-usedSet{grid-column:1;grid-row:3;font-size:12px}
+ #v59-root .resultActions{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #v59-root .resultActions button{height:94px;font-size:16px}
+}
+@media screen{
+ #v59-root #v59-game.v63-settled #v59-question{display:none}
+ #v59-root #v59-feedback.correct{color:#63230d}
+ #v59-root #v59-answer{border:2px solid #e4c3aa}
+ #v59-root #v59-setupActions button{display:flex;align-items:center;justify-content:center;gap:8px}
+ #v59-root #v59-setupActions .tileIcon{margin:0;display:flex}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices small:empty{display:none}
+ #v59-root .optionTiles button[aria-pressed=true]:after{content:'✓';width:22px;height:22px;border:0;transform:none;border-radius:50%;line-height:22px;font-size:17px}
+}
+@media screen and (min-width:601px) and (max-width:850px){#v59-root .resultActions{display:grid;grid-template-columns:1fr 1fr}}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root #v63-yomi{top:44px}
+ #v59-root #v59-setupActions button{padding:4px}
+ #v59-root #v59-game.v63-settled #v59-controls button{height:64px;font-size:16px}
+ #v59-root #v59-answer .v63-answerImage{display:none}
+}
+@media screen{
+ #v59-root #v59-game:has(#v59-answer:not([hidden])) #v59-question,#v59-root #v59-game:has(#v59-answer:not([hidden])) #v59-choices,#v59-root #v59-game:has(#v59-answer:not([hidden])) [data-place=question]{display:none}
+ #v59-root #v59-game:has(#v59-answer:not([hidden])) #v59-gameContent{justify-content:center}
+}
+@media screen and (max-height:500px){#v59-root #v59-game:has(#v59-answer:not([hidden])) #v59-gameContent{display:flex}}
+@media screen and (max-width:360px) and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journey{padding:0}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{padding-left:40px;margin-bottom:8px!important}
+ .v65-logo{font-size:40px}.v65-subtitle{font-size:18px}.v65-formal{font-size:14px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{height:78px;min-height:78px;font-size:16px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:100px;min-height:100px;font-size:18px}
+ #v59-root #v59-setupContent{gap:6px}
+ #v59-root #v59-soloOptions .optionTiles button{height:90px;font-size:15px}
+ #v59-root #v59-modeLabel{margin-bottom:4px}
+}
+@media screen and (min-width:601px) and (min-height:501px) and (max-height:650px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{height:96px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:110px;min-height:100px}
+ .v65-logo{font-size:64px}.v65-subtitle{font-size:24px}.v65-formal{font-size:22px}
+ #app.v59-history-home:not(.teacher-room) #journey>.v63-character{max-height:150px;max-width:108px}
+ #v59-root #v59-modeLabel{font-size:30px;margin-bottom:8px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:120px}
+ #v59-root #v59-setupContent{gap:10px}
+}
+@media screen{
+ #app.v59-history-home:not(.teacher-room) #teacherEntry{width:auto;height:48px;padding:4px 12px;line-height:1.5}
+}
+@media screen and (max-width:600px) and (min-height:501px) and (max-height:650px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{height:76px;min-height:76px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:92px;min-height:92px}
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{margin-bottom:8px!important}
+ #v59-root #v59-setupContent{gap:6px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:90px}
+ #v59-root #v59-modeLabel{margin-bottom:4px}
+ #v59-root #v59-choices button{height:76px}
+}
+@media screen and (max-width:600px) and (min-height:501px) and (max-height:650px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home{gap:6px}
+ #app.v59-history-home:not(.teacher-room) #teacherEntry{margin-top:0}
+}
+@media screen{.v65-logo{font-family:'Yu Gothic','Meiryo',sans-serif;font-weight:900}}
+@media screen{#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile{animation:none}}
+@media screen and (max-height:500px){#v59-root #v59-choices button{height:76px;line-height:1.6}}
+@media screen and (max-height:500px){
+ #v59-root #v59-result:has(.v65-special){grid-template-columns:26% 1fr 30%;grid-template-rows:auto 1fr auto}
+ #v59-root #v59-result:has(.v65-special) h1{grid-column:1/3}
+ #v59-root #v59-result:has(.v65-special) .celebration{grid-column:1;grid-row:2/4;gap:6px}
+ #v59-root #v59-result:has(.v65-special) .v65-special{max-height:140px}
+ #v59-root #v59-result:has(.v65-special) .v65-specialLabel{font-size:14px;padding:8px}
+ #v59-root #v59-result:has(.v65-special) #v59-resultText{grid-column:2;grid-row:2}
+ #v59-root #v59-result:has(.v65-special) #v59-usedSet{grid-column:1/3;grid-row:3}
+ #v59-root #v59-result:has(.v65-special) .resultActions{grid-column:3;grid-row:1/4;grid-template-columns:1fr}
+ #v59-root #v59-result:has(.v65-special) .resultActions button{height:56px;min-height:48px;font-size:14px;display:flex;justify-content:center;align-items:center;gap:4px;padding:4px}
+ #v59-root #v59-result:has(.v65-special) .v65-time{font-size:16px;gap:4px}
+ #v59-root #v59-result:has(.v65-special) .v63-resultLabel{font-size:14px}
+}
+@media screen and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{width:60%;margin-left:24%!important;margin-right:16%!important}
+ #v59-root #v59-modeLabel{margin-left:22%;margin-right:10%}
+ #v59-root .v65-prompt{display:flex;align-items:center;gap:16px;background:#fff3df;border-radius:28px;padding:12px}
+ #v59-root .v65-prompt .v63-character[data-place=question]{position:static;max-height:110px;max-width:80px}
+ #v59-root #v59-question{flex:1;margin:0;padding:8px 12px;background:none}
+ #v59-root #v59-game:has(#v59-answer:not([hidden])) .v65-prompt{display:none}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journeyTitle{width:calc(100% - 70px);margin-left:70px!important;margin-right:0!important;padding-left:0}
+ #v59-root #v59-modeLabel{margin-left:45px;margin-right:0;padding:0}
+ #v59-root .v65-prompt{gap:6px;padding:8px}
+ #v59-root .v65-prompt .v63-character[data-place=question]{max-height:62px;max-width:44px}
+ #v59-root #v59-question{padding:4px}
+}
+@media screen and (max-height:500px){
+ #v59-root .v65-prompt{grid-column:1;grid-row:1/4}
+ #v59-root #v59-game:has(#v59-answer:not([hidden])) .v65-prompt{display:none}
+}
+@media screen{
+ body:has(#app.v59-history-home),html.v59-active body{background-image:radial-gradient(ellipse at center,#fffaf4dd,#fffaf455),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cg fill='none' stroke='%23b88958' stroke-opacity='.13' stroke-width='.7'%3E%3Cpath d='M60 0 105 26 105 78 60 104 15 78 15 26Z M60 0V104 M15 26 105 78 M15 78 105 26 M60 52 60 17 90 35 60 52 90 69 60 87 60 52 30 69 30 35Z M60 0 60 17 15 26 30 35 15 78 30 69 60 104 60 87 105 78 90 69 105 26 90 35Z'/%3E%3C/g%3E%3C/svg%3E")}
+ #v59-root .v63-resultNumber em{position:relative}
+ #v59-root .v63-resultNumber em:after{content:'';position:absolute;inset:-6px -8px;border:2px solid #e84032;border-radius:53% 47% 55% 45%;transform:rotate(-8deg)}
+}
+@media screen{#v59-root #v59-feedback.wrong{font-size:34px;line-height:1.6;background:transparent;display:flex;justify-content:center;align-items:center;gap:10px}}
+@media screen and (max-width:600px){#v59-root #v59-feedback.wrong{font-size:24px}}
+@media screen and (max-height:500px){#v59-root #v59-feedback.wrong{font-size:22px;padding:0}}
+/* v66: reserve separate space for feedback art and readable controls. */
+@media screen{
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:150px;min-height:150px;font-size:45px;gap:22px;line-height:1.55}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2) .v63-icon{width:62px;height:62px}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair #journeyTitle{width:60%;margin-left:20%!important;margin-right:20%!important;padding-left:0}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair>.v63-character,#app.v59-history-home:not(.teacher-room) #journey>.v66-guest{height:180px!important;width:auto!important;max-height:none;max-width:none;top:4px;left:4%;display:block!important}
+ #app.v59-history-home:not(.teacher-room) #journey>.v66-guest{position:absolute;left:auto;right:4%;object-fit:contain}
+ #journey>.v66-guest{display:none}
+ #v59-root .v65-prompt.v66-pair .v66-paired,#v59-root .v65-prompt .v66-guest{height:100px!important;width:auto!important;max-width:none;max-height:none;flex:none;object-fit:contain}
+ #v59-root #v59-feedback.correct,#v59-root #v59-feedback.wrong{display:flex;align-items:center;justify-content:center;gap:24px;padding:0;animation:none}
+ #v59-root #v59-feedback:empty{display:none}
+ #v59-root .v66-correctMark{position:relative;display:grid;place-items:center;width:300px;height:175px;flex:none;font-size:52px;line-height:1.5}
+ #v59-root .v66-correctMark svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e84632;stroke-width:14;stroke-linecap:round;pointer-events:none}
+ #v59-root .v66-correctMark path:first-child{stroke-dasharray:1;animation:v66-draw .28s ease-out both}
+ #v59-root .v66-correctMark .v66-brush{stroke-width:3;opacity:.8}
+ #v59-root .v66-correctMark strong{position:relative;font-weight:900}
+ #v59-root .v66-duo{height:170px;width:auto;max-width:42%;object-fit:contain;flex:none}
+ #v59-root .v66-duoFeedback #v59-answer{padding-left:24px}
+ #v59-root .v66-resultArt{display:flex;flex-direction:column;align-items:center;gap:12px;line-height:1.3}
+ #v59-root .v66-resultDuo{width:100%;max-height:260px;object-fit:contain}
+ #v59-root .celebration:has(img:not([hidden])){display:flex}
+ #v59-root .celebration .v63-character[data-place=result]:not([hidden]){display:block!important;position:static;max-height:270px;max-width:200px}
+ #v59-root #v59-resultText{overflow:visible}
+ #v59-root .v63-resultNumber{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:28px 24px;line-height:1.8}
+ #v59-root .v63-resultNumber>span{white-space:nowrap}
+ #v59-root .v63-resultNumber em{margin:4px 8px}
+}
+@keyframes v66-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media screen and (min-width:601px) and (max-width:1050px) and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){font-size:34px;gap:12px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2) .v63-icon{width:48px;height:48px}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair>.v63-character,#app.v59-history-home:not(.teacher-room) #journey>.v66-guest{height:145px!important}
+ #v59-root .v63-resultNumber{font-size:30px}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:140px;min-height:140px;font-size:28px;gap:3px;line-height:1.55;padding:4px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2) .v63-icon{height:38px;width:38px}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair #journeyTitle{width:66%;margin-left:17%!important;margin-right:17%!important}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair .v65-logo{font-size:42px;padding-left:0;padding-right:0}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair>.v63-character,#app.v59-history-home:not(.teacher-room) #journey>.v66-guest{height:76px!important;top:24px;left:0}
+ #app.v59-history-home:not(.teacher-room) #journey>.v66-guest{left:auto;right:0}
+ #v59-root .v65-prompt.v66-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #v59-root .v65-prompt.v66-pair #v59-question{grid-column:1/-1;grid-row:2}
+ #v59-root .v65-prompt.v66-pair .v66-paired,#v59-root .v65-prompt .v66-guest{height:48px!important;justify-self:center;position:static}
+ #v59-root #v59-feedback.correct,#v59-root #v59-feedback.wrong{gap:8px}
+ #v59-root .v66-correctMark{width:190px;height:112px;font-size:32px}
+ #v59-root .v66-duo{height:92px;max-width:40%}
+ #v59-root #v59-feedback.wrong:has(.v66-duo){font-size:20px;line-height:1.8}
+ #v59-root .v66-duoFeedback #v59-answer{padding-left:10px}
+ #v59-root .v66-resultDuo{height:110px;width:auto;max-width:100%}
+ #v59-root .celebration .v63-character[data-place=result]:not([hidden]){max-height:100px;max-width:80px}
+ #v59-root .v63-resultNumber{font-size:25px;padding:18px 16px;gap:4px}
+ #v59-root .v63-resultNumber em{font-size:1.35em;margin:4px 7px}
+}
+@media screen and (max-height:500px){
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:100px;min-height:100px;font-size:30px;gap:12px}
+ #app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2) .v63-icon{height:40px;width:40px}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair #journeyTitle{width:80%;margin-left:10%!important;margin-right:10%!important;gap:8px}
+ #app.v59-history-home:not(.teacher-room) #journey.v66-pair>.v63-character,#app.v59-history-home:not(.teacher-room) #journey>.v66-guest{height:45px!important;top:0;left:1%}
+ #app.v59-history-home:not(.teacher-room) #journey>.v66-guest{left:auto;right:1%}
+ #v59-root .v65-prompt.v66-pair{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:2px}
+ #v59-root .v65-prompt.v66-pair #v59-question{grid-column:1/-1;grid-row:2}
+ #v59-root .v65-prompt.v66-pair .v66-paired,#v59-root .v65-prompt .v66-guest{display:block!important;position:static;justify-self:center;height:38px!important}
+ #v59-root .v66-correctMark{width:168px;height:94px;font-size:29px}
+ #v59-root .v66-duo{height:88px}
+ #v59-root #v59-game.v63-settled #v59-gameContent{gap:2px}
+ #v59-root #v59-result,#v59-root #v59-result:has(.v65-special){grid-template-columns:23% 1fr 30%;grid-template-rows:auto 1fr auto;gap:6px}
+ #v59-root #v59-result h1{grid-column:1/3;font-size:24px}
+ #v59-root #v59-result .celebration{grid-column:1;grid-row:2;gap:4px}
+ #v59-root .celebration .v63-character[data-place=result]:not([hidden]){max-height:120px;max-width:90px}
+ #v59-root #v59-result #v59-resultText{grid-column:2;grid-row:2;gap:4px}
+ #v59-root #v59-result #v59-usedSet{grid-column:1/3;grid-row:3}
+ #v59-root #v59-result .resultActions{grid-column:3;grid-row:1/4;grid-template-columns:1fr;gap:5px}
+ #v59-root #v59-result .resultActions button{height:56px;min-height:48px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px}
+ #v59-root .v63-resultNumber{font-size:22px;padding:12px;gap:0;line-height:1.5}
+ #v59-root .v63-resultNumber em{font-size:1.25em;margin:4px 6px;padding:0 6px}
+ #v59-root .v66-resultDuo,#v59-root #v59-result .v65-special{max-height:120px;max-width:100%}
+ #v59-root .v66-resultArt{gap:4px}
+ #v59-root .v65-specialLabel{font-size:12px;padding:6px}
+ #v59-root .v65-time{font-size:15px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){#v59-root .v66-correctMark path{animation:none}}
+@media screen and (max-width:600px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(-n+2){height:152px;min-height:152px}}
+@media screen and (max-width:600px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:102px;min-height:102px}}
+@media screen{.v66-mainLabel>span{display:inline-block;white-space:nowrap}}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root .v65-prompt.v66-pair{display:flex;gap:3px;padding:4px}
+ #v59-root .v65-prompt.v66-pair #v59-question{flex:1}
+}
+@media screen and (max-width:600px) and (min-height:501px){.v66-mainLabel>span{display:block}}
+@media screen and (max-width:360px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:94px;min-height:94px}}
+@media screen and (max-width:600px) and (min-height:501px) and (max-height:650px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:86px;min-height:86px}}
+@media screen and (min-width:601px) and (min-height:501px) and (max-height:650px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:116px;min-height:96px}}
