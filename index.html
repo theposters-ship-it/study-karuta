@@ -53,6 +53,8 @@
   .bulk-chip{ font-size:13px; padding:1px 8px; border-radius:999px; background:#fff; border:1px solid #cbd5e1; }
   .btn.primary{ background:var(--theme); color:#fff; border-color:var(--theme); }
   .btn:disabled{ opacity:.5; cursor:default; }
+  .row label.advanced-choice:has(>input:disabled){ background:#e5e7eb; color:#6b7280; border:2px solid #9ca3af; cursor:default; box-shadow:none; transform:none; }
+  .row label.advanced-choice[hidden]:has(>input:disabled){ display:none; }
   .reg-banner{ margin-top:10px; padding:10px 14px; border-radius:14px; background:var(--soft); border:2px solid var(--theme); }
   .reg-banner .reg-main{ font-size:22px; font-weight:900; color:var(--theme); }
   .reg-banner .reg-main b{ font-size:34px; }
@@ -360,50 +362,77 @@ details.more summary{min-height:48px;padding:12px 0;}
 #voiceTest{min-height:48px;padding:8px 14px;}
 @media(max-width:600px){body{margin:10px;}.box{padding:14px;}.nav-tabs .tab{flex-basis:calc(50% - 10px);font-size:16px;}.brand{gap:10px;}.brand h1{width:100%;}.stage{padding-left:0;padding-right:0;}.compact-game .stage{padding-bottom:240px;}#tab-kiosk>div>div{min-width:0 !important;max-width:100%;}.hint-cards{grid-template-columns:1fr;}}
 }
-/* v51: 選ぶ画面と既存のゲーム本体を分ける */
-@media screen{
-  body{background:radial-gradient(circle at 15% 8%,#fff1ad,transparent 40%),linear-gradient(135deg,#fff7ed,#e0f5f2);}
-  .btn,.cardBtn,.fab{min-height:52px;font-size:18px;}
-  .btn:active,.cardBtn:active{transform:translateY(2px);}
-  #app:not(.teacher-room)>.hide-when-focus .tabbar,
-  #app:not(.teacher-room) .brand> :not(h1):not(#subjectChip):not(#soundBtn),
-  #app:not(.teacher-room) .common-inline{display:none;}
-  #app:not(.teacher-room) #tab-game>.hide-when-focus{display:none;}
-  #app:not(.teacher-room) #tab-study>h2,#app:not(.teacher-room) #tab-study>.screen-lead,
-  #app:not(.teacher-room) #studySetup{display:none;}
-  #app:not(.teacher-room) #tab-cleanup>h2,#app:not(.teacher-room) #tab-cleanup>.screen-lead,
-  #app:not(.teacher-room) #tab-cleanup>p:first-of-type,
-  #app:not(.teacher-room) #tab-cleanup>label,#app:not(.teacher-room) #cleanupScopeNote{display:none;}
-  #journey{max-width:920px;margin:20px auto;padding:20px 10px;text-align:center;}
-  #journeyTitle{font-size:clamp(28px,6vw,42px);color:var(--theme);margin:20px 0;}
-  #journeyDots{letter-spacing:.4em;color:var(--theme);font-size:24px;}
-  .journey-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:22px;padding:12px;}
-  .journey-tile{font:inherit;font-size:26px;font-weight:900;min-height:180px;padding:20px 12px;border:4px solid #fff;border-radius:30px;color:#713417;background:#fff8db;box-shadow:0 8px 0 #cba989,0 12px 24px #71341718;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;}
-  .journey-tile:nth-child(2){background:#d9f5f1;color:#175e56;}
-  .journey-tile:nth-child(3){background:#ffe1d8;}
-  .journey-tile .symbol{display:block;font-size:54px;margin-bottom:10px;}
-  .journey-tile small{display:block;font-size:17px;margin-top:10px;font-weight:600;}
-  .journey-tile:focus,.journey-tile:hover,.home-btn:focus-visible{outline:4px solid #9a3412;outline-offset:4px;transform:scale(1.035);box-shadow:0 8px 0 #cba989,0 0 0 10px #ffdc7770;background:#fff0a6;}
-  .journey-tile:active{transform:scale(.97);}
-  .journey-tile:disabled{opacity:.55;cursor:default;transform:none;}
-  #journeyBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px auto;max-width:920px;}
-  #journeyBar[hidden],#journey[hidden]{display:none;}
-  #journeyBack{font-size:22px;min-width:140px;}
-  #teacherEntry{display:block;margin:28px 0 0 auto;font-size:15px;}
-  #journeyNotice{font-size:20px;color:#9a3412;}
-  #journeySummary{font-size:22px;line-height:1.8;}
-  #journeyChoices{animation:journey-in .18s ease-out;}
-  #journeyPages{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:20px;}
-  #journeyPages:empty{display:none;}
-  #journeyLaunch{font-size:30px;min-height:90px;min-width:min(100%,320px);}
-  .teacher-room #journeyBar::after{content:'先生の部屋';font-size:22px;font-weight:800;}
-  #app:not(.teacher-room) #focusToggle{display:none !important;}
-  html.playing #journeyBar{position:relative;z-index:2;}
-  @keyframes journey-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-  @media(max-width:600px){.journey-tiles{gap:16px;grid-template-columns:1fr;}.journey-tile{min-height:110px;padding:14px;font-size:24px;}.journey-tile .symbol{display:inline-block;font-size:36px;margin:0 14px 0 0;}.journey-tile small{margin-top:6px;}#journey{margin-top:0;padding-top:4px;}#journeyTitle{margin:14px 0;}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}.journey-tile:focus,.journey-tile:hover,.journey-tile:active,.btn:active,.cardBtn:active,.home-btn:active,.home-btn:focus-visible{transform:none !important;}}
+
+/* v54: 既存の配置・内容を保つタイル操作 */
+@media screen {
+body{margin:clamp(6px,1vw,12px);padding-top:0;font-size:clamp(14px,1.35vw,17px);line-height:1.5;min-height:0;background:linear-gradient(135deg,#e1f7ff,#fff8dc 65%,#e8fff3) fixed;}
+.btn,.fab,.cardBtn,.home-btn,.menu-chip,#voiceTest,label:has(>input[type=radio]),label:has(>input[type=checkbox]){border-radius:14px;transition:transform .13s ease,box-shadow .13s ease,background .13s ease;}
+.btn,.fab,#voiceTest,input:not([type]),input[type=text],input[type=number],select{min-height:40px;padding:6px 10px;}
+.btn,.fab,.cardBtn{box-shadow:0 3px 0 #193c6624,0 5px 12px #193c6610;}
+.btn:hover:not(:disabled),.cardBtn:hover{background:#e0f7ff;}
+.tab.active,.cardBtn.selected,label:has(>input:checked){background:#dbf8ff;color:#123e63;border-color:#0082b5;box-shadow:0 0 0 2px #fff,0 0 0 4px #25bde9,0 5px 12px #0082b533;transform:scale(1.015);}
+.tab.active{outline:0;}
+button:focus-visible,label:has(>input:focus-visible){outline:3px solid #005e8a;outline-offset:3px;box-shadow:0 0 0 6px #b8f3ff;}
+button:active:not(:disabled),label:has(>input):active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 #193c6633;}
+.row label:has(>input[type=radio]),.row label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 9px;border:2px solid #a6bacb;background-color:#fff;cursor:pointer;}
+.row label:has(>input:checked){background:#dbf8ff;border-color:#0082b5;}
+input[type=radio],input[type=checkbox]{flex:none;width:18px;height:18px;}
+.row,.menuRow{gap:9px;}.row label{padding:4px 2px;}
+.tabbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px !important;align-items:stretch;}
+.nav-group{flex:5 1 480px;margin:0;padding:7px 9px;border:2px solid #b4dce7;border-radius:18px;background:#ffffffd9;min-width:0;}
+.adult-nav{flex:2 1 210px;background:#fff8e8;border-color:#e5cf9f;}
+.nav-label{margin:0 0 6px;font-size:14px;}.nav-tabs{gap:8px;}
+.nav-tabs .tab,.adult-nav .tab{flex:1 1 100px;min-height:48px;padding:6px 9px;font-size:clamp(14px,1.25vw,17px);}
+.tab small{font-size:12px;line-height:1.4;}.tabbar>#status{flex-basis:100%;font-size:12px;}
+.brand,.topbar{gap:6px;}.brand h1{width:auto;font-size:18px;}
+h2{font-size:clamp(19px,2.3vw,26px);margin-bottom:6px;line-height:1.5;}
+.box{margin-top:8px;padding:clamp(9px,1.4vw,18px);border-radius:20px;box-shadow:0 8px 24px #32608012;}
+.screen-lead{margin:0 0 8px;padding:6px 9px;}.panel{padding:8px;}
+#app:not([style*="display: none"]):not([style*="display:none"]){display:flex !important;flex-direction:column;height:calc(100dvh - 24px);}
+#app>.hide-when-focus{flex:none;max-height:42%;overflow:auto;padding:4px;}
+#app>.box{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:8px;}
+#tab-game:not([style*="display: none"]):not([style*="display:none"]){display:flex !important;flex-direction:column;gap:8px;}
+#tab-game>.hide-when-focus:first-child{min-height:0;overflow:auto;flex:1;}
+#tab-game>.hide-when-focus:last-child{max-height:22%;overflow:auto;flex-shrink:0;}
+.start-row{position:sticky;bottom:0;background:#fff;padding:4px 0;z-index:20;}
+.big-start{min-height:40px;font-size:clamp(15px,1.8vw,20px);padding:7px;}
+#prepBox h3{margin:4px 0;}#prepSummary{margin-bottom:4px;}.tile{min-height:48px;}
+.stage,.playing .stage,.compact-game .stage{padding:4px 0 100px;max-width:100%;}
+html:not(.playing) #tab-game>.stage{flex:none;max-height:12vh;overflow:auto;padding:4px 0;}
+html.playing body{padding-top:44px;}html.playing #app{height:calc(100dvh - 60px) !important;}
+.playing-yomi #prompt,#prompt{font-size:clamp(22px,4vw,48px);padding:10px;min-height:0;border-width:4px;}
+#img{max-height:35vh !important;} .hud{gap:5px;padding:5px;bottom:4px;}
+.playing-yomi .hud .fab{min-height:40px;font-size:14px;flex:1 1 80px;}
+.study-buttons{gap:8px;margin-top:8px;position:sticky;bottom:0;background:#fff;padding:5px;}
+.study-buttons .btn{min-height:40px;min-width:100px;font-size:16px;}
+.study-q{font-size:clamp(20px,3vw,36px);padding:10px;}.study-stage{margin-top:8px;}
+#menuList,#hintSheet,#cleanupList,#prepList{max-height:45vh;overflow:auto;}
+#home{padding:1vh 0;}.home-mark{font-size:36px;}#home h1{font-size:28px;}
+.home-buttons{grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}.home-btn{min-height:90px;font-size:26px;}.home-emoji{font-size:26px;}.home-btn small{margin-top:3px;}
+@media(max-height:450px){#app>.hide-when-focus{max-height:35%;}.screen-lead{padding:3px 6px;}#tab-game>.hide-when-focus:last-child{max-height:15%;}.home-mark{font-size:24px;}#home h1{font-size:24px;}.home-lead{font-size:16px;}.home-buttons{margin-top:6px;}.home-btn{min-height:76px;}#homeStatus{margin-top:6px !important;}}
+#tab-cleanup>.row:has(#cleanupStart){position:sticky;bottom:0;background:#fff;padding:5px;z-index:5;}
+#tab-study>.row:has(#studyStart),#tab-menu>.row:has(.pick-open){display:contents;}
+#studyStart,#tab-menu>.row>.pick-open{position:sticky;bottom:0;z-index:5;}
+.standard-notice{font-size:13px;line-height:1.45;margin:0 0 6px;max-height:40px;overflow:auto;}
+@media(max-height:450px){
+.playing-yomi .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+.playing-yomi .hud .fab{min-width:0;min-height:40px;font-size:12px;line-height:1.3;padding:4px;max-width:none;}
+.playing .stage{max-height:calc(100dvh - 180px);min-height:0;overflow:auto;padding:0;}
+.playing-yomi #prompt{font-size:20px;padding:6px;margin:0;}.playing-yomi #prompt::before{font-size:12px;margin-bottom:4px;}
 }
-@media print{#journey,#journeyBar{display:none !important;}}
+@media(max-width:600px){
+#app>.hide-when-focus{max-height:40%;}.topbar{max-height:44px;overflow:auto;}
+.tabbar{flex-wrap:nowrap;overflow:auto;}.nav-group,.adult-nav{flex:1 0 100%;padding:5px;}
+.nav-tabs{flex-wrap:nowrap;overflow:auto;padding:4px;}.nav-tabs .tab,.adult-nav .tab{flex:1 0 115px;min-height:44px;}
+.nav-label{margin:0;font-size:12px;}
+}
+@media(max-height:450px){
+html:not(.playing) #tab-game>.stage{max-height:7vh;}
+#tab-game>.hide-when-focus:first-child{min-height:72px;}
+#tab-game>.hide-when-focus:last-child{max-height:10%;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}.tab.active,.cardBtn.selected,label:has(>input:checked),button:active:not(:disabled),label:has(>input):active{transform:none;}}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16A34A">
@@ -429,7 +458,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <button class="home-btn history" id="goHistory" disabled><span class="home-emoji" aria-hidden="true">🏯</span>歴史<small id="homeHiCount">読み込み中…</small></button>
   </div>
   <div class="muted" id="homeStatus" style="margin-top:16px;">読み込み中…</div>
-  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v52（発展編をえらべなくし、あつめる入口を追加）</div>
+  <div class="muted" id="appVersion" style="margin-top:6px;font-size:12px;">版 v54（もとの画面のまま、ボタンをスイッチ風にしました）</div>
   <div class="load-error" id="loadError" style="display:none;" role="alert">
     <b id="loadErrorTitle">教材を読み込めませんでした。</b>
     <div id="loadErrorDetail" style="margin-top:6px; font-size:13px;"></div>
@@ -438,16 +467,6 @@ details.more summary{min-height:48px;padding:12px 0;}
 </div>
 
 <div id="app" style="display:none;">
-<div id="journeyBar"><button type="button" class="btn" id="journeyBack">← もどる</button><span id="journeyNow" class="ui-yomi"></span></div>
-<section id="journey" aria-labelledby="journeyTitle">
-  <div id="journeyDots" aria-label="1 / 4">●○○○</div>
-  <h2 id="journeyTitle" class="ui-yomi" tabindex="-1">なにをする？</h2>
-  <div id="journeySummary" class="ui-yomi"></div>
-  <div id="journeyChoices" class="journey-tiles ui-yomi"></div>
-  <div id="journeyPages"></div>
-  <p id="journeyNotice" class="ui-yomi" role="status"></p>
-  <button type="button" id="teacherEntry" class="btn">先生の部屋</button>
-</section>
 <div class="hide-when-focus">
   <div class="topbar">
     <div class="brand">
@@ -497,7 +516,6 @@ details.more summary{min-height:48px;padding:12px 0;}
 <!-- ①カード受付 -->
 <div id="tab-kiosk" class="box" style="display:none;">
   <h2 class="ui-yomi">📷 カメラでカードをあつめよう</h2><p class="screen-lead ui-yomi">「カメラで読む」をおして、カードのQRをうつそう。</p>
-  <p class="ui-yomi">あつめたカードは「あそぶ」「おぼえる」の「いまのセット」からえらべます。歴史では標準編だけをつかいます。</p>
   <div style="display:flex; gap:16px; flex-wrap:wrap;">
     <div>
       <div class="row">
@@ -547,6 +565,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 <!-- ②ゲーム -->
 <div id="tab-game" class="box" style="display:none;">
   <div class="hide-when-focus">
+    <p class="standard-notice muted ui-yomi" hidden></p>
     <h2 class="ui-yomi">▶ カルタであそぼう</h2><p class="screen-lead ui-yomi">つかうカードをたしかめて「ゲームをはじめる」をおそう。</p>
 
     <div class="row">
@@ -554,6 +573,7 @@ details.more summary{min-height:48px;padding:12px 0;}
       <label><input type="radio" name="scope" value="quick" checked> 選んだカード（今日のセット）</label>
       <label><input type="radio" name="scope" value="union"> 参加者の手札</label>
       <label><input type="radio" name="scope" value="all"> すべてのカード</label>
+      <label class="advanced-choice ui-yomi" aria-disabled="true" hidden><input type="radio" name="scope" value="advanced" disabled aria-disabled="true"> 発展編（開発中）</label>
       <button type="button" class="btn primary pick-open">🖱 カードを選ぶ</button>
     </div>
 
@@ -754,10 +774,11 @@ details.more summary{min-height:48px;padding:12px 0;}
 
 <!-- ⑤一人で覚える（問題 → 自分で答える → 答えを見る → 覚えた/まだ） -->
 <div id="tab-study" class="box" style="display:none;">
+  <p class="standard-notice muted ui-yomi" hidden></p>
   <h2 class="ui-yomi">📖 一人で覚える</h2><p class="screen-lead ui-yomi">カードをえらんで「はじめる」をおそう。</p>
-  <div id="studySetup">
   <div class="row">
     <label>カード：<select id="studyScope"></select></label>
+    <label class="advanced-choice ui-yomi" aria-disabled="true" hidden><input type="radio" name="studyAdvanced" value="advanced" disabled aria-disabled="true"> 発展編（開発中）</label>
     <button type="button" class="btn primary pick-open">🖱 カードを選ぶ</button>
     <label><input type="checkbox" id="studyOnlyNg"> まだ覚えていないカードだけ</label>
     <label><input type="checkbox" id="studyRead" checked> 問題を読み上げる</label>
@@ -782,7 +803,6 @@ details.more summary{min-height:48px;padding:12px 0;}
     </select></label>
     <button id="studyPause" class="btn" style="display:none;">⏸ 一時停止</button>
     <span id="studyCount" class="pill" style="display:none;"></span>
-  </div>
   </div>
   <div id="studyMsg" class="muted" style="margin-top:8px;">問題を見て、答えを声に出してから「答えを見る」を押します。「まだ」にしたカードは、もう一度出ます。</div>
   <div class="study-stage" id="studyStage" style="display:none;">
@@ -1388,6 +1408,16 @@ function setPlaying(kind){
   playing=kind;
   document.documentElement.classList.toggle('playing', !!kind);
 }
+// 標準編は basic126_v10.csv の定数を片づけと共用。
+function playableItems(items){ return items.filter(it=>subjectOf(it)!=='history' || Object.hasOwn(CLEANUP_BASIC,it.id)); }
+function practiceRows(){ return studyRows(currentSubject, playableItems(ITEMS)); }
+function updateStandardNotice(){
+  document.querySelectorAll('.advanced-choice').forEach(el=>{ el.hidden=currentSubject!=='history'; });
+  document.querySelectorAll('.standard-notice').forEach(el=>{
+    el.hidden=currentSubject!=='history';
+    el.textContent='いまは標準編126枚であそびます。発展編はじゅんびちゅう（開発中）です。';
+  });
+}
 function subjectIdSet(){ return new Set((BY[currentSubject]||[]).map(x=>x.id)); }
 function quickInSubject(){ const ids=subjectIdSet(); return [...QUICK_SET].filter(id=>ids.has(id)); }
 function otherQuickCount(){ return QUICK_SET.size - quickInSubject().length; }
@@ -1507,7 +1537,7 @@ function pickCount(){ $('#pickCount').textContent='選んでいる：'+pickBoxes
 function openPicker(){
   if(!currentSubject) return;
   stopSpeak(); clearStudyTimer(); if($('#studyAuto').checked) setStudyPaused(true);
-  const rows=studyRows(currentSubject, ITEMS), now=new Set(quickInSubject());
+  const rows=practiceRows(), now=new Set(quickInSubject());
   const box=$('#pickList'); box.textContent='';
   [...new Set(rows.map(r=>r.era||''))].forEach(era=>{
     const mine=rows.filter(r=>(r.era||'')===era);
@@ -1534,8 +1564,8 @@ function openPicker(){
 }
 function closePicker(){ $('#picker').style.display='none'; }
 async function applyPicker(){
-  const mine=subjectIdSet();
-  // ほかの教科で選んであるカードは、そのまま残す
+  const mine=new Set(playableItems(BY[currentSubject]||[]).map(it=>it.id));
+  // ほかの教科と、登録済みの発展編は、そのまま残す
   const ids=pickBoxes().filter(c=>c.checked).map(c=>c.value);
   try{ QUICK_SET=new Set(((await gs('replaceQuickSubject', [...mine], ids))||[]).map(String)); }
   catch(e){ alert('保存できませんでした: '+(e.message||e)); return; }
@@ -1554,7 +1584,7 @@ $('#pickCancel').onclick=closePicker;
 
 /* 出題範囲の一覧を作り直す。選んでいた範囲が残っていれば、そのまま */
 function fillScopes(sel){
-  const scopes=studyScopes(studyRows(currentSubject, ITEMS), quickInSubject());
+  const scopes=studyScopes(sel.id==='studyScope' ? practiceRows() : studyRows(currentSubject, ITEMS), quickInSubject());
   const keep=sel.value;
   sel.textContent='';
   scopes.forEach(s=>sel.add(new Option(s.label, s.value)));
@@ -1668,10 +1698,9 @@ function showStudy(){
 $('#studyStart').onclick=()=>{
   const scope=fillScopes($('#studyScope'));
   let ids=scope ? scope.ids.slice() : [];
-  if(typeof journey !== 'undefined') ids=journeyChildIds(ids);
   if($('#studyOnlyNg').checked) ids=studyUnknown(ids, loadRecord());
   if(!ids.length){ resetStudy(); $('#studyMsg').textContent='出すカードがありません。「まだ覚えていないカードだけ」を外すか、ほかのカードを選んでください。'; return; }
-  studyMap=new Map(studyRows(currentSubject, ITEMS).map(r=>[r.id, r]));
+  studyMap=new Map(practiceRows().map(r=>[r.id, r]));
   studyQueue=fisherYatesShuffle(ids);
   studyTotal=studyQueue.length; studyMissed=new Set(); studyJudged=new Set();
   setStudyPaused(false);
@@ -1746,15 +1775,19 @@ try{ const v=localStorage.getItem('karuta.yomi'); if(YOMI_LABEL[v]) YOMI_MODE=v;
 const YOMI_BOXES=['prompt','answerBox','prepList','sortPool','sortPick','sortResult','matchPrompt','matchGrid','matchResult','studyQ','studyA','studySub','pickList','hintSheet']
   .map(id=>document.getElementById(id)).filter(Boolean)
   .concat(Array.from(document.querySelectorAll('.ui-yomi')));
+function standardYomiParts(text){
+  const readings={'標準編':'ひょうじゅんへん','発展編':'はってんへん','開発中':'かいはつちゅう'};
+  return text.split(/(標準編|発展編|開発中)/).flatMap(word=>readings[word] ? [[word,readings[word]]] : KARUTA_RUBY.split(word));
+}
 function yomiApply(box){
   if(YOMI_MODE==='kanji') return;
   const walk=document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes=[];
   while(walk.nextNode()){ if(!walk.currentNode.parentElement.closest('.yk, .image-credit')) nodes.push(walk.currentNode); }
   nodes.forEach(n=>{
-    const parts=KARUTA_RUBY.split(n.nodeValue);
+    const parts=box.matches('.advanced-choice, .standard-notice') ? standardYomiParts(n.nodeValue) : KARUTA_RUBY.split(n.nodeValue);
     if(!parts.some(p=>p[1])) return;
     const s=document.createElement('span'); s.className='yk'; s.dataset.o=n.nodeValue;   // もとの文字を覚えておく
-    if(YOMI_MODE==='kana') s.textContent=KARUTA_RUBY.kana(n.nodeValue);
+    if(YOMI_MODE==='kana') s.textContent=box.matches('.advanced-choice, .standard-notice') ? parts.map(p=>p[1] || p[0]).join('') : KARUTA_RUBY.kana(n.nodeValue);
     else parts.forEach(p=>{
       if(!p[1]){ s.append(p[0]); return; }
       const r=document.createElement('ruby'), t=document.createElement('rt');
@@ -1849,6 +1882,7 @@ async function loadAll(){
 function enterSubject(subject){
   if(!loaded) return;
   currentSubject=subject;
+  updateStandardNotice();
   collected.clear();
   resetStudy();
   document.documentElement.dataset.subject=subject;
@@ -2648,8 +2682,7 @@ function baseIdsByScope(){
   else if(scope==='all') ids=ITEMS.map(x=>x.id);
   else ids=getUnionIds();
   const own = subjectIdSet();
-  const selected=uniq(ids).filter(id => own.has(id));
-  return typeof journey !== 'undefined' ? journeyChildIds(selected) : selected;
+  return uniq(ids).filter(id => own.has(id) && (currentSubject!=='history' || Object.hasOwn(CLEANUP_BASIC,id)));
 }
 function filterByLevels(ids){
   const levels=getSelectedLevels();
@@ -3039,8 +3072,7 @@ function startMatchGame(){
   const need = n - correct.length;
   if(others.length < need){
     const used = new Set(others.map(it=>it.id));
-    const extra = (BY[currentSubject]||[]).filter(it=>{
-      if(typeof journey !== 'undefined' && !journeyChildIds([it.id]).length)return false;
+    const extra = playableItems(BY[currentSubject]||[]).filter(it=>{
       const value = String(it[key]||'').trim();
       return value && value!==targetValue && !used.has(it.id);
     });
@@ -3223,183 +3255,26 @@ $('#exportLogs').onclick=()=>{
   }).getLogsUrl();
 };
 
+/* TILE-INPUT-START */
+// 矢印・Tab・Spaceはラジオ標準の操作を維持し、Enterを追加。
+document.addEventListener('keydown', e=>{
+  if(e.target.matches('input[type=radio]') && e.key==='Enter'){ e.preventDefault(); e.target.click(); }
+  if(e.target.matches('.tab') && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    const tabs=[...document.querySelectorAll('.tab')].filter(b=>!b.disabled && b.getClientRects().length);
+    const next=tabs[(tabs.indexOf(e.target)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+tabs.length)%tabs.length];
+    if(next){ e.preventDefault(); next.focus(); next.click(); }
+  }
+});
+function tileTone(){ tones([[660,0,.045,'sine',.035]]); }
+document.addEventListener('click',e=>{ if(e.target.closest('.tab')) tileTone(); });
+document.addEventListener('change',e=>{ if(e.target.matches('input[type=radio],input[type=checkbox]')) tileTone(); });
+/* TILE-INPUT-END */
 /* ====== ゲーム種類の初期UI ====== */
 updateGameKindUI();
 loadAll();
 
 /* iOS 初回タップでTTS/Audio解禁 */
 document.body.addEventListener('click', ()=>{ try{ speechSynthesis.cancel(); }catch(e){} }, {once:true});
-</script>
-<script>
-/* JOURNEY-START: 既存ID・開始処理・保存APIを使う選択画面 */
-const journey={step:'home',activity:'game',edition:'quick',era:'',kind:'karuta',page:0,busy:false,trail:[]};
-// 登録済みのQuickは残し、子どもの歴史の出題だけを標準編に限定する。
-function journeyChildIds(ids){
-  return currentSubject==='history' && !$('#app').classList.contains('teacher-room')
-    ? ids.filter(id=>Object.hasOwn(CLEANUP_BASIC,id)) : ids;
-}
-function journeyRows(){
-  const rows=journey.activity==='cleanup' ? BY.history : (BY[currentSubject]||[]);
-  const selected=new Set(journey.activity==='cleanup' ? [...QUICK_SET] : quickInSubject());
-  return rows.filter(it=>(journey.activity==='cleanup'||currentSubject!=='history'||Object.hasOwn(CLEANUP_BASIC,it.id)) && (journey.edition==='quick' ? selected.has(it.id) :
-    journey.edition==='basic' ? Object.hasOwn(CLEANUP_BASIC,it.id) :
-    journey.edition==='advanced' ? !Object.hasOwn(CLEANUP_BASIC,it.id) : true) && (!journey.era || it.era===journey.era));
-}
-function journeyStop(){
-  leaveGame(); stopSpeak(); clearStudyTimer(); stopCam(); cleanupPhotoToken++;
-}
-function journeyHome(){
-  journeyStop(); journey.trail=[]; journey.step='home'; journey.page=0;
-  $('#app').classList.remove('teacher-room'); journeyRender();
-}
-function journeyCollect(){
-  journeyStop();journey.step='collect';journey.activity='collect';
-  $('#journey').hidden=true;$('#teacherEntry').hidden=true;
-  $('#journeyNow').textContent='あつめる';
-  document.querySelector('.tab[data-tab="kiosk"]').click();
-  // 前回のプレイヤー指定を解除し、カードをQuickへ登録する。
-  $('#switchPlayer').click();updateQuickCount();yomiAll();$('#journeyBack').focus();
-}
-function journeyGo(step){journey.trail.push(journey.step);journey.step=step;journey.page=0;journeyRender();}
-function journeyButton(icon,label,note,action){
-  const b=document.createElement('button');b.type='button';b.className='journey-tile';
-  const symbol=document.createElement('span');symbol.className='symbol';symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');
-  const title=document.createElement('span');title.textContent=label;
-  const small=document.createElement('small');small.textContent=note;
-  b.append(symbol,title,small);b.onclick=()=>{if(journey.busy)return;playBeep(true);action();};
-  $('#journeyChoices').appendChild(b);return b;
-}
-function journeyRender(){
-  document.querySelectorAll('#app>.box').forEach(e=>e.style.display='none');
-  $('#journey').hidden=false;$('#journeyBar').hidden=false;
-  $('#journeyChoices').textContent='';$('#journeyPages').textContent='';$('#journeySummary').textContent='';$('#journeyNotice').textContent='';
-  $('#teacherEntry').hidden=journey.step!=='home';
-  const step=journey.step,number={home:1,cards:2,range:2,kind:3,ready:4}[step]||1;
-  $('#journeyDots').textContent='●'.repeat(number)+'○'.repeat(4-number);
-  $('#journeyDots').setAttribute('aria-label',number+' / 4');
-  $('#journeyNow').textContent=step==='home'?'':({game:'あそぶ',study:'おぼえる',cleanup:'かたづけ'})[journey.activity];
-  const titles={home:'なにをする？',cards:'どのカード？',range:'どのあたり？',kind:journey.activity==='study'?'どうやっておぼえる？':journey.activity==='cleanup'?'どうやってたしかめる？':'どうやってあそぶ？',ready:'じゅんびはいい？'};
-  $('#journeyTitle').textContent=titles[step];
-  if(step==='home'){
-    [['🎴','あそぶ','みんなでチャレンジ','game'],['🌱','おぼえる','ひとりでチャレンジ','study'],['📦','かたづけ','カードをそろえよう','cleanup']].forEach(([icon,label,note,a])=>journeyButton(icon,label,note,()=>{journey.activity=a;journey.era='';journeyGo('cards');}));
-    journeyButton('📷','あつめる','カードをカメラで読む',journeyCollect);
-  }else if(step==='cards'){
-    const history=currentSubject==='history'||journey.activity==='cleanup';
-    if(journey.activity==='cleanup' && currentSubject!=='history')$('#journeyNotice').textContent='かたづけチェックは歴史カード用です。';
-    const choices=history ? [['🌟','標準編','basic'],...(journey.activity==='cleanup' ? [['🚀','発展編','advanced']] : []),['🎒','いまのセット','quick']] : [['🌟','ぜんぶ','all'],['🎒','いまのセット','quick']];
-    choices.forEach(([icon,label,edition])=>journeyButton(icon,label,edition==='quick'?'あつめたカードもここから':'',()=>{journey.edition=edition;journey.era='';journeyGo('range');}));
-  }else if(step==='range'){
-    journey.era='';
-    const rows=journeyRows(),eras=[...new Set(rows.map(it=>it.era).filter(Boolean))];
-    const choices=[['ぜんぶ', ''],...eras.map(era=>[era,era])];
-    choices.slice(journey.page*4,journey.page*4+4).forEach(([label,era])=>{
-      const n=rows.filter(it=>!era||it.era===era).length;
-      journeyButton('🗺️',label,n+'枚',()=>{journey.era=era;journeyGo('kind');}).disabled=!n;
-    });
-    if(!rows.length)$('#journeyNotice').textContent='カードがありません。「もどる」でほかのカードをえらぼう。';
-    if(choices.length>4){
-      const pages=Math.ceil(choices.length/4);
-      for(const [label,delta] of [['← まえ',-1],['つぎ →',1]]){
-        const b=document.createElement('button');b.className='btn';b.textContent=label;b.disabled=journey.page+delta<0||journey.page+delta>=pages;
-        b.onclick=()=>{playBeep(true);journey.page+=delta;journeyRender();};$('#journeyPages').appendChild(b);
-      }
-      const count=document.createElement('span');count.textContent=(journey.page+1)+' / '+pages;$('#journeyPages').appendChild(count);
-    }
-  }else if(step==='kind'){
-    const choices=journey.activity==='game' ? [['🎴','カルタ','よみふだをきこう','karuta'],['⏳','ならびかえ','ふるい順にならべよう','sort'],['🧩','なかまあつめ','おなじ区分をえらぼう','match']] :
-      journey.activity==='study' ? [['🌱','ぜんぶおぼえる','こたえを見てたしかめよう','study'],['🌟','もういちど','まだおぼえていないカード','unknown']] :
-      [['📷','カメラ','QRをよもう','camera'],['🖼️','写真','まとめてよもう','photo'],['✋','手でチェック','カードを見てえらぼう','manual']];
-    choices.forEach(([icon,label,note,kind])=>journeyButton(icon,label,note,()=>{journey.kind=kind;journeyGo('ready');}));
-  }else if(step==='ready'){
-    const labels={karuta:'カルタ',sort:'ならびかえ',match:'なかまあつめ',study:'ぜんぶおぼえる',unknown:'もういちど',camera:'カメラ',photo:'写真',manual:'手でチェック'};
-    $('#journeySummary').textContent=({basic:'標準編',advanced:'発展編',quick:'いまのセット',all:'ぜんぶ'})[journey.edition]+' ／ '+(journey.era||'ぜんぶ')+' ／ '+journeyRows().length+'枚 ／ '+labels[journey.kind];
-    const b=journeyButton('✨','はじめる！','',journeyLaunch);b.id='journeyLaunch';b.disabled=!journeyRows().length;
-  }
-  if(currentSubject==='history' && ['game','study'].includes(journey.activity) && ['cards','range','kind','ready'].includes(step)){
-    $('#journeyNotice').textContent += ' あそぶ・おぼえるでは標準編だけをつかいます。あつめたカードは「いまのセット」からえらべます。';
-    if(journey.edition==='quick' && quickInSubject().some(id=>!Object.hasOwn(CLEANUP_BASIC,id)))
-      $('#journeyNotice').textContent += ' いまのセットにある発展編は出しません。発展編の登録はそのまま残ります。';
-  }
-  yomiAll();
-  $('#journeyChoices').getAnimations?.().forEach(animation=>{animation.cancel();animation.play();});
-  $('#journeyChoices button:not(:disabled)')?.focus();
-}
-async function journeyLaunch(){
-  if(journey.busy)return;
-  const ids=journeyRows().map(it=>it.id);if(!ids.length)return;
-  journey.busy=true;$('#journeyLaunch').disabled=true;$('#journeyBack').disabled=true;
-  try{
-    // 範囲選択を従来の「いまのセット」へ反映。他教科の選択は保持する。
-    if(journey.activity!=='cleanup' && (journey.edition!=='quick'||journey.era)){
-      const keepAdvanced=journey.edition==='quick' && currentSubject==='history' ? quickInSubject().filter(id=>!Object.hasOwn(CLEANUP_BASIC,id)) : [];
-      QUICK_SET=new Set((await gs('replaceQuickSubject',[...subjectIdSet()],ids.concat(keepAdvanced))).map(String));
-      selectedMenuId=null;selectedMenuGameMode=null;$('#selectedMenu').textContent='未選択';updateQuickCount();
-    }
-    $('#journey').hidden=true;journey.step='running';
-    document.querySelector('.tab[data-tab="'+journey.activity+'"]').click();
-    if(journey.activity==='game'){
-      document.querySelector('input[name="scope"][value="quick"]').checked=true;
-      document.querySelector('input[name="gameKind"][value="'+journey.kind+'"]').checked=true;
-      updateGameKindUI();startGame(false);
-      if(!playing){journey.step='ready';journeyRender();}
-    }else if(journey.activity==='study'){
-      prepStudy();$('#studyScope').value='quick';$('#studyOnlyNg').checked=journey.kind==='unknown';$('#studyStart').click();
-    }else{
-      $('#cleanupScope').value=journey.edition==='quick'?'selected':journey.edition;
-      resetCleanup();
-      $('#cleanupManual').open=journey.kind==='manual';$('#cleanupPhotos').open=journey.kind==='photo';
-      if(journey.kind==='camera')$('#cleanupStart').click();
-    }
-    $('#journeyBack').focus();
-  }catch(e){journeyStop();journey.step='ready';journeyRender();$('#journeyNotice').textContent='はじめられませんでした：'+(e.message||e);}
-  finally{journey.busy=false;$('#journeyBack').disabled=false;const b=$('#journeyLaunch');if(b)b.disabled=false;}
-}
-$('#journeyBack').onclick=()=>{
-  if(journey.busy)return;playBeep(true);
-  if($('#app').classList.contains('teacher-room'))return journeyHome();
-  if(journey.step==='collect')return journeyHome();
-  if(journey.step==='running'){
-    if(!confirm('選ぶ画面にもどりますか？'))return;
-    journeyStop();journey.step='ready';journeyRender();return;
-  }
-  if(journey.step==='home'){goHome();return;}
-  journey.step=journey.trail.pop()||'home';journey.page=0;journeyRender();
-};
-$('#teacherEntry').onclick=()=>{
-  if(!confirm('先生・おうちの人のための画面です。先生の部屋をひらきますか？'))return;
-  playBeep(true);journeyStop();$('#app').classList.add('teacher-room');$('#journey').hidden=true;$('#journeyNow').textContent='';
-  document.querySelector('.tab[data-tab="menu"]').click();
-};
-// 矢印は同じ選択画面のタイル間を移動。Enter/Spaceは標準のbutton操作。
-function journeyKeys(e){
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-  const buttons=[...e.currentTarget.querySelectorAll('button:not(:disabled)')],i=buttons.indexOf(document.activeElement);
-  if(i<0)return;e.preventDefault();const delta=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
-  buttons[(i+delta+buttons.length)%buttons.length].focus();playBeep(true);
-}
-$('#journeyChoices').addEventListener('keydown',journeyKeys);
-$('.home-buttons').addEventListener('keydown',journeyKeys);
-const enterSubjectBeforeJourney=enterSubject;
-enterSubject=function(subject){enterSubjectBeforeJourney(subject);if(currentSubject){playBeep(true);journeyHome();}};
-const backToMenuBeforeJourney=backToMenu;
-backToMenu=function(){if($('#app').classList.contains('teacher-room'))backToMenuBeforeJourney();else{journeyStop();journey.step='ready';journeyRender();}};
-$('#backMenu').onclick=()=>backToMenu();
-// 片づけの補助操作は必要なときだけ開く。元のIDとハンドラを保持。
-const cleanupManual=$('#cleanupList').parentElement;cleanupManual.id='cleanupManual';
-const cleanupPhotoDetails=document.createElement('details');cleanupPhotoDetails.id='cleanupPhotos';
-const cleanupPhotoSummary=document.createElement('summary');cleanupPhotoSummary.className='btn';cleanupPhotoSummary.textContent='くわしく：写真でよむ';cleanupPhotoDetails.appendChild(cleanupPhotoSummary);
-const cleanupPhotoRow=$('#cleanupAlbum').closest('.row');cleanupPhotoRow.before(cleanupPhotoDetails);cleanupPhotoDetails.append(cleanupPhotoRow,$('#cleanupPhotoStatus'));
-const resetCleanupBeforeJourney=resetCleanup;
-resetCleanup=function(){
-  resetCleanupBeforeJourney();
-  if(!$('#app').classList.contains('teacher-room') && journey.step==='running' && journey.activity==='cleanup' && journey.era){
-    cleanupState=createCleanup(journeyRows());cleanupCount();cleanupList();
-  }
-};
-$('#cleanupReset').onclick=()=>resetCleanup();
-// 自動送り中の一時停止は、子どもの画面でも常に操作できる。
-$('#studyMsg').before($('#studyPause'),$('#studyCount'));
-/* JOURNEY-END */
 </script>
 </body>
 </html>
