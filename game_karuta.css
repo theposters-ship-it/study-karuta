@@ -1088,3 +1088,111 @@ html.v63-noRuby #v59-root rt,html.v63-noRuby #journey rt{display:none}
 @media screen and (max-width:360px) and (min-height:501px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:94px;min-height:94px}}
 @media screen and (max-width:600px) and (min-height:501px) and (max-height:650px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:86px;min-height:86px}}
 @media screen and (min-width:601px) and (min-height:501px) and (max-height:650px){#app.v59-history-home:not(.teacher-room) #journeyChoices.v59-home .journey-tile:nth-child(n+3){height:116px;min-height:96px}}
+
+/* v67: direct, memory-only card sources; saved sets use bounded paging. */
+@media screen and (min-width:601px) and (min-height:501px){
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{top:0;max-height:90px}
+}
+@media screen{
+ #v59-root .v67-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #v59-root .v67-sources:has(.v67-savedSource[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v59-root .v67-sources button{width:100%;min-width:0;height:84px;min-height:48px;margin:0;padding:6px;font-size:17px;line-height:1.6;background:#faf8f6;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere}
+ #v59-root .v67-sources .tileIcon{margin:0;flex:none}
+ #v59-root .v67-sources .v63-icon{width:24px;height:24px}
+ #v59-root .v67-sources button[aria-pressed=true]{border:3px solid #996333;background:#fff0d5;color:#57391e}
+ #v59-root .v67-savedSource{display:flex;gap:4px;min-width:0}
+ #v59-root .v67-savedSource #v67-savedPrev,#v59-root .v67-savedSource #v67-savedNext{flex:0 0 48px}
+ #v59-root #v67-saved[data-long=true]{font-size:12px;line-height:1.5}
+ #v59-root #v67-saved[data-long=true] .tileIcon{display:none}
+ #v59-root #v59-setupContent{gap:6px}
+ #v59-root #v59-startNotice{line-height:1.65}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root .v67-sources{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #v59-root .v67-savedSource{grid-column:1/-1}
+ #v59-root .v67-sources button{height:62px;font-size:14px;gap:4px;padding:4px}
+ #v59-root .v67-sources .v63-icon{width:20px;height:20px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:68px;min-height:64px;font-size:14px;padding:4px;display:flex;align-items:center;justify-content:center;gap:5px}
+ #v59-root #v59-soloOptions .tileIcon,#v59-root #v59-groupOptions .tileIcon{margin:0;flex:none}
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:24px;height:24px;margin:0}
+ #v59-root #v59-modeLabel{margin-bottom:6px}
+ #v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{top:4px;max-height:46px}
+ #v59-root #v59-setupContent{gap:4px}
+ #v59-root .v62-dashboard button{height:56px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px}
+ #v59-root .v62-dashboard .tileIcon{margin:0;flex:none}
+ #v59-root .v62-dashboard .v63-icon{width:20px;height:20px}
+ #v59-root #v59-startNotice{font-size:12px}
+ #v59-root .v62-policy{display:none}
+}
+@media screen and (max-height:500px){
+ #v59-root .v67-sources{gap:4px;grid-template-columns:1fr 1fr 2.4fr}
+ #v59-root .v67-sources button{height:60px;font-size:12px;gap:2px;padding:3px}
+ #v59-root .v67-sources .v63-icon{width:16px;height:16px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:76px;min-height:64px}
+ #v59-root #v59-setupContent{gap:4px}
+ #v59-root .v62-dashboard button{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px}
+ #v59-root #v59-startNotice{font-size:12px}
+ #v59-root .v67-savedSource #v67-savedPrev,#v59-root .v67-savedSource #v67-savedNext{flex-basis:48px}
+}
+
+/* v68: mode and start are primary; optional controls remain at least 48px. */
+@media screen{
+ #v59-root #v59-setup{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:8px 0}
+ #v59-root #v59-setupContent{flex:none;width:100%;max-width:760px;gap:12px}
+ #v59-root #v59-modeLabel{padding:0 70px;margin:0;text-align:center}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:140px;min-height:80px;font-size:19px}
+ #v59-root #v59-groupOptions .optionTiles{max-width:540px;margin:auto}
+ #v59-root .v68-cardSummary{font-size:16px;line-height:1.8;text-align:center;margin:0;color:#786a62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #v59-root #v59-setupActions{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:12px;padding:0;border:0}
+ #v59-root #v59-startNotice{margin:0;max-width:680px;text-align:center}
+ #v59-root #v59-startNotice:empty{display:none}
+ #v59-root #v59-setupActions #v59-start{width:240px;height:96px;min-height:80px;font-size:27px;flex:none}
+ #v59-root .v68-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:10px;justify-content:center;width:100%}
+ #v59-root #v59-setupActions .v68-secondary button{height:80px;min-height:64px;font-size:15px;display:flex;flex-direction:column;gap:3px;background:#faf8f6;box-shadow:none;padding:6px}
+ #v59-root .v68-secondary .v63-icon{width:22px;height:22px}
+ #v59-root .v68-cardHub{display:flex;flex-direction:column;gap:16px;width:100%;max-width:800px;align-self:center}
+ #v59-root .v68-cardHub .v62-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px;width:100%;align-self:center}
+ #v59-root .v68-cardHub .v62-dashboard button{height:96px}
+ #v59-root #v59-setupHint{width:160px;height:80px;min-height:64px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0}
+}
+@media screen and (max-width:600px) and (min-height:501px){
+ #v59-root #v59-setup{gap:10px}
+ #v59-root #v59-setupContent{gap:8px}
+ #v59-root #v59-modeLabel{padding:0 42px;font-size:24px}
+ #v59-root #v59-soloOptions .optionTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:92px;min-height:80px;font-size:15px;gap:5px}
+ #v59-root .v68-cardSummary{font-size:14px}
+ #v59-root #v59-setupActions{gap:9px}
+ #v59-root #v59-setupActions #v59-start{width:200px;height:80px;font-size:25px}
+ #v59-root .v68-secondary{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #v59-root #v59-setupActions .v68-secondary button{height:76px;min-height:76px;font-size:13px;line-height:1.8;padding:4px}
+ #v59-root .v68-secondary .v63-icon{width:19px;height:19px}
+ #v59-root .v68-cardHub .v62-dashboard button{font-size:15px}
+ #v59-root .v68-cardHub .v67-sources button{height:84px}
+}
+@media screen and (max-height:500px){
+ #v59-root #v59-setup{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;padding:0;align-content:center;align-items:center}
+ #v59-root #v59-setupContent{gap:6px}
+ #v59-root #v59-modeLabel{font-size:22px;padding:0 36px}
+ #v59-root #v59-soloOptions .optionTiles,#v59-root #v59-groupOptions .optionTiles{gap:4px}
+ #v59-root #v59-soloOptions .optionTiles button,#v59-root #v59-groupOptions .optionTiles button{height:94px;min-height:80px;font-size:13px;padding:4px}
+ #v59-root .v68-cardSummary{font-size:12px}
+ #v59-root #v59-setupActions{gap:8px}
+ #v59-root #v59-setupActions #v59-start{width:168px;height:80px;min-height:80px;font-size:25px}
+ #v59-root .v68-secondary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #v59-root #v59-setupActions .v68-secondary button{height:72px;min-height:72px;font-size:12px;padding:4px;line-height:1.6}
+ #v59-root .v68-secondary .tileIcon{display:none}
+ #v59-root .v68-cardHub{gap:8px}
+ #v59-root .v68-cardHub .v62-dashboard button{height:64px;min-height:64px;font-size:14px}
+ #v59-root #v59-setupHint{height:64px;margin:6px auto 0}
+}
+@media screen and (min-width:601px) and (min-height:501px){
+ #v59-root #v59-soloOptions .tileIcon .v63-icon,#v59-root #v59-groupOptions .tileIcon .v63-icon{width:36px;height:36px;margin-bottom:6px}
+}
+@media screen{#v59-root #v59-setupActions{background:transparent}}
+@media screen and (min-height:501px){
+ #v59-root .v68-cardHub .v67-sources{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:540px;align-self:center}
+ #v59-root .v68-cardHub .v67-savedSource{grid-column:1/-1}
+ #v59-root .v68-cardHub .v67-sources button{height:96px}
+}
+@media screen{#v59-root #v59-modeLabel{margin-left:50px;margin-right:50px;padding-left:0;padding-right:0}}

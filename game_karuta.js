@@ -21,6 +21,15 @@ let store; try { store=C.storage(window.localStorage); } catch { store=C.storage
 let tilesReady=false;let saved=[],editing=null;try{saved=store.read('sets',[]);}catch(e){$('saveStatus').textContent=e.message;}
 saved=saved.filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.ids));
 let filter={categories:[],eras:[],excluded:[]}, mode='solo', screen='home', hintBack='setup', session=null, reader=null, cameraEpoch=0, audioContext=null, lastResult=null;
+// Source selection is memory-only. Never write a selected source back to Quick.
+let registeredIds=[],sourceKey='all',sourceWarning='';
+function sourceName(){return sourceKey==='quick'?'登録したカード':sourceKey==='all'?'すべてのカード':sourceKey.startsWith('saved:')?sourceKey.slice(6):'選んだカード';}
+function chooseSource(key,ids,name=''){
+ sourceKey=key;filter={categories:[],eras:[],excluded:[],...(ids?{ids:ids.slice()}:{})};
+ editing=name||null;$('setName').value=name;$('savedSets').value=name?String(saved.findIndex(s=>s.name===name)):'';
+ if(tilesReady)syncTiles();renderFilters();
+}
+function readRegistered(){try{registeredIds=store.quick();sourceWarning='';}catch{registeredIds=[];sourceWarning='登録したカードを読み込めません。すべてのカードを選べます。';}}
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Shared, monochrome line icons. The viewBox and stroke are identical in every tile.
 function icon63(kind){
@@ -37,7 +46,7 @@ function celebrate63(){
  const burst=document.createElement('div');burst.className='v63-confetti';burst.setAttribute('aria-hidden','true');
  burst.innerHTML=Array.from({length:18},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${i%4*45}ms;--r:${i*43}deg;--c:${['#b87d4c','#8dbfc9','#e4c460','#8aaf99'][i%4]}"></i>`).join('');$('game').append(burst);setTimeout(()=>burst.remove(),1200);
 }
-const uiReadings={'一人':'ひとり','編':'へん','今回':'こんかい','歴史':'れきし','自己':'じこ','戻':'もど','見':'み','惜':'お','遊':'あそ','選':'えら','覚':'おぼ','片':'かた','答':'こた','確':'たし','次':'つぎ','紙':'かみ','画面':'がめん','採点':'さいてん','練習':'れんしゅう','点数':'てんすう','時代':'じだい','経過':'けいか','出題':'しゅつだい','表示':'ひょうじ','復習':'ふくしゅう','取り切り':'とりきり','一時停止':'いちじていし','再開':'さいかい','終了':'しゅうりょう','問題':'もんだい','正解':'せいかい','手動':'しゅどう','自動':'じどう','無制限':'むせいげん','制限':'せいげん','時間':'じかん','設定':'せってい','選択':'せんたく','登録':'とうろく','確認':'かくにん','全問':'ぜんもん','音声':'おんせい','文字':'もじ','速度':'そくど','保存':'ほぞん','編集':'へんしゅう','複製':'ふくせい','仲間':'なかま','再挑戦':'さいちょうせん','間違':'まちが','詳細':'しょうさい','効果音':'こうかおん','読み上げ':'よみあげ','結果':'けっか'};
+const uiReadings={'絞':'しぼ','変':'か','必要':'ひつよう','択':'たく','足':'た','使':'つか','込':'こ','一人':'ひとり','編':'へん','今回':'こんかい','歴史':'れきし','自己':'じこ','戻':'もど','見':'み','惜':'お','遊':'あそ','選':'えら','覚':'おぼ','片':'かた','答':'こた','確':'たし','次':'つぎ','紙':'かみ','画面':'がめん','採点':'さいてん','練習':'れんしゅう','点数':'てんすう','時代':'じだい','経過':'けいか','出題':'しゅつだい','表示':'ひょうじ','復習':'ふくしゅう','取り切り':'とりきり','一時停止':'いちじていし','再開':'さいかい','終了':'しゅうりょう','問題':'もんだい','正解':'せいかい','手動':'しゅどう','自動':'じどう','無制限':'むせいげん','制限':'せいげん','時間':'じかん','設定':'せってい','選択':'せんたく','登録':'とうろく','確認':'かくにん','全問':'ぜんもん','音声':'おんせい','文字':'もじ','速度':'そくど','保存':'ほぞん','編集':'へんしゅう','複製':'ふくせい','仲間':'なかま','再挑戦':'さいちょうせん','間違':'まちが','詳細':'しょうさい','効果音':'こうかおん','読み上げ':'よみあげ','結果':'けっか'};
 const uiPattern=new RegExp('('+Object.keys(uiReadings).sort((a,b)=>b.length-a.length).join('|')+')','g');
 function uiRuby(s){return String(s).split(uiPattern).map(w=>uiReadings[w]?'<ruby>'+escapeHTML(w)+'<rt>'+uiReadings[w]+'</rt></ruby>':escapeHTML(w)).join('');}
 function ruby(s){ if(['今回の結果','歴史カルタ','自己採点','一人で遊ぶ','一人で覚える'].includes(String(s)))return uiRuby(s);return window.KARUTA_RUBY.split(String(s??'')).map(([word,reading])=>reading?`<ruby>${escapeHTML(word)}<rt>${escapeHTML(reading)}</rt></ruby>`:uiRuby(word)).join(''); }
@@ -48,25 +57,30 @@ function stopSpeech(){window.KarutaStopSpeech();}
 function stopCamera(){cameraEpoch++;if(reader){reader.reset();reader=null;} const video=$('video');if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;video.hidden=true;}
 function leave(){stopCamera();stopSpeech();session=null;}
 function modeValue(){return mode==='group'?$('groupMode').value:$('playMode').value;}
-function rules(){const kind=$('gameKind').value;const count=selected().length;$('soloOptions').hidden=mode==='group'||kind!=='karuta';$('groupOptions').hidden=mode!=='group'||kind!=='karuta';$('presentation').disabled=kind!=='karuta';$('advanced').hidden=kind!=='karuta';$('rules').textContent=mode==='group'?`選んだ${count}枚を机に広げ、みんなで1台を囲みます。手札は配りません。読まれたカードを取り、取った枚数で子どもたちが勝敗を確かめます。端末は個人の点数・順位を付けません。` : modeValue()==='screen'?`紙の手札は使いません。選んだ${count}枚から出題し、画面の4択で答えます。ひとりで正解を確かめる遊びです。`:`選んだ${count}枚を机に広げます。ひとりで読まれたカードを探し、答えを確かめます。相手との勝敗はありません。`;
- if(kind!=='karuta')$('rules').textContent=(mode==='group'?'みんなで1台を囲みます。名前・個人得点は使いません。':'ひとりで答えを確かめます。')+(kind==='sort'?'紙なし：画面のカードを順番にタップします。やり直しもできます。':'紙のカードを机に広げ、お題に合う仲間を集めます。QRまたは画面選択で確認します。')+' 選んだ'+count+'枚を使います。';
- const n=kind==='karuta'?Number($('questionCount').value):kind==='sort'?3:2;$('startNotice').textContent=count===0?'カードが0枚です。選び直してください。':kind==='karuta'&&modeValue()==='screen'&&count<4?'画面の4択には4枚以上必要です。紙ありに変えるか、カードを戻してください。':kind!=='karuta'&&count<n?'カードが足りません。範囲を広げてください。':n>count?`選んだカードは${count}枚です。${n}問より少ないため、${count}問で遊びます。`:'';
- const recommended=$('method').value===(mode==='group'?'once':'review')&&$('questionCount').value===(mode==='group'?'all':'10')&&$('timeLimit').value==='0'&&$('totalLimit').value==='0'&&$('advance').value==='manual'&&$('presentation').value==='both';
- $('start').innerHTML=tileContent('▶','この設定で遊ぶ');
+function rules(){const kind=$('gameKind').value;const count=selected().length;$('soloOptions').hidden=mode==='group'||kind!=='karuta';$('groupOptions').hidden=mode!=='group'||kind!=='karuta';$('presentation').disabled=kind!=='karuta';$('advanced').hidden=kind!=='karuta';$('rules').textContent=mode==='group'?`選んだ${count}枚を机に広げ、みんなで1台を囲みます。手札は配りません。読まれたカードを取り、取った枚数で子どもたちが勝敗を確かめます。端末は個人の点数・順位を付けません。` : modeValue()==='screen'?`手札は使いません。選んだ${count}枚から出題し、画面の4択で答えます。ひとりで正解を確かめる遊びです。`:`選んだ${count}枚を机に広げます。ひとりで読まれたカードを探し、答えを確かめます。相手との勝敗はありません。`;
+ if(kind!=='karuta')$('rules').textContent=(mode==='group'?'みんなで1台を囲みます。名前・個人得点は使いません。':'ひとりで答えを確かめます。')+(kind==='sort'?'カードなし：画面のカードを順番にタップします。やり直しもできます。':'カードを机に広げ、お題に合う仲間を集めます。QRまたは画面選択で確認します。')+' 選んだ'+count+'枚を使います。';
+ const n=kind==='karuta'?Number($('questionCount').value):kind==='sort'?3:2;$('startNotice').textContent=count===0?'カードが0枚です。選び直してください。':kind==='karuta'&&modeValue()==='screen'&&count<4?'画面の4択には4枚以上必要です。カードありに変えるか、カードを戻してください。':kind!=='karuta'&&count<n?'カードが足りません。範囲を広げてください。':n>count?`選んだ${count}枚（${count}問）で遊びます。`:'';
+ if(count===0)$('startNotice').textContent='使えるカードが0枚です。すべてのカードを選べます。';
+ else if(kind==='karuta'&&modeValue()==='screen'&&count<4)$('startNotice').textContent='4択には4枚必要です。すべてのカードか、カードありを選べます。';
+ else if(kind!=='karuta'&&count<n)$('startNotice').textContent='カードが足りません。すべてのカードを選べます。';
+ if(sourceWarning)$('startNotice').textContent=sourceWarning;
+ $('startNotice').innerHTML=ruby($('startNotice').textContent);
+ $('start').innerHTML=tileContent('▶','スタート');
  $('start').disabled=count===0||(kind!=='karuta'&&count<n)||(kind==='karuta'&&modeValue()==='screen'&&count<4);
+ layout62?.refreshSources();
 }
 function checks(id,values,key){$(id).replaceChildren();values.forEach(value=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=filter[key].includes(value);input.onchange=()=>{filter[key]=[...$(id).querySelectorAll('input:checked')].map(x=>x.value);renderSelection();};input.value=value;label.append(input);const span=document.createElement('span');span.innerHTML=ruby(value);label.append(span);$(id).append(label);});}
 function renderSelection(){const list=C.select(subject.cards,{categories:filter.categories,eras:filter.eras});const ids=new Set(selected().map(c=>c.id));$('count').textContent=`${ids.size}枚`;$('cardList').replaceChildren();list.forEach(c=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=ids.has(c.id);input.onchange=()=>{if(filter.ids){filter.ids=input.checked?[...filter.ids,c.id]:filter.ids.filter(id=>id!==c.id);}else{filter.excluded=input.checked?filter.excluded.filter(id=>id!==c.id):[...filter.excluded,c.id];}renderSelection();};label.append(input);const span=document.createElement('span');span.innerHTML=`${ruby(c.title)}`;label.append(span);$('cardList').append(label);});rules();}
 function renderFilters(){checks('categories',[...new Set(standard.map(c=>c.gameCategory))],'categories');checks('eras',[...new Set(standard.map(c=>c.era))],'eras');renderSelection();}
 function showSetup(){$('modeLabel').innerHTML=ruby(mode==='group'?'みんなで遊ぶ':'一人で遊ぶ');renderSelection();view('setup');}
 function savedOptions(){ $('savedSets').innerHTML='<option value="">新しいセット</option>'+saved.map((s,i)=>`<option value="${i}">${escapeHTML(s.name)}</option>`).join('');if(tilesReady){tileSelect('savedSets');syncTiles();} }
-$('allCards').onclick=()=>{editing=null;$('setName').value='';$('savedSets').value='';if(tilesReady)syncTiles();filter={categories:[],eras:[],excluded:[]};renderFilters();};
-$('loadSet').onclick=()=>{const value=$('savedSets').value;if(value==='')return;const s=saved[Number(value)];filter={categories:[],eras:[],excluded:[],ids:s.ids.filter(id=>standard.some(c=>c.id===id))};$('setName').value=s.name;editing=s.name;renderFilters();};
+$('allCards').onclick=()=>chooseSource('all');
+$('loadSet').onclick=()=>{const value=$('savedSets').value;if(value==='')return;const s=saved[Number(value)];chooseSource('saved:'+s.name,s.ids,s.name);};
 function saveSet(copy){try{saved=store.save($('setName').value,selected().map(c=>c.id),copy?null:editing);editing=$('setName').value.trim();savedOptions();$('savedSets').value=String(saved.findIndex(s=>s.name===editing));syncTiles();$('saveStatus').textContent="保存しました。いまのセットは変更していません。";}catch(e){$('saveStatus').textContent="保存できませんでした："+e.message;}}
 $('saveSet').onclick=()=>saveSet(false);
 $('duplicateSet').onclick=()=>saveSet(true);
 $('savedSets').onchange=()=>{if($('savedSets').value===''){editing=null;$('setName').value='';}};
-$('quickSet').onclick=()=>{try{filter={categories:[],eras:[],excluded:[],ids:store.quick()};editing=null;$('setName').value='';renderFilters();$('saveStatus').textContent="登録したカードを読みました。";}catch(e){$('saveStatus').textContent=e.message;}};
+$('quickSet').onclick=()=>{readRegistered();if(sourceWarning){rules();return;}chooseSource('quick',registeredIds);$('saveStatus').textContent="登録したカードを読みました。";};
 ['gameKind','groupMode','playMode','questionCount','timing','timeLimit','method','totalLimit','advance','presentation','rate'].forEach(id=>$(id).onchange=rules);
 function beep(ok){if(!$('gameSound').checked||SOUND_OFF)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);osc.frequency.value=ok?880:220;gain.gain.setValueAtTime(.12,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.22);osc.start();osc.stop(audioContext.currentTime+.22);}catch{}}
 function speak(){stopSpeech();if(!active()||session.presentation==='text')return;if(SOUND_OFF){$('question').innerHTML=ruby(current().question);return;}const id=current().id;
@@ -98,12 +112,12 @@ function finishGame(reason=''){
  lastResult={cards:session.cards.slice(),setName:session.setName,missed:session.cards.filter(c=>session.round.missed.has(c.id)),config:session.config,correct:session.correct,verified:session.judge.awarded.size,asked:session.round.asked,uniqueAsked:seen.size,elapsed,completed,rare:false};
  if(window.ManabatoPresentation)lastResult.rare=window.ManabatoPresentation.draw(completed);
 
- $('resultText').textContent=reason+(mode==='group'?'QR確認済み '+session.judge.awarded.size+'枚。出題 '+session.round.asked+'問。取った紙のカードを数えて、みんなで勝敗を確かめましょう。':session.playMode==='practice'?'練習が終了しました。出題 '+session.round.asked+'問。':'正解 '+session.correct+'枚 ／ '+session.round.initial.length+'枚。出題 '+session.round.asked+'問。')+'経過 '+elapsed+'秒。';
+ $('resultText').textContent=reason+(mode==='group'?'QR確認済み '+session.judge.awarded.size+'枚。出題 '+session.round.asked+'問。取ったカードを数えて、みんなで勝敗を確かめましょう。':session.playMode==='practice'?'練習が終了しました。出題 '+session.round.asked+'問。':'正解 '+session.correct+'枚 ／ '+session.round.initial.length+'枚。出題 '+session.round.asked+'問。')+'経過 '+elapsed+'秒。';
  if(document.createTreeWalker){
  const scored=mode==='solo'&&session.playMode!=='practice';
  $('result').querySelector('.celebration').innerHTML=completed&&window.ManabatoPresentation?window.ManabatoPresentation.result(lastResult.rare,character63('08-trophy','result')):character63('08-trophy','result');
  $('resultHome').innerHTML=($('result').querySelector('.v66-resultArt')?icon63('home'):character63('10-bow','goodbye'))+'<span>'+ruby('ホームに戻る')+'</span>';
- $('resultText').innerHTML=`<span class="v63-resultLabel">${ruby(reason||'よくがんばりました！')}</span><strong class="v63-resultNumber">${scored?'<span>'+seen.size+'問中</span> <span><em>'+session.correct+'</em>問正解！</span>':seen.size+'問に挑戦！'}</strong><span class="v65-time">${icon63('clock')} ${ruby('経過時間')} ${Math.floor(elapsed/60)}分${elapsed%60}秒</span>${mode==='group'?'<span>取った紙のカードを数えて、勝敗を確認してください。</span>':''}`;
+ $('resultText').innerHTML=`<span class="v63-resultLabel">${ruby(reason||'よくがんばりました！')}</span><strong class="v63-resultNumber">${scored?'<span>'+seen.size+'問中</span> <span><em>'+session.correct+'</em>問正解！</span>':seen.size+'問に挑戦！'}</strong><span class="v65-time">${icon63('clock')} ${ruby('経過時間')} ${Math.floor(elapsed/60)}分${elapsed%60}秒</span>${mode==='group'?'<span>取ったカードを数えて、勝敗を確認してください。</span>':''}`;
  } $('retryMissed').hidden=mode==='group'||!lastResult.missed.length;$('retryMissed').disabled=!lastResult.missed.length;$('usedSet').textContent=lastResult.setName+'：'+lastResult.cards.length+'枚';leave();view('result');
 }
 function pause(){
@@ -116,13 +130,13 @@ function pause(){
  if(!session.paused)tick();
 }
 $('pause').onclick=pause;$('pass').onclick=nextQuestion;$('finish').onclick=()=>finishGame('ここまでの結果です。');
-function showQuestion(){if(document.createTreeWalker){$('game').classList.remove('v63-settled','v66-duoFeedback');$('game').querySelectorAll('.v63-confetti').forEach(e=>e.remove());}['pass','pause'].forEach(id=>$(id).hidden=false);session.done=false;session.questionStarted=Date.now();session.paused=false;$('pausedNotice').hidden=true;$('pause').innerHTML=tileContent('Ⅱ','一時停止');['next','pass','repeat','reveal','cameraStart','cameraStop','selfCorrect','selfWrong'].forEach(id=>$(id).disabled=false);$('progress').textContent=`${session.round.asked} / ${session.round.initial.length}問`;$('question').innerHTML=session.presentation==='audio'?'音声を聞いて、カードを選んでください。':ruby(current().question);$('speechStatus').textContent='';$('feedback').textContent='';$('feedback').className='';$('answer').hidden=true;$('selfGrade').hidden=true;$('choices').replaceChildren();$('paperControls').hidden=session.playMode==='screen';$('cameraStart').hidden=session.playMode!=='qr';$('cameraStop').hidden=session.playMode!=='qr';$('repeat').hidden=session.presentation==='text';if(session.playMode==='screen')(session.retry&&session.cards.length<4?C.shuffle(session.cards):C.choices(current(),session.cards)).forEach(c=>{const b=document.createElement('button');b.innerHTML=ruby(c.title);b.onclick=()=>answerId(c.id);$('choices').append(b);});$('cameraStatus').textContent='紙のカードを探してください。「答えを見る」で答え合わせもできます。';updateScore();tick();speak();}
+function showQuestion(){if(document.createTreeWalker){$('game').classList.remove('v63-settled','v66-duoFeedback');$('game').querySelectorAll('.v63-confetti').forEach(e=>e.remove());}['pass','pause'].forEach(id=>$(id).hidden=false);session.done=false;session.questionStarted=Date.now();session.paused=false;$('pausedNotice').hidden=true;$('pause').innerHTML=tileContent('Ⅱ','一時停止');['next','pass','repeat','reveal','cameraStart','cameraStop','selfCorrect','selfWrong'].forEach(id=>$(id).disabled=false);$('progress').textContent=`${session.round.asked} / ${session.round.initial.length}問`;$('question').innerHTML=session.presentation==='audio'?'音声を聞いて、カードを選んでください。':ruby(current().question);$('speechStatus').textContent='';$('feedback').textContent='';$('feedback').className='';$('answer').hidden=true;$('selfGrade').hidden=true;$('choices').replaceChildren();$('paperControls').hidden=session.playMode==='screen';$('cameraStart').hidden=session.playMode!=='qr';$('cameraStop').hidden=session.playMode!=='qr';$('repeat').hidden=session.presentation==='text';if(session.playMode==='screen')(session.retry&&session.cards.length<4?C.shuffle(session.cards):C.choices(current(),session.cards)).forEach(c=>{const b=document.createElement('button');b.innerHTML=ruby(c.title);b.onclick=()=>answerId(c.id);$('choices').append(b);});$('cameraStatus').textContent='カードを探してください。「答えを見る」で答え合わせもできます。';updateScore();tick();speak();}
 function start(cards=selected(),config=null){
  rules();if(!config&&$('start').disabled)return;
  if($('gameKind').value!=='karuta'){launchLegacy($('gameKind').value,cards.map(c=>c.id));return;}
  config=config||{count:$('questionCount').value,method:$('method').value,playMode:modeValue(),presentation:$('presentation').value,rate:Number($('rate').value),limit:Number($('timeLimit').value),totalLimit:Number($('totalLimit').value),advance:$('advance').value};
  const round=new C.Round(cards,config.count,config.method),first=round.next();if(!first)return;
- session={...config,config:{...config},setName:$('setName').value.trim()||'選んだカード',round,cards,questions:[first],index:0,correct:0,done:false,paused:false,judge:new C.Judge(cards.map(c=>c.id)),started:Date.now()};
+ session={...config,config:{...config},setName:$('setName').value.trim()||sourceName(),round,cards,questions:[first],index:0,correct:0,done:false,paused:false,judge:new C.Judge(cards.map(c=>c.id)),started:Date.now()};
  $('gameSound').checked=$('sound').checked;view('game');showQuestion();
 }
 $('start').onclick=()=>start();$('next').onclick=nextQuestion;
@@ -131,8 +145,8 @@ $('selfCorrect').onclick=()=>{if(!active())return;answerId(current().id);$('self
 $('selfWrong').onclick=()=>{if(!active()||session.done)return;finishQuestion();$('feedback').className='wrong';$('feedback').textContent='答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(false)+'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>';showAnswer();beep(false);$('selfGrade').hidden=true;};
 $('repeat').onclick=speak;
 function loadQR(){return window.ZXing?Promise.resolve():Promise.reject(Error('QR部品を利用できません'));}
-$('cameraStart').onclick=async()=>{if(!active())return;stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:'environment'}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、紙の裏面で答え合わせしてください。「答えを見る」も使えます。';}};
-$('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。紙の裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
+$('cameraStart').onclick=async()=>{if(!active())return;stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:'environment'}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
+$('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。カードの裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
 function openHints(){hintBack=screen;const cards=C.hintRows(session?session.cards:selected());$('hintCount').textContent=`選んだセット ${cards.length}枚`;$('hintRows').innerHTML=cards.map(c=>`<article class="hintRow"><div><img loading="lazy" src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</div><div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}<br>${ruby(c.gameCategory)}</p><p>${ruby(c.question)}</p></div></article>`).join('');view('hints');tick();}
 $('setupHint').onclick=openHints;$('gameHint').onclick=openHints;$('closeHint').onclick=()=>view(hintBack);
 $('printHint').onclick=async()=>{const imgs=[...$('hintRows').querySelectorAll('img')];imgs.forEach(img=>img.loading='eager');await Promise.all(imgs.map(img=>img.decode().catch(()=>{})));tick();window.print();};
@@ -140,7 +154,7 @@ $('homeButton').onclick=close;$('exit').onclick=close;$('again').onclick=()=>{if
 window.addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCamera();stopSpeech();}else tick();});
 window.speechSynthesis?.getVoices();
 setInterval(tick,200);renderFilters();savedOptions();
-function tileContent(icon,label){const text=label==='おすすめ設定ですぐ遊ぶ'?'<span class="v63-startSub">'+ruby('おすすめ設定で')+'</span><span>'+ruby('すぐ遊ぶ')+'</span>':ruby(label);return '<span class="tileIcon" aria-hidden="true">'+icon63(icon)+'</span><span>'+text+'</span>';}
+function tileContent(icon,label){const text=ruby(label);return '<span class="tileIcon" aria-hidden="true">'+icon63(icon)+'</span><span>'+text+'</span>';}
 const buttonIcons={exit:'⌂',homeButton:'⌂',setupHint:'▤',gameHint:'▤',closeHint:'↩',printHint:'▤',allCards:'↺',loadSet:'▤',saveSet:'▣',duplicateSet:'▣',quickSet:'▤',repeat:'↻',pause:'Ⅱ',pass:'⇥',next:'➜',finish:'■',again:'↻',retryMissed:'↺',cleanup:'▣',resultHome:'⌂',cameraStart:'▣',cameraStop:'□',reveal:'◉',selfCorrect:'○',selfWrong:'×'};
 Object.entries(buttonIcons).forEach(([id,icon])=>$(id).innerHTML=tileContent(icon,$(id).textContent));
 // Keep native values for existing integrations, with accessible tile buttons for children.
@@ -157,7 +171,7 @@ if(document.createTreeWalker){
  const page=make('section','v62-page');page.id='v62-selection';page.hidden=true;
  const head=make('div','v62-pageHead'),title=make('h1'),body=make('div','v62-pageBody'),nav=make('div','v62-pageNav');
  let pageOrigin;
- const back=button('v62-back','↩','戻る',()=>{view('setup');pageOrigin?.focus();});head.append(back,title);page.append(head,body,nav);$('root').append(page);
+ const back=button('v62-back','↩','戻る',()=>{view('setup');(pageOrigin?.getClientRects().length?pageOrigin:document.getElementById('v68-cards'))?.focus();});head.append(back,title);page.append(head,body,nav);$('root').append(page);
  let panels=[],panelIndex=0,itemsPage=0,activePanel=null;
  const prev=button('v62-prev','◀','前のページ',()=>turn(-1)),counter=make('span'),next=button('v62-next','▶','次のページ',()=>turn(1));nav.append(prev,counter,next);
  const content=$('setupContent'),cardDetails=$('cardList').parentElement.parentElement,setDetails=$('savedSets').closest('details');
@@ -175,14 +189,41 @@ if(document.createTreeWalker){
  const rule=$('rules').parentElement;staging.append(rule);
  content.querySelector('h1').hidden=true;$('modeLabel').hidden=false;content.prepend($('modeLabel'));
  const dashboard=make('div','v62-dashboard');
+ const sources=make('div','v67-sources');sources.setAttribute('role','group');sources.setAttribute('aria-label','出題するカード');
+ const quickSource=button('v67-quick','🃏','登録したカード',()=>chooseSource('quick',registeredIds));
+ const allSource=button('v67-all','🃏','すべてのカード',()=>chooseSource('all'));
+ const savedSource=make('div','v67-savedSource');let savedPage=0;
+ const savedPrev=button('v67-savedPrev','◀','',()=>{savedPage--;refreshSources();});savedPrev.setAttribute('aria-label','前の保存セット');
+ const savedNext=button('v67-savedNext','➜','',()=>{savedPage++;refreshSources();});savedNext.setAttribute('aria-label','次の保存セット');
+ const savedButton=button('v67-saved','▤','',()=>{const s=saved[savedPage];chooseSource('saved:'+s.name,s.ids,s.name);});
+ savedSource.append(savedPrev,savedButton,savedNext);sources.append(quickSource,allSource,savedSource);staging.append(sources);
+ function refreshSources(){
+  const ids=selected().map(c=>c.id),expected=sourceKey==='quick'?registeredIds:sourceKey==='all'?standard.map(c=>c.id):saved.find(s=>'saved:'+s.name===sourceKey)?.ids;
+  if(expected){const valid=C.select(subject.cards,{ids:expected}).map(c=>c.id);if(ids.length!==valid.length||ids.some(id=>!valid.includes(id)))sourceKey='custom';}
+  const paint=(b,key,label)=>{b.innerHTML=tileContent(sourceKey===key?'✓':'🃏',label);b.setAttribute('aria-pressed',String(sourceKey===key));};
+  paint(quickSource,'quick',`登録したカード（${C.select(subject.cards,{ids:registeredIds}).length}枚）`);quickSource.disabled=!registeredIds.length;
+  paint(allSource,'all',`すべてのカード（${standard.length}枚）`);
+  savedSource.hidden=!saved.length;savedPage=Math.max(0,Math.min(savedPage,saved.length-1));
+  if(saved.length){const s=saved[savedPage],short=window.matchMedia('(max-height:500px)').matches&&s.name.length>16?s.name.slice(0,15)+'…':s.name;paint(savedButton,'saved:'+s.name,short+'（'+C.select(subject.cards,{ids:s.ids}).length+'枚）');savedButton.title=s.name;savedButton.setAttribute('aria-label',s.name+'を選ぶ');savedButton.dataset.long=String(s.name.length>20);}
+  savedPrev.hidden=savedNext.hidden=saved.length<2;savedPrev.disabled=savedPage===0;savedNext.disabled=savedPage===saved.length-1;
+  cardsButton.innerHTML=tileContent('🃏',`絞り込み（${ids.length}枚）`);
+  cardsButton.setAttribute('aria-label',sourceName()+` ${ids.length}枚・カードの絞り込み`);
+  summary.innerHTML=ruby(sourceName()+`（${ids.length}枚）`);
+  summary.title=sourceName();
+ }
  const cardsButton=button('v62-cards','🃏','カード（126枚）',()=>selectPage('カードを選ぶ',cardParts,true));
- dashboard.append(cardsButton,button('v62-sets','▣','セット',()=>selectPage('セット',setsParts)),button('v62-advanced','⚙','詳細',()=>selectPage('詳細',advancedParts)));
- content.append(dashboard);
- const policy=make('p','v62-policy');policy.textContent='ヒントは何度でも確認できます。確認中も時間は進みます。';content.append(policy);
- const help=button('v62-help','？','遊び方',()=>modal('遊び方',()=>{const p=make('p');p.textContent=$('rules').textContent;return p;}));$('setupActions').append(help);
- const modeNames={screen:['📱','紙なし4択'],qr:['📷','紙あり QR自動採点'],self:['✋','自己採点'],practice:['🌱','点数なしの練習'],progress:['📣','カメラなし']};
+ // v68: optional choices live behind three compact, reachable entry points.
+ dashboard.append(cardsButton,button('v62-sets','▣','セットを保存・使う',()=>selectPage('セット',setsParts)));
+ const cardHub=make('div','v68-cardHub');cardHub.append(sources,dashboard);staging.append(cardHub);
+ const summary=make('p','v68-cardSummary');summary.id='v68-cardSummary';summary.setAttribute('aria-live','polite');content.append(summary);
+ const secondary=make('div','v68-secondary');
+ secondary.append(button('v68-cards','🃏','カードを変える',()=>selectPage('カードを変える',[cardHub])),button('v62-advanced','⚙','くわしい設定',()=>selectPage('くわしい設定',advancedParts)));
+ const setupHintButton=$('setupHint');staging.append(setupHintButton);
+ const help=button('v62-help','？','遊び方',()=>modal('遊び方',()=>{const box=make('div'),p=make('p');p.innerHTML=ruby($('rules').textContent+' ヒントは何度でも確認できます。確認中も時間は進みます。');box.append(p,$('setupHint'));return box;}));
+ secondary.append(help);$('setupActions').append(secondary);
+ const modeNames={screen:['📱','カードなし4択'],qr:['📷','カードあり QR自動採点'],self:['✋','自己採点'],practice:['🌱','点数なしの練習'],progress:['📣','カメラなし']};
  for(const id of ['playMode','groupMode'])tileGroups.find(g=>g.select===$(id)).buttons.forEach(b=>b.innerHTML=tileContent(...modeNames[b.dataset.value]));
- tileGroups.find(g=>g.select===$('groupMode')).buttons.find(b=>b.dataset.value==='qr').innerHTML=tileContent('qr','紙とカメラ');
+ tileGroups.find(g=>g.select===$('groupMode')).buttons.find(b=>b.dataset.value==='qr').innerHTML=tileContent('qr','カードとカメラ');
  function stash(){if(activePanel){staging.append(activePanel);activePanel=null;}staging.append(cardsTop);}
  function selectPage(label,parts,cards=false){pageOrigin=document.activeElement;stash();panels=parts;panelIndex=0;itemsPage=0;page.dataset.cards=String(cards);title.textContent=label;view('selection');renderPage();back.focus();}
  function itemList(){return activePanel?.querySelector('.checks,.optionTiles');}
@@ -197,17 +238,17 @@ if(document.createTreeWalker){
  const dialog=make('dialog','v62-dialog');dialog.id='v62-dialog';const dialogHead=make('div','v62-pageHead'),dialogTitle=make('h2'),dialogBody=make('div','v62-dialogBody');let returnFocus;
  const closeDialog=button('v62-closeDialog','✕','閉じる',()=>dialog.close());dialogHead.append(dialogTitle,closeDialog);dialog.append(dialogHead,dialogBody);$('root').append(dialog);
  dialog.addEventListener('close',()=>returnFocus?.focus());
- function modal(label,build){returnFocus=document.activeElement;dialogTitle.textContent=label;dialogBody.replaceChildren(build());dialog.showModal();closeDialog.focus();}
+ function modal(label,build){returnFocus=document.activeElement;staging.append(setupHintButton);dialogTitle.textContent=label;dialogBody.replaceChildren(build());dialog.showModal();closeDialog.focus();}
  const hintNav=make('div','v62-pageNav noPrint'),hintCounter=make('span');let hintPage=0;
  const hintPrev=button('v62-hintPrev','◀','前のページ',()=>{hintPage--;renderHints();}),hintNext=button('v62-hintNext','▶','次のページ',()=>{hintPage++;renderHints();});hintNav.append(hintPrev,hintCounter,hintNext);$('hints').append(hintNav);
  function renderHints(){const rows=[...$('hintRows').children];hintPage=Math.max(0,Math.min(hintPage,rows.length-1));rows.forEach((e,i)=>e.hidden=i!==hintPage);hintCounter.textContent=rows.length?`${hintPage+1} / ${rows.length}`:'0 / 0';hintPrev.disabled=hintPage===0;hintNext.disabled=hintPage>=rows.length-1;}
  // Keep all rows in the DOM for printing; screen pagination does not change the selected set.
  window.addEventListener('beforeprint',()=>{if(screen==='hints')[...$('hintRows').children].forEach(e=>e.hidden=false);});window.addEventListener('afterprint',renderHints);
  $('gameContent').append($('choices'),$('answer'));
- layout62={modalOpen:()=>dialog.open,view(name){page.hidden=name!=='selection';if(name!=='selection')stash();if(dialog.open)dialog.close();if(name==='hints'){hintPage=0;renderHints();}},detail(c){modal('答えを詳細',()=>{const box=make('div','v62-detail');box.innerHTML=`<div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}</p><p>${ruby(c.question)}</p></div><figure><img src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</figure>`;return box;});}};
- const refresh=()=>{cardsButton.innerHTML=tileContent('🃏',`カード（${selected().length}枚）`);if(screen==='selection')renderPage();};
+ layout62={refreshSources,modalOpen:()=>dialog.open,view(name){page.hidden=name!=='selection';if(name!=='selection')stash();if(dialog.open)dialog.close();if(name==='hints'){hintPage=0;renderHints();}},detail(c){modal('答えを詳細',()=>{const box=make('div','v62-detail');box.innerHTML=`<div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}</p><p>${ruby(c.question)}</p></div><figure><img src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</figure>`;return box;});}};
+ const refresh=()=>{refreshSources();if(screen==='selection')renderPage();};
  new MutationObserver(refresh).observe($('cardList'),{childList:true});
- new MutationObserver(()=>{if(screen==='selection')renderPage();}).observe($('savedSets'),{childList:true});
+ new MutationObserver(()=>{refreshSources();if(screen==='selection')renderPage();}).observe($('savedSets'),{childList:true});
  // The cleanup screen uses the same bounded-page approach, preserving the original handlers.
  const old=id=>document.getElementById(id),cleanup=old('tab-cleanup'),cleanupTabs=make('div','v62-cleanupTabs'),cleanupBody=make('div','v62-cleanupBody');
  const manual=old('cleanupManual'),photos=old('cleanupPhotos'),camera=make('div','v62-cleanupCamera'),result=old('cleanupResult');
@@ -259,6 +300,8 @@ function open(players){
  $('method').value=mode==='group'?'once':'review';$('questionCount').value=mode==='group'?'all':'10';
  $('timeLimit').value='0';$('totalLimit').value='0';$('timing').value='normal';$('advance').value='manual';$('presentation').value='both';
  $('playMode').value='screen';$('groupMode').value='qr';$('advanced').open=false;syncTiles();
+ readRegistered();try{saved=store.read('sets',[]);savedOptions();}catch{ /* Keep the invalid original untouched. */ }
+ chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);
  showSetup();
 }
 function close(){if(session&&!window.confirm('ゲームを終了してホームへ戻りますか？'))return;legacyActive=false;document.documentElement.classList.remove('v59-group');leave();$('root').hidden=true;document.documentElement.classList.remove('v59-active','v59-hints');document.getElementById('app').style.display='';journeyHome();}

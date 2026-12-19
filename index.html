@@ -542,7 +542,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 
 <!-- 0️⃣メニュー -->
 <div id="tab-menu" class="box">
-  <small id="appVersion" class="teacher-only">版 v66</small>
+  <small id="appVersion" class="teacher-only">版 v68</small>
   <details id="development" class="teacher-only"><summary>開発中の機能</summary><p>教材全体：歴史217枚（通常カルタ126枚）。保留中の設計・試作は保存しています。</p><button class="btn" onclick="KarutaGame.openDevelopment()">並び替え・区分／時代の仲間集め</button><button class="btn" onclick="document.getElementById('developmentNote').textContent='先生1台＋班の同期は準備中です'">グループ対抗戦</button><p id="developmentNote">絵カルタ・区分／時代6ゲーム・年号3ゲーム・先生の全端末操作・授業コース・動画導入：開発保留</p></details>
   <h2 class="ui-yomi">🎴 つかうカードをえらぼう</h2><p class="screen-lead ui-yomi">カードをえらんだら「ゲーム」へすすもう。</p>
   <div class="row">
@@ -644,7 +644,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <!-- ★ゲーム種類追加 -->
     <div class="row" style="margin:6px 0;">
       ゲーム種類：
-      <label><input type="radio" name="gameKind" value="paper"> カルタ（紙のカードをつかう）</label>
+      <label><input type="radio" name="gameKind" value="paper"> カルタ（カードをつかう）</label>
       <label><input type="radio" name="gameKind" value="karuta" checked> カルタ（画面だけ）</label>
       <label><input type="radio" name="gameKind" value="sort"> ① 年号並び替え</label>
       <label><input type="radio" name="gameKind" value="match"> ② 同じ区分を選ぶ</label>
@@ -761,7 +761,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <div id="matchPanel" class="panel" style="display:none;">
       <div class="row" style="justify-content:space-between;">
         <div style="font-weight:950;">② 同じ区分を選ぶ</div>
-        <div class="smallmuted">お題に合う紙のカードを机から集めよう。QRをカメラで読むと枚数を数えます。画面の選択でも答えられます。</div>
+        <div class="smallmuted">お題に合うカードを机から集めよう。QRをカメラで読むと枚数を数えます。画面の選択でも答えられます。</div>
       </div>
 
       <div class="panel" style="background:#fafafa;">
@@ -785,7 +785,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 
     </div></div>
     <div id="gameActions">
-    <section id="paperPanel" hidden aria-label="紙のカードを読む">
+    <section id="paperPanel" hidden aria-label="カードを読む">
 
       <button type="button" id="paperRead" class="btn primary">カードを読む</button>
 
@@ -848,7 +848,7 @@ details.more summary{min-height:48px;padding:12px 0;}
     <label id="memoScopeWrap" style="display:none;">カード：<select id="memoScope"></select></label>
   </div>
   <div class="muted no-print" id="hintMsg" style="margin-top:4px;">印刷の画面が開かないときは、キーボードの Ctrl + P を押してください。</div>
-  <p class="screen-lead no-print ui-yomi">えらんだカードのヒントを見よう。紙にも印刷できます。</p><div id="hintSheet"></div>
+  <p class="screen-lead no-print ui-yomi">えらんだカードのヒントを見よう。印刷もできます。</p><div id="hintSheet"></div>
 </div>
 
 <!-- ⑤一人で覚える（問題 → 自分で答える → 答えを見る → 覚えた/まだ） -->
@@ -2896,7 +2896,7 @@ function cancelPaperRead(){
 }
 function paperQuestion(it){
   cancelPaperRead();paperState.question=it.id;paperState.phase='idle';paperState.last.clear();
-  $('#paperPanel').hidden=false;$('#paperResult').textContent='';$('#paperCamStatus').textContent='紙のカードを1枚とったら、QRを読もう。';
+  $('#paperPanel').hidden=false;$('#paperResult').textContent='';$('#paperCamStatus').textContent='カードを1枚とったら、QRを読もう。';
   $('#paperRead').textContent='カードを読む';$('#paperRead').disabled=false;$('#paperScreen').hidden=true;
 }
 function paperReveal(){
@@ -3404,7 +3404,7 @@ function startGame(retry){
     $('#setInfo').textContent = `並び替え：${$('#sortN').value}枚/ラウンド`;
     startSortGame();
   }else{
-    $('#setInfo').textContent = 'なかまあつめ：お題に合う紙のカードを机から集めよう';
+    $('#setInfo').textContent = 'なかまあつめ：お題に合うカードを机から集めよう';
     startMatchGame();
   }
 }
@@ -3557,12 +3557,12 @@ function journeyRender(){
       const b=journeyButton('🚧','発展編（開発中）','開発中',()=>{});b.disabled=true;b.setAttribute('aria-disabled','true');
     }
   }else if(step==='kind'){
-    const choices=journey.activity==='game' ? [['📷','カルタ（紙のカードをつかう）','とったカードのQRをよもう','paper'],['🎴','カルタ（画面だけ）','よみふだをきこう','karuta'],['⏳','ならびかえ','ふるい順にならべよう','sort'],['🧩','区分でなかまあつめ（新しい区分）','お題に合う紙のカードを机から集めよう','match'],['🕰️','時代でなかまあつめ（ERA）','お題の時代の紙のカードを机から集めよう','matchEra']] :
+    const choices=journey.activity==='game' ? [['📷','カルタ（カードをつかう）','とったカードのQRをよもう','paper'],['🎴','カルタ（画面だけ）','よみふだをきこう','karuta'],['⏳','ならびかえ','ふるい順にならべよう','sort'],['🧩','区分でなかまあつめ（新しい区分）','お題に合うカードを机から集めよう','match'],['🕰️','時代でなかまあつめ（ERA）','お題の時代のカードを机から集めよう','matchEra']] :
       journey.activity==='study' ? [['🌱','ぜんぶ覚える','こたえを見てたしかめよう','study'],['🌟','もういちど','まだおぼえていないカード','unknown']] :
       [['📷','カメラ','QRをよもう','camera'],['🖼️','写真','まとめてよもう','photo'],['✋','手でチェック','カードを見てえらぼう','manual']];
     choices.forEach(([icon,label,note,kind])=>journeyButton(icon,label,note,()=>{journey.kind=kind;journeyGo('ready');}));
   }else if(step==='ready'){
-    const labels={paper:'カルタ（紙のカードをつかう）',karuta:'カルタ（画面だけ）',sort:'ならびかえ',match:'区分でなかまあつめ（新しい区分）',matchEra:'時代でなかまあつめ（ERA）',study:'ぜんぶ覚える',unknown:'もういちど',camera:'カメラ',photo:'写真',manual:'手でチェック'};
+    const labels={paper:'カルタ（カードをつかう）',karuta:'カルタ（画面だけ）',sort:'ならびかえ',match:'区分でなかまあつめ（新しい区分）',matchEra:'時代でなかまあつめ（ERA）',study:'ぜんぶ覚える',unknown:'もういちど',camera:'カメラ',photo:'写真',manual:'手でチェック'};
     $('#journeySummary').textContent='使うカード '+journeyRows().length+'枚 ／ '+labels[journey.kind];
     const b=journeyButton('✨','はじめる！','',journeyLaunch);b.id='journeyLaunch';b.disabled=!journeyRows().length;
   }
@@ -3669,16 +3669,16 @@ const cleanupBackV60=$('#journeyBack').onclick;
 $('#journeyBack').onclick=()=>{if(v60CleanupSet){if(confirm('かたづけを終了してホームへ戻りますか？'))journeyHome();return;}cleanupBackV60();};
 </script>
 <div id="v59-root" hidden><button id="v59-exit" aria-label="歴史のホームへ">ホーム</button><section id="v59-setup" hidden><div id="v59-setupContent"><h1>カードと遊び方</h1><button id="v59-homeButton">歴史のホームへ</button>
-<label id="v59-developmentKind" hidden>ゲーム <select id="v59-gameKind"><option value="karuta">カルタ（紙・画面）</option><option value="sort">ならびかえ（順番タップ）</option><option value="match">区分でなかまあつめ</option><option value="matchEra">時代でなかまあつめ</option></select></label>
-<div id="v59-groupOptions" hidden><label>紙のカルタ <select id="v59-groupMode"><option value="qr">QRで正誤と音だけ</option><option value="progress">カメラなし：出題と進行のみ</option></select></label></div><p id="v59-modeLabel"></p>
-<fieldset id="v59-soloOptions"><legend>ひとりの遊び方</legend><label>カード <select id="v59-playMode"><option value="screen">紙なし：画面の4択</option><option value="qr">紙あり：QR自動採点</option><option value="self">紙あり：自己採点</option><option value="practice">紙あり：点数なし練習</option></select></label></fieldset>
+<label id="v59-developmentKind" hidden>ゲーム <select id="v59-gameKind"><option value="karuta">カルタ（カード・画面）</option><option value="sort">ならびかえ（順番タップ）</option><option value="match">区分でなかまあつめ</option><option value="matchEra">時代でなかまあつめ</option></select></label>
+<div id="v59-groupOptions" hidden><label>カードのカルタ <select id="v59-groupMode"><option value="qr">QRで正誤と音だけ</option><option value="progress">カメラなし：出題と進行のみ</option></select></label></div><p id="v59-modeLabel"></p>
+<fieldset id="v59-soloOptions"><legend>ひとりの遊び方</legend><label>カード <select id="v59-playMode"><option value="screen">カードなし：画面の4択</option><option value="qr">カードあり：QR自動採点</option><option value="self">カードあり：自己採点</option><option value="practice">カードあり：点数なし練習</option></select></label></fieldset>
 <div id="v59-presentationWrap"><label>出題の読み上げ <select id="v59-presentation"><option value="both">音声と文字の両方</option><option value="text">文字のみ</option><option value="audio">音声のみ</option></select></label></div>
 <details><summary>カードを選ぶ <strong id="v59-count"></strong></summary><button id="v59-allCards">すべてのカードに戻す</button><p>区分の中・時代の中は「どれか」、区分と時代の間は「両方」に合うカード。未選択はすべてです。</p><fieldset><legend>仲間で選ぶ</legend><div id="v59-categories" class="checks"></div></fieldset><fieldset><legend>時代（複数選択）</legend><div id="v59-eras" class="checks"></div></fieldset><details><summary>個別に外す・戻す</summary><div id="v59-cardList" class="checks"></div></details></details>
 <details><summary>セットを保存・編集・複製</summary><label>保存したセット <select id="v59-savedSets"><option value="">新しいセット</option></select></label><button id="v59-loadSet">読み込んで編集</button><label>セット名 <input id="v59-setName" maxlength="60" placeholder="例：飛鳥のカルタ"></label><button id="v59-saveSet">保存（読み込んだセットは更新）</button><button id="v59-duplicateSet">別名で複製</button><button id="v59-quickSet">いまのセットを読む</button><p id="v59-saveStatus" role="status"></p></details>
 <details id="v59-advanced"><summary>詳細選ぶ</summary><label>出題のしかた <select id="v59-method"><option value="review">復習（まちがい・パスをもう一度）</option><option value="once">取り切り（一度ずつ）</option></select></label><label>ゲーム全体の時間 <select id="v59-totalLimit"><option value="0">無制限</option><option value="180">3分</option><option value="300">5分</option><option value="600">10分</option><option value="900">15分</option></select></label><label>問題の進め方 <select id="v59-advance"><option value="manual">自分で次へ</option><option value="auto">自動で次へ</option></select></label><label>出題数 <select id="v59-questionCount"><option>5</option><option selected>10</option><option>20</option><option>30</option><option value="all">全問</option></select></label><label hidden>遊ぶ速さ <select id="v59-timing"><option value="normal">通常（時間制限なし）</option><option value="attack">タイムアタック</option></select></label><label>1問の時間 <select id="v59-timeLimit"><option value="0">無制限</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>60</option></select> 秒</label><label><input id="v59-sound" type="checkbox" checked>音（読み上げ・効果音）</label><label>読み上げ速度 <select id="v59-rate"><option value="0.7">ゆっくり</option><option value="0.9" selected>ふつう</option><option value="1.1">はやめ</option></select></label></details>
 <div class="rule"><h2>はじめる前に</h2><p id="v59-rules"></p></div></div><div id="v59-setupActions"><p id="v59-startNotice" role="status"></p><button id="v59-start" class="primary">この設定で遊ぶ</button><button id="v59-setupHint">ヒントシート</button></div></section>
 <section id="v59-game" hidden><div class="actions"><strong id="v59-progress"></strong><span id="v59-clock" role="timer"></span><span id="v59-score"></span><span id="v59-verified" hidden></span><button id="v59-gameHint" aria-label="ヒントシート">ヒント</button><label><input type="checkbox" id="v59-gameSound" checked>音</label></div><p id="v59-feedback" role="status" aria-live="polite"></p><div id="v59-gameContent"><p id="v59-pausedNotice" hidden role="status">一時停止中。ヒントを見ても時計は止まったままです。</p><h1>カルタ</h1><p id="v59-question" class="question"></p><p id="v59-speechStatus" role="status"></p>
-<div id="v59-paperControls"><button id="v59-cameraStart">カメラでQRを読む</button><button id="v59-cameraStop">カメラなしで進める</button><video id="v59-video" playsinline muted hidden></video><p id="v59-cameraStatus" role="status"></p><button id="v59-reveal">答えを見る</button><div id="v59-selfGrade" hidden><button id="v59-selfCorrect">正解</button><button id="v59-selfWrong">不正解</button></div></div>
+<div id="v59-paperControls"><button id="v59-cameraStart">QRを読む</button><button id="v59-cameraStop">カメラなしへ</button><video id="v59-video" playsinline muted hidden></video><p id="v59-cameraStatus" role="status"></p><button id="v59-reveal">答えを見る</button><div id="v59-selfGrade" hidden><button id="v59-selfCorrect">正解</button><button id="v59-selfWrong">不正解</button></div></div>
 <article id="v59-answer" hidden></article></div><div id="v59-choices" class="choices"></div><div id="v59-controls" class="actions"><button id="v59-repeat">もう一度読む</button><button id="v59-pause">一時停止</button><button id="v59-pass">パス</button><button id="v59-next" class="primary">次の問題へ</button><button id="v59-finish">ゲーム終了</button></div></section>
 <section id="v59-result" hidden><div class="celebration" aria-hidden="true"></div><h1>今回の結果</h1><p id="v59-resultText"></p><p id="v59-usedSet"></p><div class="resultActions"><button id="v59-again" class="primary">もう一度遊ぶ</button><button id="v59-retryMissed">間違えた問題に再挑戦</button><button id="v59-cleanup">片づけ</button><button id="v59-resultHome">ホームへ戻る</button></div></section>
 <section id="v59-hints" hidden><div class="actions noPrint"><button id="v59-closeHint" aria-label="元の画面に戻る">戻る</button><button id="v59-printHint" aria-label="このヒントを印刷">印刷</button><span id="v59-hintClock"></span></div><h1>ヒントシート</h1><p>何度見ても減点なし。ゲーム中の時計は進みます。</p><p id="v59-hintCount"></p><div id="v59-hintRows"></div></section>
