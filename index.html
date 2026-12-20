@@ -3544,7 +3544,7 @@ function journeyRender(){
   if(step==='home'){
     if(currentSubject==='history'){
       journeyButton('👤','一人で遊ぶ','',()=>window.KarutaGame.open('solo'));
-      journeyButton('👥','みんなで遊ぶ','',()=>window.KarutaGame.open('group'));
+      journeyButton('👥','みんなで遊ぶ','',()=>window.KarutaTeamMenu());
     }else journeyButton('🎴','遊ぶ','',()=>{journey.activity='game';journeyGo('cards');});
     journeyButton('book','一人で覚える','',()=>{journey.activity='study';journey.era='';journeyGo('cards');});
     journeyButton('📷','カード登録','',journeyCollect);
