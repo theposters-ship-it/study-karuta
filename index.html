@@ -542,7 +542,7 @@ details.more summary{min-height:48px;padding:12px 0;}
 
 <!-- 0️⃣メニュー -->
 <div id="tab-menu" class="box">
-  <small id="appVersion" class="teacher-only">版 v68</small>
+  <small id="appVersion" class="teacher-only">版 v70</small>
   <details id="development" class="teacher-only"><summary>開発中の機能</summary><p>教材全体：歴史217枚（通常カルタ126枚）。保留中の設計・試作は保存しています。</p><button class="btn" onclick="KarutaGame.openDevelopment()">並び替え・区分／時代の仲間集め</button><button class="btn" onclick="document.getElementById('developmentNote').textContent='先生1台＋班の同期は準備中です'">グループ対抗戦</button><p id="developmentNote">絵カルタ・区分／時代6ゲーム・年号3ゲーム・先生の全端末操作・授業コース・動画導入：開発保留</p></details>
   <h2 class="ui-yomi">🎴 つかうカードをえらぼう</h2><p class="screen-lead ui-yomi">カードをえらんだら「ゲーム」へすすもう。</p>
   <div class="row">
@@ -2090,7 +2090,7 @@ function setGameKindByMenu(gameMode){
   updateGameKindUI();
 }
 
-$('#quickClearBtn').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
+$('#quickClearBtn').onclick=()=>{ window.KarutaQuick.confirm(); };
 
 /* ====== ビープ ====== */
 let __beepCtx=null;
@@ -2211,8 +2211,8 @@ $('#camStop').onclick=stopCam;
 $('#manualBtn').onclick=()=>{ const v=$('#manual').value.trim(); if(v) onScan(v); $('#manual').value=''; };
 $('#switchPlayer').onclick=()=>{currentSID=null;REG.added=0;$('#currentPlayer').textContent='未選択';renderReg();};
 
-$('#showQuick').onclick=()=>alert([...QUICK_SET].map(id=>ITEMS.find(it=>it.id===id)?.title||'カード').join('、'));
-$('#clearQuick').onclick=()=>{ if(confirm(quickClearMessage())) clearQuickServer(); };
+$('#showQuick').onclick=()=>window.KarutaQuick.open();
+$('#clearQuick').onclick=()=>{ window.KarutaQuick.confirm(); };
 $('#showHand').onclick=()=>{ if(!currentSID) return alert('先に p:SID をスキャン'); alert(currentSID+': '+(HANDS[currentSID]||[]).join(',')); };
 
 function clearQuickServer(){
@@ -3492,6 +3492,7 @@ function journeyRows(){
     journey.edition==='advanced' ? !Object.hasOwn(CLEANUP_BASIC,it.id) : true) && (!journey.era || it.era===journey.era));
 }
 function journeyStop(){
+  document.documentElement?.classList.remove('v70-collect');
   $('#app').classList.remove('v59-history-home');
   sessionIds=null;
   leaveGame(); stopSpeak(); clearStudyTimer(); stopCam(); cleanupPhotoToken++;
@@ -3501,9 +3502,9 @@ function journeyHome(){
   $('#app').classList.remove('teacher-room'); journeyRender();
 }
 function journeyCollect(){
-  journeyStop();journey.step='collect';journey.activity='collect';
+  journeyStop();journey.step='collect';journey.activity='collect';document.documentElement?.classList.add('v70-collect');
   $('#journey').hidden=true;$('#teacherEntry').hidden=true;
-  $('#journeyNow').textContent='あつめる';
+  $('#journeyNow').textContent='カード登録';
   document.querySelector('.tab[data-tab="kiosk"]').click();
   // 前回のプレイヤー指定を解除し、カードをQuickへ登録する。
   $('#switchPlayer').click();updateQuickCount();yomiAll();$('#journeyBack').focus();

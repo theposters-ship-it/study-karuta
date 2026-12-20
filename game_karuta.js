@@ -12,7 +12,7 @@ let presentationReady=Promise.resolve();
 if(document.createTreeWalker){
  const params=new URLSearchParams(window.location.search);
  let enabled=params.get('presen')==='1';
- try{if(params.has('presen'))sessionStorage.setItem('manabato.presentation',enabled?'1':'0');else enabled=sessionStorage.getItem('manabato.presentation')==='1';}catch{}
+ try{sessionStorage.setItem('manabato.presentation',enabled?'1':'0');}catch{}
  if(enabled){presentationReady=new Promise(resolve=>{const script=document.createElement('script');script.src='presentation-local.js';script.onload=()=>Promise.resolve(window.ManabatoPresentation?.ready).then(resolve);script.onerror=resolve;document.head.append(script);});}
  document.documentElement.dataset.edition=enabled?'presentation':'normal';
 }
@@ -23,6 +23,19 @@ saved=saved.filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.ids));
 let filter={categories:[],eras:[],excluded:[]}, mode='solo', screen='home', hintBack='setup', session=null, reader=null, cameraEpoch=0, audioContext=null, lastResult=null;
 // Source selection is memory-only. Never write a selected source back to Quick.
 let registeredIds=[],sourceKey='all',sourceWarning='';
+let registrationReturn=false;
+function changeRegistration(){
+ registrationReturn=true;
+ $('root').hidden=true;document.documentElement.classList.remove('v59-active','v59-hints');
+ document.getElementById('app').style.display='';journeyCollect();
+}
+function returnFromRegistration(){
+ registrationReturn=false;journeyStop();journey.step='home';
+ document.getElementById('app').style.display='none';$('root').hidden=false;
+ document.documentElement.classList.add('v59-active');readRegistered();
+ if(sourceKey==='quick')chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);else renderSelection();
+ showSetup();document.getElementById('v69-register').focus();
+}
 function sourceName(){return sourceKey==='quick'?'登録したカード':sourceKey==='all'?'すべてのカード':sourceKey.startsWith('saved:')?sourceKey.slice(6):'選んだカード';}
 function chooseSource(key,ids,name=''){
  sourceKey=key;filter={categories:[],eras:[],excluded:[],...(ids?{ids:ids.slice()}:{})};
@@ -46,7 +59,7 @@ function celebrate63(){
  const burst=document.createElement('div');burst.className='v63-confetti';burst.setAttribute('aria-hidden','true');
  burst.innerHTML=Array.from({length:18},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${i%4*45}ms;--r:${i*43}deg;--c:${['#b87d4c','#8dbfc9','#e4c460','#8aaf99'][i%4]}"></i>`).join('');$('game').append(burst);setTimeout(()=>burst.remove(),1200);
 }
-const uiReadings={'絞':'しぼ','変':'か','必要':'ひつよう','択':'たく','足':'た','使':'つか','込':'こ','一人':'ひとり','編':'へん','今回':'こんかい','歴史':'れきし','自己':'じこ','戻':'もど','見':'み','惜':'お','遊':'あそ','選':'えら','覚':'おぼ','片':'かた','答':'こた','確':'たし','次':'つぎ','紙':'かみ','画面':'がめん','採点':'さいてん','練習':'れんしゅう','点数':'てんすう','時代':'じだい','経過':'けいか','出題':'しゅつだい','表示':'ひょうじ','復習':'ふくしゅう','取り切り':'とりきり','一時停止':'いちじていし','再開':'さいかい','終了':'しゅうりょう','問題':'もんだい','正解':'せいかい','手動':'しゅどう','自動':'じどう','無制限':'むせいげん','制限':'せいげん','時間':'じかん','設定':'せってい','選択':'せんたく','登録':'とうろく','確認':'かくにん','全問':'ぜんもん','音声':'おんせい','文字':'もじ','速度':'そくど','保存':'ほぞん','編集':'へんしゅう','複製':'ふくせい','仲間':'なかま','再挑戦':'さいちょうせん','間違':'まちが','詳細':'しょうさい','効果音':'こうかおん','読み上げ':'よみあげ','結果':'けっか'};
+const uiReadings={'外':'はず','集':'あつ','閉':'と','印刷':'いんさつ','停止':'ていし','写真':'しゃしん','開始':'かいし','絞':'しぼ','変':'か','必要':'ひつよう','択':'たく','足':'た','使':'つか','込':'こ','一人':'ひとり','編':'へん','今回':'こんかい','歴史':'れきし','自己':'じこ','戻':'もど','見':'み','惜':'お','遊':'あそ','選':'えら','覚':'おぼ','片':'かた','答':'こた','確':'たし','次':'つぎ','紙':'かみ','画面':'がめん','採点':'さいてん','練習':'れんしゅう','点数':'てんすう','時代':'じだい','経過':'けいか','出題':'しゅつだい','表示':'ひょうじ','復習':'ふくしゅう','取り切り':'とりきり','一時停止':'いちじていし','再開':'さいかい','終了':'しゅうりょう','問題':'もんだい','正解':'せいかい','手動':'しゅどう','自動':'じどう','無制限':'むせいげん','制限':'せいげん','時間':'じかん','設定':'せってい','選択':'せんたく','登録':'とうろく','確認':'かくにん','全問':'ぜんもん','音声':'おんせい','文字':'もじ','速度':'そくど','保存':'ほぞん','編集':'へんしゅう','複製':'ふくせい','仲間':'なかま','再挑戦':'さいちょうせん','間違':'まちが','詳細':'しょうさい','効果音':'こうかおん','読み上げ':'よみあげ','結果':'けっか'};
 const uiPattern=new RegExp('('+Object.keys(uiReadings).sort((a,b)=>b.length-a.length).join('|')+')','g');
 function uiRuby(s){return String(s).split(uiPattern).map(w=>uiReadings[w]?'<ruby>'+escapeHTML(w)+'<rt>'+uiReadings[w]+'</rt></ruby>':escapeHTML(w)).join('');}
 function ruby(s){ if(['今回の結果','歴史カルタ','自己採点','一人で遊ぶ','一人で覚える'].includes(String(s)))return uiRuby(s);return window.KARUTA_RUBY.split(String(s??'')).map(([word,reading])=>reading?`<ruby>${escapeHTML(word)}<rt>${escapeHTML(reading)}</rt></ruby>`:uiRuby(word)).join(''); }
@@ -147,7 +160,7 @@ $('repeat').onclick=speak;
 function loadQR(){return window.ZXing?Promise.resolve():Promise.reject(Error('QR部品を利用できません'));}
 $('cameraStart').onclick=async()=>{if(!active())return;stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:'environment'}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
 $('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。カードの裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
-function openHints(){hintBack=screen;const cards=C.hintRows(session?session.cards:selected());$('hintCount').textContent=`選んだセット ${cards.length}枚`;$('hintRows').innerHTML=cards.map(c=>`<article class="hintRow"><div><img loading="lazy" src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</div><div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}<br>${ruby(c.gameCategory)}</p><p>${ruby(c.question)}</p></div></article>`).join('');view('hints');tick();}
+function openHints(){hintBack=screen;const cards=C.hintRows(session?session.cards:selected());$('hintCount').textContent=`選んだセット ${cards.length}枚`;$('hintRows').innerHTML=cards.map((c,i)=>`<article class="hintRow" data-print-page="${Math.floor(i/21)}"><div><img loading="lazy" src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</div><div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}<br>${ruby(c.gameCategory)}</p><p>${ruby(c.question)}</p></div></article>`).join('');view('hints');tick();}
 $('setupHint').onclick=openHints;$('gameHint').onclick=openHints;$('closeHint').onclick=()=>view(hintBack);
 $('printHint').onclick=async()=>{const imgs=[...$('hintRows').querySelectorAll('img')];imgs.forEach(img=>img.loading='eager');await Promise.all(imgs.map(img=>img.decode().catch(()=>{})));tick();window.print();};
 $('homeButton').onclick=close;$('exit').onclick=close;$('again').onclick=()=>{if(lastResult)start(lastResult.cards,{...lastResult.config});};$('retryMissed').onclick=()=>{if(lastResult?.missed.length)start(lastResult.missed,{...lastResult.config,count:'all',method:'review',retry:true});};$('resultHome').onclick=close;
@@ -215,7 +228,9 @@ if(document.createTreeWalker){
  // v68: optional choices live behind three compact, reachable entry points.
  dashboard.append(cardsButton,button('v62-sets','▣','セットを保存・使う',()=>selectPage('セット',setsParts)));
  const cardHub=make('div','v68-cardHub');cardHub.append(sources,dashboard);staging.append(cardHub);
- const summary=make('p','v68-cardSummary');summary.id='v68-cardSummary';summary.setAttribute('aria-live','polite');content.append(summary);
+ const summary=make('p','v68-cardSummary');summary.id='v68-cardSummary';summary.setAttribute('aria-live','polite');
+ document.getElementById('homeBtn').addEventListener('click',()=>{registrationReturn=false;});
+ const registrationRow=make('div','v69-registrationRow');registrationRow.append(summary,button('v69-register','cards','登録を変える',changeRegistration));registrationRow.append(button('v70-manage','cards','登録を見る・外す',()=>window.KarutaQuick.open()));content.append(registrationRow);
  const secondary=make('div','v68-secondary');
  secondary.append(button('v68-cards','🃏','カードを変える',()=>selectPage('カードを変える',[cardHub])),button('v62-advanced','⚙','くわしい設定',()=>selectPage('くわしい設定',advancedParts)));
  const setupHintButton=$('setupHint');staging.append(setupHintButton);
@@ -243,7 +258,24 @@ if(document.createTreeWalker){
  const hintPrev=button('v62-hintPrev','◀','前のページ',()=>{hintPage--;renderHints();}),hintNext=button('v62-hintNext','▶','次のページ',()=>{hintPage++;renderHints();});hintNav.append(hintPrev,hintCounter,hintNext);$('hints').append(hintNav);
  function renderHints(){const rows=[...$('hintRows').children];hintPage=Math.max(0,Math.min(hintPage,rows.length-1));rows.forEach((e,i)=>e.hidden=i!==hintPage);hintCounter.textContent=rows.length?`${hintPage+1} / ${rows.length}`:'0 / 0';hintPrev.disabled=hintPage===0;hintNext.disabled=hintPage>=rows.length-1;}
  // Keep all rows in the DOM for printing; screen pagination does not change the selected set.
- window.addEventListener('beforeprint',()=>{if(screen==='hints')[...$('hintRows').children].forEach(e=>e.hidden=false);});window.addEventListener('afterprint',renderHints);
+ // Separate print pages keep screen pagination intact and avoid grid fragmentation.
+ function prepareHintPrint(){
+  document.getElementById('v71-printPages')?.remove();
+  if(screen!=='hints')return;
+  const pages=document.createElement('div');pages.id='v71-printPages';
+  const rows=[...$('hintRows').children];
+  for(let i=0;i<rows.length;i+=21){
+   const page=document.createElement('section');page.className='hintPrintPage';
+   const heading=document.createElement('div');heading.className='hintPrintHeading';
+   heading.textContent=`ヒントシート　${rows.length}枚　${i/21+1} / ${Math.ceil(rows.length/21)}`;
+   const grid=document.createElement('div');grid.className='hintPrintGrid';
+   for(const row of rows.slice(i,i+21)){const copy=row.cloneNode(true);copy.hidden=false;copy.querySelector('img').loading='eager';grid.append(copy);}
+   page.append(heading,grid);pages.append(page);
+  }
+  $('hints').append(pages);
+ }
+ window.addEventListener('beforeprint',prepareHintPrint);
+ window.addEventListener('afterprint',()=>{document.getElementById('v71-printPages')?.remove();renderHints();});
  $('gameContent').append($('choices'),$('answer'));
  layout62={refreshSources,modalOpen:()=>dialog.open,view(name){page.hidden=name!=='selection';if(name!=='selection')stash();if(dialog.open)dialog.close();if(name==='hints'){hintPage=0;renderHints();}},detail(c){modal('答えを詳細',()=>{const box=make('div','v62-detail');box.innerHTML=`<div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}</p><p>${ruby(c.question)}</p></div><figure><img src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</figure>`;return box;});}};
  const refresh=()=>{refreshSources();if(screen==='selection')renderPage();};
@@ -291,6 +323,7 @@ if(document.createTreeWalker){
  document.getElementById('journey').insertAdjacentHTML('beforeend',character63('01-wave','home'));
 }
 function open(players){
+ registrationReturn=false;
  if(document.createTreeWalker){const image=document.querySelector('[data-place=home]');if(image&&!image.classList.contains('v66-paired'))image.src='images/chars/01-wave.webp';}
  $('developmentKind').hidden=true;$('gameKind').value='karuta';
  journeyStop();mode=players==='group'?'group':'solo';if(document.createTreeWalker)$('setup').dataset.players=mode;
@@ -304,7 +337,7 @@ function open(players){
  chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);
  showSetup();
 }
-function close(){if(session&&!window.confirm('ゲームを終了してホームへ戻りますか？'))return;legacyActive=false;document.documentElement.classList.remove('v59-group');leave();$('root').hidden=true;document.documentElement.classList.remove('v59-active','v59-hints');document.getElementById('app').style.display='';journeyHome();}
+function close(){registrationReturn=false;if(session&&!window.confirm('ゲームを終了してホームへ戻りますか？'))return;legacyActive=false;document.documentElement.classList.remove('v59-group');leave();$('root').hidden=true;document.documentElement.classList.remove('v59-active','v59-hints');document.getElementById('app').style.display='';journeyHome();}
 function launchLegacy(kind,ids){
  leave();$('root').hidden=true;document.documentElement.classList.remove('v59-active','v59-hints');
  document.getElementById('app').style.display='';
@@ -324,11 +357,58 @@ addCommonPoint=function(n){if(!legacyActive||mode!=='group')previousPoint(n);};
 const previousBack=backToMenu;
 backToMenu=function(){if(!legacyActive)return previousBack();legacyActive=false;document.documentElement.classList.remove('v59-group');journeyStop();open(mode);};
 const previousJourneyBack=document.getElementById('journeyBack').onclick;
-document.getElementById('journeyBack').onclick=function(){if(legacyActive)return backToMenu();return previousJourneyBack();};
+document.getElementById('journeyBack').onclick=function(){if(registrationReturn&&journey.step==='collect')return returnFromRegistration();if(legacyActive)return backToMenu();return previousJourneyBack();};
 function soundChange(input){SOUND_OFF=!input.checked;$('sound').checked=!SOUND_OFF;$('gameSound').checked=!SOUND_OFF;if(typeof renderSoundBtn==='function')renderSoundBtn();if(SOUND_OFF){stopSpeech();if(session&&session.presentation==='audio')$('question').innerHTML=ruby(current().question);}}
 $('sound').onchange=()=>soundChange($('sound'));$('gameSound').onchange=()=>soundChange($('gameSound'));
 $('cleanup').onclick=()=>{if(!lastResult)return;const used={name:lastResult.setName,ids:lastResult.cards.map(c=>c.id)};close();window.KarutaCleanup(used);};
 $('homeHint').onclick=()=>{open('solo');openHints();};
+// Quick management is deliberately local: only karuta.quick can be written here.
+function initQuick70(){
+ const old=id=>document.getElementById(id), make=(tag,id)=>{const e=document.createElement(tag);if(id)e.id=id;return e;};
+ const button=(id,label,fn)=>{const e=make('button',id);e.type='button';e.innerHTML=ruby(label);e.onclick=fn;return e;};
+ const list=make('dialog','v70-quickDialog'),head=make('header'),title=make('h2','v70-quickTitle'),grid=make('div','v70-quickGrid'),nav=make('footer'),counter=make('span');
+ list.setAttribute('aria-labelledby',title.id);let page=0,origin;
+ const close=button('v70-quickClose','閉じる',()=>list.close()),prev=button('v70-quickPrev','前へ',()=>{page--;render();}),next=button('v70-quickNext','次へ',()=>{page++;render();}),all=button('v70-quickAll','すべて外す',()=>confirmRemove());
+ head.append(title,close);nav.append(prev,counter,next,all);list.append(head,grid,nav);document.body.append(list);
+ list.addEventListener('close',()=>origin?.focus());
+ function ids(){return C.storage(localStorage).quick();}
+ function render(){
+  const registered=ids();page=Math.max(0,Math.min(page,Math.ceil(registered.length/4)-1));title.innerHTML=ruby(`登録したカード（${registered.length}枚）`);grid.replaceChildren();
+  registered.slice(page*4,page*4+4).forEach(id=>{const c=ITEMS.find(c=>c.id===id),card=make('article');card.className='v70-card';const img=make('img'),name=make('h3');img.src=C.imagePath(c?.img);img.alt=c?.title||id;name.innerHTML=ruby(c?.title||id);card.append(img,name,button('', '外す',()=>confirmRemove(id)));grid.append(card);});
+  if(!registered.length){const p=make('p');p.textContent='登録したカードはありません。';grid.append(p);}
+  counter.textContent=`${page+1} / ${Math.max(1,Math.ceil(registered.length/4))}`;prev.disabled=page===0;next.disabled=(page+1)*4>=registered.length;all.disabled=!registered.length;
+ }
+ const confirm=make('dialog','v70-confirm'),message=make('p','v70-confirmMessage'),error=make('p','v70-quickError'),actions=make('footer');let pending=[],returnFocus;
+ confirm.setAttribute('aria-labelledby',message.id);error.setAttribute('role','alert');
+ const cancel=button('v70-cancel','戻る',()=>confirm.close()),remove=button('v70-remove','登録を消す',()=>{
+  try{
+   const remaining=ids().filter(id=>!pending.includes(id));localStorage.setItem('karuta.quick',JSON.stringify(remaining));
+   QUICK_SET=new Set(remaining);REG.added=0;updateQuickCount();window.KarutaGame.refreshQuick();
+   old('kioskStatus').textContent='登録を外しました。';confirm.close();if(list.open){render();close.focus();}
+  }catch(e){error.textContent='登録を変更できませんでした。保存の設定を確認してください。';}
+ });actions.append(cancel,remove);confirm.append(message,error,actions);document.body.append(confirm);confirm.addEventListener('close',()=>returnFocus?.isConnected&&returnFocus.focus());
+ function confirmRemove(id){
+  stopCam();
+  try{pending=ids().filter(x=>id===undefined||x===id);}catch{old('kioskStatus').textContent='登録を読み込めませんでした。';return;}
+  if(!pending.length)return;returnFocus=document.activeElement;message.innerHTML=ruby(`${pending.length}枚の登録を消します。消した登録は`)+ '<ruby>元<rt>もと</rt></ruby>'+ruby('に戻せません。');error.textContent='';confirm.showModal();cancel.focus();
+ }
+ window.KarutaQuick={open(){stopCam();origin=document.activeElement;page=0;try{render();list.showModal();close.focus();}catch{old('kioskStatus').textContent='登録を読み込めませんでした。';}},confirm:confirmRemove};
+ // Move existing nodes so all camera, QR, manual and photo handlers survive.
+ const kiosk=old('tab-kiosk'),camera=make('section','v70-camera'),side=make('section','v70-registerTools'),bar=make('div','v70-cameraActions'),photos=make('div','v70-photos'),manual=make('div','v70-manual'),stash=make('div');stash.hidden=true;
+ const labels={camStart:'カメラで読む',camStop:'停止',manualBtn:'登録',showQuick:'集めたカードを見る',clearQuick:'すべて外す',bulkBtn:'写真で登録',bulkPick:'アルバムから選ぶ'};
+ Object.entries(labels).forEach(([id,label])=>{old(id).innerHTML=ruby(label);old(id).className='btn';});
+ bar.append(old('camStart'),old('camStop'));camera.append(bar,old('video'),old('camStatus'));
+ const label=make('label');label.htmlFor='manual';label.innerHTML=ruby('カードのコード');manual.append(label,old('manual'),old('manualBtn'));
+ photos.append(old('bulkBtn'),old('bulkPick'),old('bulkFileCam'),old('bulkFileAlbum'));
+ const heading=make('h2');heading.innerHTML=ruby('カード登録');const note=make('p');note.innerHTML=ruby('カードのQRをカメラに映してください。');
+ side.append(heading,note,old('regBanner'),old('showQuick'),photos,manual,old('kioskStatus'));
+ const teacherTools=make('div','v70-playerTools');teacherTools.append(old('currentPlayer').parentElement,old('showHand'),old('clearQuick'));side.append(teacherTools);
+ // Photo feedback can be long; keep it in a dedicated dialog.
+ const photoDialog=make('dialog','v70-photoDialog'),photoClose=button('v70-photoClose','閉じる',()=>photoDialog.close());photoDialog.append(photoClose,old('bulkPanel'));document.body.append(photoDialog);
+ ['bulkFileCam','bulkFileAlbum'].forEach(id=>{const input=photos.querySelector('#'+id),handler=input.onchange;input.onchange=function(event){if(this.files?.length&&!photoDialog.open)photoDialog.showModal();return handler.call(this,event);};});
+ while(kiosk.firstChild)stash.append(kiosk.firstChild);kiosk.append(camera,side,stash);
+}
+if(document.createTreeWalker){initQuick70();$('printHint').innerHTML=tileContent('cards','印刷する');}
 presentationReady.then(()=>window.ManabatoPresentation?.mount());
-window.KarutaGame={open,close,openHints(){open('solo');openHints();},getResult(){return lastResult?{correct:lastResult.correct,asked:lastResult.uniqueAsked,completed:lastResult.completed,rare:lastResult.rare}:null;},openDevelopment(){open('solo');$('developmentKind').hidden=false;}};if(document.createTreeWalker){journeyRender();const readyHome=()=>{if(!loaded)return;startup.disconnect();if(!currentSubject)enterSubject('history');};const startup=new MutationObserver(readyHome);startup.observe(document.getElementById('goHistory'),{attributes:true,attributeFilter:['disabled']});readyHome();}
+window.KarutaGame={open,close,refreshQuick(){readRegistered();if(sourceKey==='quick')chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);else renderSelection();},openHints(){open('solo');openHints();},getResult(){return lastResult?{correct:lastResult.correct,asked:lastResult.uniqueAsked,completed:lastResult.completed,rare:lastResult.rare}:null;},openDevelopment(){open('solo');$('developmentKind').hidden=false;}};if(document.createTreeWalker){journeyRender();const readyHome=()=>{if(!loaded)return;startup.disconnect();if(!currentSubject)enterSubject('history');};const startup=new MutationObserver(readyHome);startup.observe(document.getElementById('goHistory'),{attributes:true,attributeFilter:['disabled']});readyHome();}
 })();

@@ -1196,3 +1196,139 @@ html.v63-noRuby #v59-root rt,html.v63-noRuby #journey rt{display:none}
  #v59-root .v68-cardHub .v67-sources button{height:96px}
 }
 @media screen{#v59-root #v59-modeLabel{margin-left:50px;margin-right:50px;padding-left:0;padding-right:0}}
+
+/* v69: registration is next to the selected-card count, with one-tap return. */
+@media screen{
+ #v59-root .v69-registrationRow{display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
+ #v59-root .v69-registrationRow .v68-cardSummary{min-width:0;max-width:460px}
+ #v59-root #v69-register{width:128px;height:80px;min-height:80px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px;font-size:16px;line-height:1.8;background:#faf8f6;box-shadow:none}
+ #v59-root #v69-register .v63-icon{width:22px;height:22px}
+}
+@media screen and (max-width:600px){
+ #v59-root .v69-registrationRow{gap:8px}
+ #v59-root #v69-register{width:110px;height:72px;min-height:72px;font-size:14px;padding:4px}
+}
+@media screen and (max-height:500px){
+ #v59-root .v69-registrationRow{gap:6px}
+ #v59-root #v69-register{width:108px;height:64px;min-height:64px;font-size:13px;gap:1px;padding:3px}
+ #v59-root #v69-register .v63-icon{width:18px;height:18px}
+}
+
+/* v70: registration, local Quick dialogs and a 20-card A4 hint sheet. */
+@media screen {
+ #v59-root #v70-manage{width:128px;min-width:0;height:80px;min-height:64px;padding:5px;font-size:14px;line-height:1.8;box-shadow:none;background:#faf8f6}
+ #v59-root #v70-manage .v63-icon{width:22px;height:22px}
+ html.v70-collect,html.v70-collect body{height:100%;margin:0;overflow:hidden;background:#faf7f0;color:#493427}
+ html.v70-collect #app{height:100dvh;box-sizing:border-box;display:flex!important;flex-direction:column;padding:12px;gap:10px;max-width:1400px;margin:auto}
+ html.v70-collect #app>.hide-when-focus,html.v70-collect #gameStatus,html.v70-collect .hud,html.v70-collect .menu-chip{display:none!important}
+ html.v70-collect #journeyBar{flex:none;width:100%;margin:0;gap:14px;max-width:none;height:48px}
+ html.v70-collect #journeyBack{height:48px;min-height:48px;min-width:84px;margin:0}
+ html.v70-collect #journeyNow{font-size:20px;font-weight:700}
+ #tab-kiosk{background:#faf7f0;color:#493427;border:1px solid #dbc8a0}
+ html.v70-collect #tab-kiosk{display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:18px;flex:1;min-height:0;margin:0;padding:18px;border-radius:20px;box-sizing:border-box;background:repeating-linear-gradient(45deg,#b99a5820 0 1px,transparent 1px 18px),#faf7f0}
+ #v70-camera{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+ #v70-cameraActions{display:flex;gap:10px;flex:none}
+ #v70-camera #video{display:block;width:100%;height:0;flex:1;min-height:80px;max-height:none;object-fit:contain;background:#302b27;border:2px solid #bda567;border-radius:16px}
+ #v70-camera #camStatus{flex:none;line-height:1.4;font-size:13px;overflow-wrap:anywhere}
+ #v70-registerTools{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;min-width:0}
+ #v70-registerTools h2{font-size:26px;margin:0;color:#493427}
+ #v70-registerTools p{margin:0;font-size:15px}
+ #tab-kiosk button{height:56px;min-height:48px;margin:0;padding:7px 12px;font-size:16px;line-height:1.6;border:1px solid #bca06b;border-radius:12px;background:#fffdf7;color:#493427;box-shadow:0 2px 0 #d9c9a8}
+ #tab-kiosk #camStart{background:#725037;color:#fffdf7}
+ #v70-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #v70-manual{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:6px;align-items:center}
+ #v70-manual label{grid-column:1/-1;font-size:13px}
+ #v70-manual input{min-width:0;width:100%;height:48px;margin:0;box-sizing:border-box;font-size:14px}
+ #v70-registerTools #regBanner{margin:0;padding:10px;background:#fffaf0;border-color:#cfb879;flex:none}
+ #v70-registerTools .reg-main{font-size:19px;line-height:1.3}
+ #v70-registerTools .reg-main b{font-size:30px}
+ #v70-registerTools .reg-sub{font-size:12px;line-height:1.5}
+ #v70-registerTools #kioskStatus{font-size:13px;line-height:1.4;margin:0!important;overflow-wrap:anywhere}
+}
+#v70-quickDialog,#v70-confirm,#v70-photoDialog{box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border:2px solid #b99a58;border-radius:18px;background:#fffaf2;color:#493427;padding:16px;font-family:inherit}
+#v70-quickDialog::backdrop,#v70-confirm::backdrop,#v70-photoDialog::backdrop{background:#33251a99}
+#v70-quickDialog{width:850px}
+#v70-quickDialog[open]{display:flex;flex-direction:column;gap:12px}
+#v70-quickDialog header,#v70-quickDialog footer,#v70-confirm footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#v70-quickDialog h2{font-size:20px;margin:0}
+#v70-quickDialog button,#v70-confirm button,#v70-photoDialog button{min-height:48px;padding:6px 12px;font:inherit;font-size:15px;line-height:1.7;color:#493427;background:#fffdf8;border:1px solid #b99a58;border-radius:10px}
+#v70-quickDialog rt,#v70-confirm rt,#tab-kiosk rt{font-size:.55em}
+#v70-quickGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-height:0}
+#v70-quickGrid .v70-card{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid #c7ad78;border-radius:12px;background:white;min-width:0;min-height:0}
+#v70-quickGrid img{width:100%;height:180px;min-height:0;object-fit:contain}
+#v70-quickGrid h3{margin:0;text-align:center;font-size:15px;line-height:1.7;min-height:40px}
+#v70-confirm{width:450px;font-size:18px;line-height:2}
+#v70-confirmMessage{margin:0 0 16px}
+#v70-quickError:empty{display:none}
+#v70-remove{background:#725037!important;color:white!important}
+@media screen and (max-width:600px){
+ #v59-root .v69-registrationRow{gap:5px;flex-wrap:wrap}
+ #v59-root .v69-registrationRow .v68-cardSummary{width:100%;max-width:none}
+ #v59-root #v69-register,#v59-root #v70-manage{width:142px;height:64px;min-height:64px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:row}
+ #v70-quickDialog{padding:10px;gap:8px}
+ #v70-quickDialog h2{font-size:16px}
+ #v70-quickGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #v70-quickGrid img{height:110px}
+ #v70-quickGrid h3{font-size:13px;min-height:30px}
+ #v70-quickDialog button{font-size:13px;padding:4px 8px}
+}
+@media screen and (orientation:portrait){
+ html.v70-collect #tab-kiosk{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:12px;gap:10px}
+ #v70-registerTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #v70-registerTools h2,#v70-registerTools>p{display:none}
+ #v70-registerTools #regBanner{padding:6px;grid-column:1}
+ #v70-registerTools #showQuick{grid-column:2;height:100%;font-size:15px}
+ #v70-photos,#v70-manual,#v70-registerTools #kioskStatus{grid-column:1/-1}
+ #v70-manual{grid-template-columns:90px minmax(0,1fr) 64px}
+ #v70-manual label{grid-column:auto}
+ #v70-registerTools .reg-sub{font-size:11px}
+ #v70-camera{gap:6px}
+ #v70-cameraActions button{height:48px}
+}
+@media screen and (max-height:500px){
+ html.v70-collect #app{padding:6px;gap:6px}
+ html.v70-collect #tab-kiosk{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);padding:8px;gap:10px}
+ #v70-registerTools{gap:6px;justify-content:center}
+ #v70-registerTools h2,#v70-registerTools>p{display:none}
+ #v70-registerTools #regBanner{padding:4px}
+ #v70-registerTools .reg-main{font-size:15px}
+ #v70-registerTools .reg-main b{font-size:22px}
+ #v70-registerTools .reg-sub{display:none}
+ #tab-kiosk button{height:48px;min-height:48px;font-size:13px;padding:4px 8px}
+ #v70-manual{grid-template-columns:80px minmax(0,1fr) 60px;gap:4px}
+ #v70-manual label{grid-column:auto;font-size:12px}
+ #v70-camera{gap:6px}
+ #v70-quickGrid img{height:90px}
+ #v70-quickGrid h3{font-size:13px;min-height:30px}
+ #v70-quickDialog{padding:8px;gap:6px}
+ #v59-root #v70-manage{width:108px;height:64px;font-size:12px;line-height:1.6}
+}
+/* v71: explicit A4 pages, each containing three columns by seven rows. */
+#v71-printPages{display:none}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ html.v59-hints body{margin:0!important;padding:0!important}
+ html.v59-hints #v59-root{width:190mm!important;margin:0!important;padding:0!important;border:0!important}
+ html.v59-hints #v59-hints{padding:0!important;margin:0!important;height:auto!important;min-height:0!important}
+ html.v59-hints #v59-hints>h1,html.v59-hints #v59-hints>p,html.v59-hints #v59-root #v59-hintRows,html.v59-hints #v59-root>header,html.v59-hints #v59-root>.v65-brand{display:none!important}
+ html.v59-hints #v71-printPages{display:block}
+ html.v59-hints .hintPrintPage{width:190mm;break-after:page;break-inside:avoid}
+ html.v59-hints .hintPrintPage:last-child{break-after:auto}
+ html.v59-hints .hintPrintHeading{height:7mm;box-sizing:border-box;font-size:9pt;line-height:5mm;color:#333}
+ html.v59-hints .hintPrintGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:38mm;gap:0;border-top:.15mm solid #bbb;border-left:.15mm solid #bbb}
+ html.v59-hints #v59-root .hintPrintGrid>.hintRow{display:block;position:relative;box-sizing:border-box;width:auto;height:38mm;min-width:0;margin:0;padding:1.5mm 2mm;border:0;border-right:.15mm solid #bbb;border-bottom:.15mm solid #bbb;break-inside:avoid;overflow:visible;color:#111;background:#fff}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow>div:first-child{position:absolute;left:2mm;top:1.5mm;width:10mm}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow>div:last-child{display:block}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow img{display:block;width:10mm;height:10mm;max-height:10mm;object-fit:contain}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow h2{display:flex;align-items:center;flex-wrap:wrap;align-content:center;box-sizing:border-box;min-height:11mm;padding:0 0 1mm 12mm;font-size:9pt;line-height:1.55;margin:0;font-weight:700}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow p{font-size:9pt;line-height:1.65;margin:0;overflow-wrap:anywhere}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow .image-credit,html.v59-hints #v59-root .hintPrintGrid .hintRow>div:last-child>p:first-of-type{display:none}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow rt{font-size:5pt}
+ #v70-quickDialog,#v70-confirm,#v70-photoDialog{display:none!important}
+}
+
+#v70-playerTools{display:none}
+#app.teacher-room #v70-playerTools{display:block}
+html:not(.v70-collect) #v70-camera #video{height:300px;flex:none}
+
+@media screen and (max-width:600px) and (min-height:501px){#v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{max-height:40px}}
