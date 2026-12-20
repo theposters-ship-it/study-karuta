@@ -1332,3 +1332,29 @@ html.v63-noRuby #v59-root rt,html.v63-noRuby #journey rt{display:none}
 html:not(.v70-collect) #v70-camera #video{height:300px;flex:none}
 
 @media screen and (max-width:600px) and (min-height:501px){#v59-root .v63-character[data-place=solo],#v59-root .v63-character[data-place=group]{max-height:40px}}
+
+/* v73: separate image and text columns, with uncropped images. */
+.v73-cameraSwitch{min-height:48px!important;min-width:104px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px!important}
+.v73-cameraSwitch svg{flex:none}
+.v73-cameraSwitch rt{font-size:10px}
+.v73-cameraSwitch.camera-single{opacity:.48}
+.v73-cameraSwitch[hidden]{display:none!important}
+@media screen{
+ #v70-cameraActions{gap:6px}
+ #tab-kiosk #v70-cameraActions button{height:64px;min-height:64px;padding:4px 6px;font-size:13px}
+ #tab-kiosk #camStart{min-width:104px;white-space:nowrap}
+ #tab-kiosk #camStop{min-width:56px}
+ #tab-kiosk #camSwitch,#v59-root #v59-cameraSwitch{flex-direction:column;gap:0;padding:4px!important;font-size:13px}
+ .v73-cameraSwitch span{white-space:nowrap}
+ .v73-cameraSwitch svg{width:20px;height:20px}
+}
+@media screen and (max-width:600px){
+ #v59-root #v59-video{max-height:80px;object-fit:contain}
+}
+@media print{
+ html.v59-hints #v59-root .hintPrintGrid>.hintRow{display:grid;grid-template-columns:40% minmax(0,1fr);gap:2mm;padding:1.5mm}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow>div:first-child{position:static;width:auto;min-height:0;height:100%}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow>div:last-child{min-width:0}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow img{width:100%;height:100%;max-height:none;object-fit:contain}
+ html.v59-hints #v59-root .hintPrintGrid .hintRow h2{display:block;min-height:0;padding:0;margin:0 0 1mm;line-height:1.55}
+}

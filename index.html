@@ -2167,10 +2167,10 @@ async function startCam(cleanup=false){
     const devices=await navigator.mediaDevices.enumerateDevices();
     if(token!==cameraToken) return;
     const cams=devices.filter(d=>d.kind==='videoinput');
-    const constraints=cams.length>1?{video:{deviceId:{exact:cams[cams.length-1].deviceId}}}:{video:{facingMode:'environment'}};
+    const constraints=cleanup?(cams.length>1?{video:{deviceId:{exact:cams[cams.length-1].deviceId}}}:{video:{facingMode:'environment'}}):{audio:false,video:{facingMode:KarutaCore.camera.facing()}};
     const acquired=await navigator.mediaDevices.getUserMedia(constraints);
     if(token!==cameraToken){ acquired.getTracks().forEach(t=>t.stop()); return; }
-    stream=acquired; targetVideo.srcObject=stream; targetVideo.setAttribute('playsinline',true); await targetVideo.play();
+    stream=acquired; if(!cleanup)KarutaCore.camera.refresh(); targetVideo.srcObject=stream; targetVideo.setAttribute('playsinline',true); await targetVideo.play();
     if(token!==cameraToken) return;
     reader=new ZXing.BrowserQRCodeReader();
     statusEl.textContent='カメラ稼働中（QRをかざしてください）';

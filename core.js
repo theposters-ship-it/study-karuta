@@ -81,6 +81,13 @@
       else {this.missed.add(card.id);if(this.method==='review')this.queue.push(card);}
     }
   }
-  const api={KINDS,SETS_KEY,imagePath,enrich,select,shuffle,questions,choices,qrId,Judge,Round,storage,hintRows:select};
+  const camera={
+    single:false,
+    facing(){if(this.memory)return this.memory;try{return root.localStorage.getItem('karuta.camera.facing')==='user'?'user':'environment';}catch{return 'environment';}},
+    toggle(){const value=this.facing()==='user'?'environment':'user';this.memory=value;try{root.localStorage.setItem('karuta.camera.facing',value);}catch{}return value;},
+    async refresh(){try{const devices=await root.navigator.mediaDevices.enumerateDevices();this.single=devices.filter(d=>d.kind==='videoinput').length===1;}catch{}this.buttons?.forEach(b=>{b.setAttribute('aria-disabled',String(this.single));b.classList.toggle('camera-single',this.single);});},
+    bind(button,restart){(this.buttons||(this.buttons=[])).push(button);button.onclick=()=>{if(this.single)return;this.toggle();restart();};this.refresh();}
+  };
+  const api={KINDS,SETS_KEY,imagePath,enrich,select,shuffle,questions,choices,qrId,Judge,Round,storage,hintRows:select,camera};
   if(typeof module==='object') module.exports=api; else root.KarutaCore=api;
 })(typeof window==='object'?window:globalThis);

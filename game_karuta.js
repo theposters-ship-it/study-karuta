@@ -135,15 +135,16 @@ function finishGame(reason=''){
 }
 function pause(){
  if(!session)return;const now=Date.now();session.paused=!session.paused;
- if(session.paused){session.pausedAt=now;stopSpeech();stopCamera();}
+ if(session.paused){session.pausedAt=now;stopSpeech();if(mode!=='group'||session.playMode!=='qr')stopCamera();}
  else{const delta=now-session.pausedAt;session.started+=delta;session.questionStarted+=delta;session.autoAt+=delta;}
  $('pause').innerHTML=tileContent(session.paused?'▶':'Ⅱ',session.paused?'再開':'一時停止');$('pausedNotice').hidden=!session.paused;
  ['next','pass','repeat','reveal','cameraStart','cameraStop','selfCorrect','selfWrong'].forEach(id=>$(id).disabled=session.paused);
+ if(document.createTreeWalker)$('cameraSwitch').disabled=session.paused;
  $('choices').querySelectorAll('button').forEach(b=>b.disabled=session.paused||session.done);
  if(!session.paused)tick();
 }
 $('pause').onclick=pause;$('pass').onclick=nextQuestion;$('finish').onclick=()=>finishGame('ここまでの結果です。');
-function showQuestion(){if(document.createTreeWalker){$('game').classList.remove('v63-settled','v66-duoFeedback');$('game').querySelectorAll('.v63-confetti').forEach(e=>e.remove());}['pass','pause'].forEach(id=>$(id).hidden=false);session.done=false;session.questionStarted=Date.now();session.paused=false;$('pausedNotice').hidden=true;$('pause').innerHTML=tileContent('Ⅱ','一時停止');['next','pass','repeat','reveal','cameraStart','cameraStop','selfCorrect','selfWrong'].forEach(id=>$(id).disabled=false);$('progress').textContent=`${session.round.asked} / ${session.round.initial.length}問`;$('question').innerHTML=session.presentation==='audio'?'音声を聞いて、カードを選んでください。':ruby(current().question);$('speechStatus').textContent='';$('feedback').textContent='';$('feedback').className='';$('answer').hidden=true;$('selfGrade').hidden=true;$('choices').replaceChildren();$('paperControls').hidden=session.playMode==='screen';$('cameraStart').hidden=session.playMode!=='qr';$('cameraStop').hidden=session.playMode!=='qr';$('repeat').hidden=session.presentation==='text';if(session.playMode==='screen')(session.retry&&session.cards.length<4?C.shuffle(session.cards):C.choices(current(),session.cards)).forEach(c=>{const b=document.createElement('button');b.innerHTML=ruby(c.title);b.onclick=()=>answerId(c.id);$('choices').append(b);});$('cameraStatus').textContent='カードを探してください。「答えを見る」で答え合わせもできます。';updateScore();tick();speak();}
+function showQuestion(){if(document.createTreeWalker){$('game').classList.remove('v63-settled','v66-duoFeedback');$('game').querySelectorAll('.v63-confetti').forEach(e=>e.remove());}['pass','pause'].forEach(id=>$(id).hidden=false);session.done=false;session.questionStarted=Date.now();session.paused=false;$('pausedNotice').hidden=true;$('pause').innerHTML=tileContent('Ⅱ','一時停止');['next','pass','repeat','reveal','cameraStart','cameraStop','selfCorrect','selfWrong'].forEach(id=>$(id).disabled=false);$('progress').textContent=`${session.round.asked} / ${session.round.initial.length}問`;$('question').innerHTML=session.presentation==='audio'?'音声を聞いて、カードを選んでください。':ruby(current().question);$('speechStatus').textContent='';$('feedback').textContent='';$('feedback').className='';$('answer').hidden=true;$('selfGrade').hidden=true;$('choices').replaceChildren();$('paperControls').hidden=session.playMode==='screen';$('cameraStart').hidden=session.playMode!=='qr';$('cameraStop').hidden=session.playMode!=='qr';if(document.createTreeWalker&&$('cameraSwitch')){$('cameraSwitch').hidden=session.playMode!=='qr';$('cameraSwitch').disabled=false;}$('repeat').hidden=session.presentation==='text';if(session.playMode==='screen')(session.retry&&session.cards.length<4?C.shuffle(session.cards):C.choices(current(),session.cards)).forEach(c=>{const b=document.createElement('button');b.innerHTML=ruby(c.title);b.onclick=()=>answerId(c.id);$('choices').append(b);});if(mode!=='group'||session.playMode!=='qr')$('cameraStatus').textContent='カードを探してください。「答えを見る」で答え合わせもできます。';updateScore();tick();speak();}
 function start(cards=selected(),config=null){
  rules();if(!config&&$('start').disabled)return;
  if($('gameKind').value!=='karuta'){launchLegacy($('gameKind').value,cards.map(c=>c.id));return;}
@@ -151,6 +152,7 @@ function start(cards=selected(),config=null){
  const round=new C.Round(cards,config.count,config.method),first=round.next();if(!first)return;
  session={...config,config:{...config},setName:$('setName').value.trim()||sourceName(),round,cards,questions:[first],index:0,correct:0,done:false,paused:false,judge:new C.Judge(cards.map(c=>c.id)),started:Date.now()};
  $('gameSound').checked=$('sound').checked;view('game');showQuestion();
+ if(mode==='group'&&session.playMode==='qr')startGroupCamera();
 }
 $('start').onclick=()=>start();$('next').onclick=nextQuestion;
 $('reveal').onclick=()=>{if(!active())return;showAnswer();if(session.playMode==='self'&&!session.done){$('selfGrade').hidden=false;}else finishQuestion(session.playMode==='practice'||session.playMode==='progress');};
@@ -158,8 +160,33 @@ $('selfCorrect').onclick=()=>{if(!active())return;answerId(current().id);$('self
 $('selfWrong').onclick=()=>{if(!active()||session.done)return;finishQuestion();$('feedback').className='wrong';$('feedback').textContent='答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(false)+'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>';showAnswer();beep(false);$('selfGrade').hidden=true;};
 $('repeat').onclick=speak;
 function loadQR(){return window.ZXing?Promise.resolve():Promise.reject(Error('QR部品を利用できません'));}
-$('cameraStart').onclick=async()=>{if(!active())return;stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:'environment'}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
-$('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。カードの裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
+// Request permission in the start-button click, before any asynchronous QR setup.
+async function startGroupCamera(){
+ if(!active()||session.playMode!=='qr')return;
+ stopCamera();const epoch=cameraEpoch;let acquired=null;
+ $('cameraStatus').innerHTML=ruby('カメラを準備しています…');
+ try{
+  const pending=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:C.camera.facing()}});
+  acquired=await pending;C.camera.refresh();
+  if(epoch!==cameraEpoch||!session){acquired.getTracks().forEach(t=>t.stop());return;}
+  $('video').srcObject=acquired;
+  await loadQR();
+  if(epoch!==cameraEpoch||!session)return;
+  const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;
+  await r.decodeFromStream(acquired,$('video'),result=>{
+   if(result&&epoch===cameraEpoch&&active()&&!session.done&&screen==='game')answerId(result.getText(),true);
+  });
+  if(epoch!==cameraEpoch){acquired.getTracks().forEach(t=>t.stop());return;}
+  $('cameraStatus').innerHTML=ruby('カードのQRをカメラに向けてください。');
+ }catch{
+  if(acquired)acquired.getTracks().forEach(t=>t.stop());
+  if(epoch!==cameraEpoch)return;
+  stopCamera();
+  $('cameraStatus').innerHTML='カメラを<ruby>使<rt>つか</rt></ruby>えません。<ruby>許可<rt>きょか</rt></ruby>や<ruby>接続<rt>せつぞく</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>してください。「<ruby>答<rt>こた</rt></ruby>えを<ruby>見<rt>み</rt></ruby>る」で<ruby>手動<rt>しゅどう</rt></ruby>の<ruby>答<rt>こた</rt></ruby>え<ruby>合<rt>あ</rt></ruby>わせをして、「<ruby>次<rt>つぎ</rt></ruby>へ」で<ruby>続<rt>つづ</rt></ruby>けられます。';
+ }
+}
+$('cameraStart').onclick=async()=>{if(!active())return;if(mode==='group')return startGroupCamera();stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:C.camera.facing()}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
+$('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;if(document.createTreeWalker&&$('cameraSwitch'))$('cameraSwitch').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。カードの裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
 function openHints(){hintBack=screen;const cards=C.hintRows(session?session.cards:selected());$('hintCount').textContent=`選んだセット ${cards.length}枚`;$('hintRows').innerHTML=cards.map((c,i)=>`<article class="hintRow" data-print-page="${Math.floor(i/21)}"><div><img loading="lazy" src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</div><div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}<br>${ruby(c.gameCategory)}</p><p>${ruby(c.question)}</p></div></article>`).join('');view('hints');tick();}
 $('setupHint').onclick=openHints;$('gameHint').onclick=openHints;$('closeHint').onclick=()=>view(hintBack);
 $('printHint').onclick=async()=>{const imgs=[...$('hintRows').querySelectorAll('img')];imgs.forEach(img=>img.loading='eager');await Promise.all(imgs.map(img=>img.decode().catch(()=>{})));tick();window.print();};
@@ -411,4 +438,12 @@ function initQuick70(){
 if(document.createTreeWalker){initQuick70();$('printHint').innerHTML=tileContent('cards','印刷する');}
 presentationReady.then(()=>window.ManabatoPresentation?.mount());
 window.KarutaGame={open,close,refreshQuick(){readRegistered();if(sourceKey==='quick')chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);else renderSelection();},openHints(){open('solo');openHints();},getResult(){return lastResult?{correct:lastResult.correct,asked:lastResult.uniqueAsked,completed:lastResult.completed,rare:lastResult.rare}:null;},openDevelopment(){open('solo');$('developmentKind').hidden=false;}};if(document.createTreeWalker){journeyRender();const readyHome=()=>{if(!loaded)return;startup.disconnect();if(!currentSubject)enterSubject('history');};const startup=new MutationObserver(readyHome);startup.observe(document.getElementById('goHistory'),{attributes:true,attributeFilter:['disabled']});readyHome();}
+// v73: retain the existing stop/reacquire and QR recognition paths.
+if(document.createTreeWalker){
+ const icon='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 5l2-2h4l2 2h4v15H4V5z"/><path d="M8 11a4 4 0 0 1 7-2l2 2m0-4v4h-4M16 15a4 4 0 0 1-7 2l-2-2m0 4v-4h4"/></svg>';
+ const add=(id,after,restart)=>{const b=document.createElement('button');b.id=id;b.className='v73-cameraSwitch';b.innerHTML=icon+'<span>カメラ<ruby>切替<rt>きりかえ</rt></ruby></span>';document.getElementById(after).after(b);KarutaCore.camera.bind(b,restart);};
+ add('v59-cameraSwitch','v59-cameraStart',()=>document.getElementById('v59-cameraStart').click());
+ add('camSwitch','camStart',()=>startCam());
+}
+
 })();
