@@ -85,8 +85,60 @@
     single:false,
     facing(){if(this.memory)return this.memory;try{return root.localStorage.getItem('karuta.camera.facing')==='user'?'user':'environment';}catch{return 'environment';}},
     toggle(){const value=this.facing()==='user'?'environment':'user';this.memory=value;try{root.localStorage.setItem('karuta.camera.facing',value);}catch{}return value;},
-    async refresh(){try{const devices=await root.navigator.mediaDevices.enumerateDevices();this.single=devices.filter(d=>d.kind==='videoinput').length===1;}catch{}this.buttons?.forEach(b=>{b.setAttribute('aria-disabled',String(this.single));b.classList.toggle('camera-single',this.single);});},
-    bind(button,restart){(this.buttons||(this.buttons=[])).push(button);button.onclick=()=>{if(this.single)return;this.toggle();restart();};this.refresh();}
+    savedDevice(){try{return root.localStorage.getItem('karuta.camera.device')||'';}catch{return this.device||'';}},
+    forgetDevice(){this.device='';try{root.localStorage.removeItem('karuta.camera.device');}catch{}},
+    remember(settings){
+      this.device=settings.deviceId||'';
+      try{if(this.device)root.localStorage.setItem('karuta.camera.device',this.device);}catch{}
+      if(settings.facingMode==='user'||settings.facingMode==='environment'){
+        this.memory=settings.facingMode;try{root.localStorage.setItem('karuta.camera.facing',this.memory);}catch{}
+      }
+    },
+    async refresh(){
+      try{this.devices=(await root.navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');this.single=this.devices.length===1;}catch{}
+      this.buttons?.forEach(b=>{b.setAttribute('aria-disabled',String(this.single));b.classList.toggle('camera-single',this.single);});
+      return this.devices||[];
+    },
+    async acquire(request,valid,button){
+      const previous=request?.previous||{}, devices=this.devices||[];
+      const next=list=>{const usable=list.filter(d=>d.deviceId),i=usable.findIndex(d=>d.deviceId===previous.deviceId);return i>=0&&usable.length>1?usable[(i+1)%usable.length].deviceId:null;};
+      const target=request&&!previous.facingMode?next(devices):null;
+      const saved=request?'':this.savedDevice();
+      // Permission may hide device IDs. Probe first, then decide from actual settings
+      // and the post-permission enumeration, never from labels or user-agent strings.
+      let stream=await root.navigator.mediaDevices.getUserMedia({audio:false,video:target?{deviceId:{exact:target}}:{facingMode:saved?'environment':this.facing()}});
+      const stop=()=>stream.getTracks().forEach(t=>t.stop());
+      if(!valid()){stop();return null;}
+      try{
+        const available=await this.refresh();
+        if(!valid()){stop();return null;}
+        let settings=stream.getVideoTracks()[0]?.getSettings()||{};
+        const knownFacing=settings.facingMode==='user'||settings.facingMode==='environment';
+        const savedAvailable=saved&&available.some(d=>d.deviceId===saved);
+        if(saved&&!savedAvailable){this.forgetDevice();this.memory='environment';try{root.localStorage.setItem('karuta.camera.facing','environment');}catch{}}
+        const defaultDevice=!knownFacing&&available.length>1?available[0].deviceId:null;
+        const preferred=!request?(savedAvailable?saved:defaultDevice):null;
+        const fallback=request&&previous.deviceId&&settings.deviceId===previous.deviceId?next(available):(preferred&&preferred!==settings.deviceId?preferred:null);
+        if(fallback){
+          stop();
+          stream=await root.navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:fallback}}});
+          if(!valid()){stop();return null;}
+          await this.refresh();
+          if(!valid()){stop();return null;}
+          settings=stream.getVideoTracks()[0]?.getSettings()||{};
+        }
+        const index=(this.devices||[]).findIndex(d=>d.deviceId&&d.deviceId===settings.deviceId);
+        const label=button?.querySelector('.camera-number');
+        if(label)label.textContent=index>=0?'カメラ '+(index+1)+'/'+this.devices.length:'';
+        if(request||savedAvailable)this.remember(settings);
+        return stream;
+      }catch(error){stop();throw error;}
+    },
+    bind(button,restart,getStream){
+      (this.buttons||(this.buttons=[])).push(button);
+      const label=root.document.createElement('small');label.className='camera-number';label.setAttribute('aria-live','polite');button.append(label);
+      button.onclick=()=>{if(this.single)return;const previous=getStream()?.getVideoTracks()[0]?.getSettings()||{};this.toggle();restart({previous});};this.refresh();
+    }
   };
   const api={KINDS,SETS_KEY,imagePath,enrich,select,shuffle,questions,choices,qrId,Judge,Round,storage,hintRows:select,camera};
   if(typeof module==='object') module.exports=api; else root.KarutaCore=api;

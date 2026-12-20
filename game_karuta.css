@@ -1349,7 +1349,7 @@ html:not(.v70-collect) #v70-camera #video{height:300px;flex:none}
  .v73-cameraSwitch svg{width:20px;height:20px}
 }
 @media screen and (max-width:600px){
- #v59-root #v59-video{max-height:80px;object-fit:contain}
+ #v59-root #v59-video{max-height:64px;object-fit:contain}
 }
 @media print{
  html.v59-hints #v59-root .hintPrintGrid>.hintRow{display:grid;grid-template-columns:40% minmax(0,1fr);gap:2mm;padding:1.5mm}
@@ -1358,3 +1358,12 @@ html:not(.v70-collect) #v70-camera #video{height:300px;flex:none}
  html.v59-hints #v59-root .hintPrintGrid .hintRow img{width:100%;height:100%;max-height:none;object-fit:contain}
  html.v59-hints #v59-root .hintPrintGrid .hintRow h2{display:block;min-height:0;padding:0;margin:0 0 1mm;line-height:1.55}
 }
+
+/* v74: compact current camera number, including narrow registration controls. */
+.camera-number{display:block;font-size:11px;line-height:1.2;font-weight:normal;}
+.camera-number:empty{display:none;}
+
+#tab-kiosk #camSwitch,#v59-root #v59-cameraSwitch{display:grid!important;grid-template-columns:20px auto;column-gap:4px;row-gap:0;}
+.v73-cameraSwitch .camera-number{grid-column:1 / -1;font-size:10px;line-height:11px;}
+
+.v73-cameraSwitch>span{line-height:1;}

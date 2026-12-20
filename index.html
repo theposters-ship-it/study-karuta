@@ -2157,7 +2157,7 @@ function unlockAudio(){
 let stream=null, reader=null, currentSID=null;
 let video=$('#video'), statusEl=$('#camStatus'), cameraToken=0;
 const LAST_SCAN={text:'',ts:0};
-async function startCam(cleanup=false){
+async function startCam(cleanup=false,request=null){
   const paper=cleanup==='paper',match=cleanup==='match';
   stopCam(); const token=cameraToken;
   video=$(match?'#matchVideo':paper?'#paperVideo':cleanup?'#cleanupVideo':'#video'); statusEl=$(match?'#matchCamStatus':paper?'#paperCamStatus':cleanup?'#cleanupCamStatus':'#camStatus');
@@ -2168,9 +2168,10 @@ async function startCam(cleanup=false){
     if(token!==cameraToken) return;
     const cams=devices.filter(d=>d.kind==='videoinput');
     const constraints=cleanup?(cams.length>1?{video:{deviceId:{exact:cams[cams.length-1].deviceId}}}:{video:{facingMode:'environment'}}):{audio:false,video:{facingMode:KarutaCore.camera.facing()}};
-    const acquired=await navigator.mediaDevices.getUserMedia(constraints);
+    const acquired=cleanup?await navigator.mediaDevices.getUserMedia(constraints):await KarutaCore.camera.acquire(request,()=>token===cameraToken,$('#camSwitch'));
+    if(!acquired)return;
     if(token!==cameraToken){ acquired.getTracks().forEach(t=>t.stop()); return; }
-    stream=acquired; if(!cleanup)KarutaCore.camera.refresh(); targetVideo.srcObject=stream; targetVideo.setAttribute('playsinline',true); await targetVideo.play();
+    stream=acquired; targetVideo.srcObject=stream; targetVideo.setAttribute('playsinline',true); await targetVideo.play();
     if(token!==cameraToken) return;
     reader=new ZXing.BrowserQRCodeReader();
     statusEl.textContent='カメラ稼働中（QRをかざしてください）';

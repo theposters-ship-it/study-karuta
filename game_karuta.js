@@ -161,13 +161,13 @@ $('selfWrong').onclick=()=>{if(!active()||session.done)return;finishQuestion();$
 $('repeat').onclick=speak;
 function loadQR(){return window.ZXing?Promise.resolve():Promise.reject(Error('QR部品を利用できません'));}
 // Request permission in the start-button click, before any asynchronous QR setup.
-async function startGroupCamera(){
+async function startGroupCamera(request=null){
  if(!active()||session.playMode!=='qr')return;
  stopCamera();const epoch=cameraEpoch;let acquired=null;
  $('cameraStatus').innerHTML=ruby('カメラを準備しています…');
  try{
-  const pending=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:C.camera.facing()}});
-  acquired=await pending;C.camera.refresh();
+  const pending=C.camera.acquire(request,()=>epoch===cameraEpoch&&!!session,$('cameraSwitch'));
+  acquired=await pending;if(!acquired)return;
   if(epoch!==cameraEpoch||!session){acquired.getTracks().forEach(t=>t.stop());return;}
   $('video').srcObject=acquired;
   await loadQR();
@@ -185,7 +185,8 @@ async function startGroupCamera(){
   $('cameraStatus').innerHTML='カメラを<ruby>使<rt>つか</rt></ruby>えません。<ruby>許可<rt>きょか</rt></ruby>や<ruby>接続<rt>せつぞく</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>してください。「<ruby>答<rt>こた</rt></ruby>えを<ruby>見<rt>み</rt></ruby>る」で<ruby>手動<rt>しゅどう</rt></ruby>の<ruby>答<rt>こた</rt></ruby>え<ruby>合<rt>あ</rt></ruby>わせをして、「<ruby>次<rt>つぎ</rt></ruby>へ」で<ruby>続<rt>つづ</rt></ruby>けられます。';
  }
 }
-$('cameraStart').onclick=async()=>{if(!active())return;if(mode==='group')return startGroupCamera();stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;await r.decodeFromConstraints({audio:false,video:{facingMode:C.camera.facing()}},$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
+async function startCamera(request=null){if(!active())return;if(mode==='group')return startGroupCamera(request);stopCamera();const epoch=cameraEpoch;$('cameraStatus').textContent='カメラを準備しています…';try{await loadQR();if(epoch!==cameraEpoch||!session)return;const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;const acquired=await C.camera.acquire(request,()=>epoch===cameraEpoch&&!!session,$('cameraSwitch'));if(!acquired)return;$('video').srcObject=acquired;await r.decodeFromStream(acquired,$('video'),(result)=>{if(result&&active()&&!session.done&&screen==='game'&&epoch===cameraEpoch)answerId(result.getText(),true);});if(epoch!==cameraEpoch){r.reset();return;}$('cameraStatus').textContent='カードのQRをカメラに向けてください。';}catch{if(epoch!==cameraEpoch)return;stopCamera();$('cameraStatus').textContent='カメラを使えません。「次へ」で進め、カードの裏面で答え合わせしてください。「答えを見る」も使えます。';}};
+$('cameraStart').onclick=()=>startCamera();
 $('cameraStop').onclick=()=>{if(!active())return;stopCamera();session.playMode=mode==='solo'?'self':'progress';session.config.playMode=session.playMode;$('cameraStart').hidden=true;$('cameraStop').hidden=true;if(document.createTreeWalker&&$('cameraSwitch'))$('cameraSwitch').hidden=true;$('cameraStatus').textContent=mode==='solo'?'自分で答え合わせに切り替えました。「答えを見る」で確認できます。':'カメラなしで進めます。カードの裏面や「答えを見る」で確認できます。';if(mode==='solo'&&!session.done&&!$('answer').hidden)$('selfGrade').hidden=false;};
 function openHints(){hintBack=screen;const cards=C.hintRows(session?session.cards:selected());$('hintCount').textContent=`選んだセット ${cards.length}枚`;$('hintRows').innerHTML=cards.map((c,i)=>`<article class="hintRow" data-print-page="${Math.floor(i/21)}"><div><img loading="lazy" src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</div><div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}<br>${ruby(c.gameCategory)}</p><p>${ruby(c.question)}</p></div></article>`).join('');view('hints');tick();}
 $('setupHint').onclick=openHints;$('gameHint').onclick=openHints;$('closeHint').onclick=()=>view(hintBack);
@@ -441,9 +442,9 @@ window.KarutaGame={open,close,refreshQuick(){readRegistered();if(sourceKey==='qu
 // v73: retain the existing stop/reacquire and QR recognition paths.
 if(document.createTreeWalker){
  const icon='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 5l2-2h4l2 2h4v15H4V5z"/><path d="M8 11a4 4 0 0 1 7-2l2 2m0-4v4h-4M16 15a4 4 0 0 1-7 2l-2-2m0 4v-4h4"/></svg>';
- const add=(id,after,restart)=>{const b=document.createElement('button');b.id=id;b.className='v73-cameraSwitch';b.innerHTML=icon+'<span>カメラ<ruby>切替<rt>きりかえ</rt></ruby></span>';document.getElementById(after).after(b);KarutaCore.camera.bind(b,restart);};
- add('v59-cameraSwitch','v59-cameraStart',()=>document.getElementById('v59-cameraStart').click());
- add('camSwitch','camStart',()=>startCam());
+ const add=(id,after,restart,getStream)=>{const b=document.createElement('button');b.id=id;b.className='v73-cameraSwitch';b.innerHTML=icon+'<span>カメラ<ruby>切替<rt>きりかえ</rt></ruby></span>';document.getElementById(after).after(b);KarutaCore.camera.bind(b,restart,getStream);};
+ add('v59-cameraSwitch','v59-cameraStart',request=>startCamera(request),()=>$('video').srcObject);
+ add('camSwitch','camStart',request=>startCam(false,request),()=>document.getElementById('video').srcObject);
 }
 
 })();
