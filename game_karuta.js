@@ -100,7 +100,14 @@ $('duplicateSet').onclick=()=>saveSet(true);
 $('savedSets').onchange=()=>{if($('savedSets').value===''){editing=null;$('setName').value='';}};
 $('quickSet').onclick=()=>{readRegistered();if(sourceWarning){rules();return;}chooseSource('quick',registeredIds);$('saveStatus').textContent="登録したカードを読みました。";};
 ['gameKind','groupMode','playMode','questionCount','timing','timeLimit','method','totalLimit','advance','presentation','rate'].forEach(id=>$(id).onchange=rules);
-function beep(ok){if(!$('gameSound').checked||SOUND_OFF)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);osc.frequency.value=ok?880:220;gain.gain.setValueAtTime(.12,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.22);osc.start();osc.stop(audioContext.currentTime+.22);}catch{}}
+function beep(ok){if(!$('gameSound').checked||SOUND_OFF)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();if(!ok&&mode==='group'){
+ // Two softened low square-wave pulses; solo and correct tones stay unchanged.
+ const now=audioContext.currentTime;
+ for(const offset of [0,.22]){const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.type='square';osc.frequency.value=165;osc.connect(gain);gain.connect(audioContext.destination);
+ const at=now+offset;gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.075,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.18);
+ osc.start(at);osc.stop(at+.18);}return;
+ }const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);osc.frequency.value=ok?880:220;gain.gain.setValueAtTime(.12,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.22);osc.start();osc.stop(audioContext.currentTime+.22);}catch{}}
 function speak(){stopSpeech();if(!active()||session.presentation==='text')return;if(SOUND_OFF){$('question').innerHTML=ruby(current().question);return;}const id=current().id;
  if(!window.speechSynthesis){$('speechStatus').textContent="音声が使えないため文字で出題します。";$('question').innerHTML=ruby(current().question);return;}
  window.KarutaSpeech(current().question,session.rate);
@@ -108,16 +115,39 @@ function speak(){stopSpeech();if(!active()||session.presentation==='text')return
 }
 function current(){return session.questions[session.index];}
 function active(){return session&&!session.paused&&!session.cameraWaiting;}
-function showAnswer(){if(!session)return;const c=current();$('answer').innerHTML=`<div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}</p><p class="v65-explanation">${ruby(c.question)}</p></div><figure class="v63-answerImage"><img src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</figure>${document.createTreeWalker&&$('game').classList.contains('v66-duoFeedback')?'':character63($('feedback').className==='correct'?'03-correct':$('feedback').className==='wrong'?'04-cheer':'02-teach','answer')}`;if(layout62){const b=document.createElement('button');b.id='v62-answerDetail';b.innerHTML=tileContent('🔎','詳細');b.onclick=()=>layout62.detail(c);$('answer').append(b);}$('answer').hidden=false;}
+function showAnswer(reason){if(!session)return;if(mode==='group'&&!['correct','explicit','timeout'].includes(reason))return;const c=current();$('answer').innerHTML=`<div><h2>${ruby(c.title)}</h2><p>${ruby(c.year)} ／ ${ruby(c.era)}</p><p class="v65-explanation">${ruby(c.question)}</p></div><figure class="v63-answerImage"><img src="${escapeHTML(c.img)}" alt="${escapeHTML(c.title)}の説明画像">${imageCredit(c)}</figure>${document.createTreeWalker&&$('game').classList.contains('v66-duoFeedback')?'':character63($('feedback').className==='correct'?'03-correct':$('feedback').className==='wrong'?'04-cheer':'02-teach','answer')}`;if(layout62){const b=document.createElement('button');b.id='v62-answerDetail';b.innerHTML=tileContent('🔎','詳細');b.onclick=()=>layout62.detail(c);$('answer').append(b);}$('answer').hidden=false;}
 function finishQuestion(good=false){session.round.answer(good);session.done=true;settled63();session.autoAt=Date.now()+2000;stopSpeech();$('choices').querySelectorAll('button').forEach(b=>b.disabled=true);}
-function feedback(result){tick(false);if(!active()||session.done||result==='ignored')return;const good=result==='correct';$('feedback').className=good?'correct':'wrong';$('feedback').textContent=good?'正解！':result==='outside'?'このセットのカードQRではありません。':'答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(good)+(good?correctMark66():'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>');if(good)celebrate63();beep(good);if(good){if(mode==='solo'&&session.playMode!=='practice')session.correct++;finishQuestion(true);showAnswer();updateScore();}else if(result==='wrong'){finishQuestion(false);showAnswer();}}
-function answerId(id,qr=false){tick(false);if(!active()||session.done)return;feedback(qr?session.judge.scan(id,current().id):session.judge.answer(id,current().id));}
+function feedback(result){tick(false);if(!active()||session.done||result==='ignored')return;if(mode==='group'&&result!=='correct'){groupQRFeedback(result);return;}const good=result==='correct';$('feedback').className=good?'correct':'wrong';$('feedback').textContent=good?'正解！':result==='outside'?'このセットのカードQRではありません。':'答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(good)+(good?correctMark66():'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>');if(good)celebrate63();beep(good);if(good){if(mode==='solo'&&session.playMode!=='practice')session.correct++;finishQuestion(true);showAnswer('correct');updateScore();}else if(result==='wrong'){finishQuestion(false);showAnswer();}}
+// Group QR feedback is non-blocking; scoring remains in Judge / Round.
+const GROUP_QR_FEEDBACK_MS=900, GROUP_QR_RELEASE_MS=1200;
+const GROUP_QR_OUTSIDE_FEEDBACK=true; // Unrecognized QR payloads: feedback only, never a miss.
+function groupQRFeedback(result){
+ if(result==='ignored')return;
+ if(result==='correct'){feedback(result);return;}
+ if(result==='outside'&&!GROUP_QR_OUTSIDE_FEEDBACK)return;
+ // Preserve the existing first wrong-answer record (including review queue behavior).
+ // Round.answer is idempotent for the current question; no player penalties are added.
+ if(result==='wrong')session.round.answer(false);
+ const box=$('feedback');box.className='wrong v78-qrWrong';
+ box.innerHTML='<span class="v78-wrongMark" role="status" aria-label="ちがうよ">'+icon63('close')+'<span>ちがうよ</span><small><ruby>次<rt>つぎ</rt></ruby>のカードをどうぞ</small></span>';
+ const mark=box.firstElementChild;beep(false);
+ setTimeout(()=>{if(box.firstElementChild===mark){box.textContent='';box.className='';}},GROUP_QR_FEEDBACK_MS);
+}
+function groupQRScan(raw){
+ tick(false);if(!active()||session.done)return;
+ const key=String(raw).trim(),now=Date.now();
+ session.qrLastSeen ||= new Map();const last=session.qrLastSeen.get(key);
+ session.qrLastSeen.set(key,now);
+ if(last!==undefined&&now-last<GROUP_QR_RELEASE_MS)return;
+ answerId(key,true);
+}
+function answerId(id,qr=false){tick(false);if(!active()||session.done)return;const result=qr?session.judge.scan(id,current().id):session.judge.answer(id,current().id);if(qr&&mode==='group'&&session.playMode==='qr')groupQRFeedback(result);else feedback(result);}
 function updateScore(){$('verified').hidden=mode!=='group';$('verified').textContent=mode==='group'?'QR確認済み '+session.judge.awarded.size+'枚':'';$('score').textContent=mode==='solo'&&session.playMode!=='practice'?`正解 ${session.correct}枚`:'';}
 function tick(auto=true){
  if(!session||session.paused||session.cameraWaiting)return;
  const now=Date.now(),elapsed=Math.floor((now-session.started)/1000);let text='経過 '+elapsed+'秒';
  if(session.totalLimit){const left=Math.max(0,session.totalLimit-elapsed);text+=' ／ 全体あと'+left+'秒';if(!left){finishGame('時間になりました。');return;}}
- if(session.limit){const left=Math.max(0,session.limit-Math.floor((now-session.questionStarted)/1000));text+=' ／ この問題あと'+left+'秒';if(!left&&!session.done){finishQuestion();$('feedback').className='wrong';$('feedback').textContent='時間です。答えを確認できます。';showAnswer();}}
+ if(session.limit){const left=Math.max(0,session.limit-Math.floor((now-session.questionStarted)/1000));text+=' ／ この問題あと'+left+'秒';if(!left&&!session.done){finishQuestion();$('feedback').className='wrong';$('feedback').textContent='時間です。答えを確認できます。';showAnswer('timeout');}}
  $('clock').textContent=text;$('hintClock').textContent=text;
  if(auto&&session.done&&session.advance==='auto'&&now>=session.autoAt&&screen==='game'&&!layout62?.modalOpen())nextQuestion();
 }
@@ -162,9 +192,9 @@ function start(cards=selected(),config=null){
  if(session.cameraWaiting){stopSpeech();cameraGate();startGroupCamera();}else showQuestion();
 }
 $('start').onclick=()=>start();$('next').onclick=nextQuestion;
-$('reveal').onclick=()=>{if(!active())return;showAnswer();if(session.playMode==='self'&&!session.done){$('selfGrade').hidden=false;}else finishQuestion(session.playMode==='practice'||session.playMode==='progress');};
+$('reveal').onclick=()=>{if(!active())return;showAnswer('explicit');if(session.playMode==='self'&&!session.done){$('selfGrade').hidden=false;}else finishQuestion(session.playMode==='practice'||session.playMode==='progress');};
 $('selfCorrect').onclick=()=>{if(!active())return;answerId(current().id);$('selfGrade').hidden=true;};
-$('selfWrong').onclick=()=>{if(!active()||session.done)return;finishQuestion();$('feedback').className='wrong';$('feedback').textContent='答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(false)+'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>';showAnswer();beep(false);$('selfGrade').hidden=true;};
+$('selfWrong').onclick=()=>{if(!active()||session.done)return;if(mode==='group'){groupQRFeedback('wrong');$('selfGrade').hidden=true;return;}finishQuestion();$('feedback').className='wrong';$('feedback').textContent='答えを確認しよう';if(document.createTreeWalker)$('feedback').innerHTML=feedbackArt66(false)+'<span>'+icon63('book')+ruby($('feedback').textContent)+'</span>';showAnswer();beep(false);$('selfGrade').hidden=true;};
 $('repeat').onclick=speak;
 function loadQR(){return window.ZXing?Promise.resolve():Promise.reject(Error('QR部品を利用できません'));}
 function closeCameraGate(){if(document.createTreeWalker){$('cameraGate')?.remove();$('game').classList.remove('v77-cameraWaiting');}}
@@ -198,7 +228,7 @@ async function startGroupCamera(request=null){
   if(epoch!==cameraEpoch||!session)return;
   const r=new window.ZXing.BrowserQRCodeReader();reader=r;$('video').hidden=false;
   await r.decodeFromStream(acquired,$('video'),result=>{
-   if(result&&epoch===cameraEpoch&&active()&&!session.done&&screen==='game')answerId(result.getText(),true);
+   if(result&&epoch===cameraEpoch&&active()&&!session.done&&screen==='game')groupQRScan(result.getText());
   });
   if(epoch!==cameraEpoch){acquired.getTracks().forEach(t=>t.stop());return;}
   $('cameraStatus').innerHTML=ruby('カードのQRをカメラに向けてください。');
