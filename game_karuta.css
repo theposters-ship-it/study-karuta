@@ -1228,6 +1228,9 @@ html.v63-noRuby #v59-root rt,html.v63-noRuby #journey rt{display:none}
  html.v70-collect #tab-kiosk{display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:18px;flex:1;min-height:0;margin:0;padding:18px;border-radius:20px;box-sizing:border-box;background:repeating-linear-gradient(45deg,#b99a5820 0 1px,transparent 1px 18px),#faf7f0}
  #v70-camera{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
  #v70-cameraActions{display:flex;gap:10px;flex:none}
+ #v81-registerDone{display:none;min-width:84px;min-height:48px;height:48px;margin:0 0 0 auto;padding:6px 16px;border:1px solid #315c4b;border-radius:12px;background:#315c4b;color:#fff;font-weight:700;flex:none;cursor:pointer}
+ html.v70-collect #v81-registerDone{display:block}
+ #v81-registerDone rt{font-size:10px}
  #v70-camera #video{display:block;width:100%;height:0;flex:1;min-height:80px;max-height:none;object-fit:contain;background:#302b27;border:2px solid #bda567;border-radius:16px}
  #v70-camera #camStatus{flex:none;line-height:1.4;font-size:13px;overflow-wrap:anywhere}
  #v70-registerTools{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;min-width:0}

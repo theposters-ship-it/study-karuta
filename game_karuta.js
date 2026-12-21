@@ -100,14 +100,17 @@ $('duplicateSet').onclick=()=>saveSet(true);
 $('savedSets').onchange=()=>{if($('savedSets').value===''){editing=null;$('setName').value='';}};
 $('quickSet').onclick=()=>{readRegistered();if(sourceWarning){rules();return;}chooseSource('quick',registeredIds);$('saveStatus').textContent="登録したカードを読みました。";};
 ['gameKind','groupMode','playMode','questionCount','timing','timeLimit','method','totalLimit','advance','presentation','rate'].forEach(id=>$(id).onchange=rules);
-function beep(ok){if(!$('gameSound').checked||SOUND_OFF)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();if(!ok&&mode==='group'){
- // Two softened low square-wave pulses; solo and correct tones stay unchanged.
+function beep(ok){if(!$('gameSound').checked||SOUND_OFF)return;try{
+ audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();
+ // Correct: bright high/low chime twice. Wrong: two low pulses, second longer.
+ const notes=ok?[[1047,0,.16],[784,.18,.24],[1047,.48,.16],[784,.66,.24]]:[[165,0,.14],[165,.22,.26]];
  const now=audioContext.currentTime;
- for(const offset of [0,.22]){const osc=audioContext.createOscillator(),gain=audioContext.createGain();
- osc.type='square';osc.frequency.value=165;osc.connect(gain);gain.connect(audioContext.destination);
- const at=now+offset;gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.075,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.18);
- osc.start(at);osc.stop(at+.18);}return;
- }const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);osc.frequency.value=ok?880:220;gain.gain.setValueAtTime(.12,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.22);osc.start();osc.stop(audioContext.currentTime+.22);}catch{}}
+ for(const [hz,offset,duration] of notes){const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type=ok?'sine':'square';osc.frequency.value=hz;osc.connect(gain);gain.connect(audioContext.destination);
+  const at=now+offset;gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(ok?.16:.075,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+  osc.start(at);osc.stop(at+duration);
+ }
+}catch{}}
 function speak(){stopSpeech();if(!active()||session.presentation==='text')return;if(SOUND_OFF){$('question').innerHTML=ruby(current().question);return;}const id=current().id;
  if(!window.speechSynthesis){$('speechStatus').textContent="音声が使えないため文字で出題します。";$('question').innerHTML=ruby(current().question);return;}
  window.KarutaSpeech(current().question,session.rate);
@@ -415,7 +418,7 @@ function open(players){
  document.documentElement.classList.add('v59-active');
  $('sound').checked=!SOUND_OFF;$('gameSound').checked=!SOUND_OFF;$('rate').value='0.9';
  $('method').value=mode==='group'?'once':'review';$('questionCount').value=mode==='group'?'all':'10';
- $('timeLimit').value='0';$('totalLimit').value='0';$('timing').value='normal';$('advance').value='manual';$('presentation').value='both';
+ $('timeLimit').value='0';$('totalLimit').value='0';$('timing').value='normal';$('advance').value='auto';$('presentation').value='both';
  $('playMode').value='screen';$('groupMode').value='qr';$('advanced').open=false;syncTiles();
  readRegistered();try{saved=store.read('sets',[]);savedOptions();}catch{ /* Keep the invalid original untouched. */ }
  chooseSource(registeredIds.length?'quick':'all',registeredIds.length?registeredIds:undefined);
@@ -481,8 +484,11 @@ function initQuick70(){
  const kiosk=old('tab-kiosk'),camera=make('section','v70-camera'),side=make('section','v70-registerTools'),bar=make('div','v70-cameraActions'),photos=make('div','v70-photos'),manual=make('div','v70-manual'),stash=make('div');stash.hidden=true;
  const labels={camStart:'カメラで読む',camStop:'停止',manualBtn:'登録',showQuick:'集めたカードを見る',clearQuick:'すべて外す',bulkBtn:'写真で登録',bulkPick:'アルバムから選ぶ'};
  Object.entries(labels).forEach(([id,label])=>{old(id).innerHTML=ruby(label);old(id).className='btn';});
+ const done=button('v81-registerDone','完了',()=>{stopCam();old('journeyBack').click();});
+ done.innerHTML='<ruby>完了<rt>かんりょう</rt></ruby>';
+ old('journeyBar').append(done);
  bar.append(old('camStart'),old('camStop'));camera.append(bar,old('video'),old('camStatus'));
- const label=make('label');label.htmlFor='manual';label.innerHTML=ruby('カードのコード');manual.append(label,old('manual'),old('manualBtn'));
+ const label=make('label');label.htmlFor='manual';label.innerHTML='<ruby>番号<rt>ばんごう</rt></ruby>・コード';old('manual').placeholder='例：5、発1、kg:R006';manual.append(label,old('manual'),old('manualBtn'));
  photos.append(old('bulkBtn'),old('bulkPick'),old('bulkFileCam'),old('bulkFileAlbum'));
  const heading=make('h2');heading.innerHTML=ruby('カード登録');const note=make('p');note.innerHTML=ruby('カードのQRをカメラに映してください。');
  side.append(heading,note,old('regBanner'),old('showQuick'),photos,manual,old('kioskStatus'));
