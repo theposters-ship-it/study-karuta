@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><script>'use strict';
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><script>'use strict';
 // v135 fix2: bound browser-only UI work before the legacy scripts install observers.
 // This is a circuit breaker, not a claim that the reported Chrome freeze is reproduced.
 (function finiteUI135(root){
